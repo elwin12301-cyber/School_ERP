@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 
 import { type AcademicYear, api, type SchoolSection, send, type YearClass } from "../../api/client";
 import { usePermissions } from "../../app/permissions";
@@ -128,7 +128,7 @@ function SectionRow({ section, onEdit }: { section: SchoolSection; onEdit?: () =
   return (
     <li>
       <span>
-        {name} {section.status === "inactive" && <Status value="inactive" />}
+        <Link to={`/academics/sections/${section.id}`}>{name}</Link> {section.status === "inactive" && <Status value="inactive" />}
         {details.length > 0 && <span className="hint">{details.join(", ")}</span>}
       </span>
       {onEdit && (

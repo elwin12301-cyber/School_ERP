@@ -8,6 +8,7 @@ import { ApiError } from "../api/client";
 import { Button, Loading, Notice } from "../components";
 import { ClassesPage } from "../features/academics/ClassesPage";
 import { ClassPage } from "../features/academics/ClassPage";
+import { SectionPage } from "../features/academics/SectionPage";
 import { SetupPage } from "../features/academics/SetupPage";
 import { SubjectsPage } from "../features/academics/SubjectsPage";
 import { YearPage } from "../features/academics/YearPage";
@@ -147,6 +148,7 @@ function SignedIn() {
             path="academics/schools/:id/subjects"
             element={<Allowed code="academic.view" page={<SubjectsPage />} />}
           />
+          <Route path="academics/sections/:id" element={<Allowed code="academic.view" page={<SectionPage />} />} />
           <Route
             path="organization"
             element={<Allowed code="organization.view" page={<OrganizationPage />} />}

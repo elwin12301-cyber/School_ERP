@@ -1333,6 +1333,11 @@ components:
           type:
           - integer
           - 'null'
+        sections_needing_teachers:
+          type: array
+          items:
+            $ref: '#/components/schemas/SectionGap'
+          description: Empty without teaching.view
       required:
       - boards
       - classes
@@ -1341,6 +1346,37 @@ components:
       - classes_without_sections
       - classes_without_subjects
       - sections_without_class_teacher
+      - subjects_without_teacher
+      - sections_needing_teachers
+    SectionGap:
+      type: object
+      properties:
+        section_id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        board_name:
+          type: string
+        section_name:
+          type:
+          - string
+          - 'null'
+        campus_id:
+          type: string
+          format: uuid
+        needs_class_teacher:
+          type: boolean
+        subjects_without_teacher:
+          type: integer
+          description: How many
+      required:
+      - section_id
+      - class_name
+      - board_name
+      - section_name
+      - campus_id
+      - needs_class_teacher
       - subjects_without_teacher
     YearCopy:
       type: object

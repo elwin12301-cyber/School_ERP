@@ -130,13 +130,16 @@ td .button.quiet { padding: 0; min-height: 1.6rem; text-align: start; justify-co
 .toast p { background: var(--board); color: var(--chalk); border: 1px solid #e6f0ec80; padding: 0.7rem 1.2rem; }
 
 .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0 1rem; }
+.plain > .work { display: grid; justify-content: stretch; }
+.work > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; }
+.work .plain > li:last-child { border-bottom: 0; }
 .rows { display: grid; gap: 1rem; }
 .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); gap: 0.75rem; align-items: end; padding-block-end: 1rem; border-bottom: 1px solid var(--line); }
 .row > .button { justify-self: start; }
 .status.current::before, .status.done::before { background: var(--good); border-color: var(--good); }
 .status.planned::before { border-color: var(--ink); }
 .status.closed::before, .status.reopened::before { border-radius: 0; }
-.status.todo::before { border-color: var(--margin); }
+.status.todo::before, .status.needsTeacher::before { border-color: var(--margin); }
 
 @media (max-width: 52rem) {
   .shell { display: block; }

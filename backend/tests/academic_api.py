@@ -3,6 +3,7 @@
 from datetime import timedelta
 from typing import Any
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from erp.core import clock
 from tests.factories import Browser, Org, Person
@@ -14,8 +15,8 @@ TERMS = [
 
 
 def day(offset: int = 0) -> str:
-    """A date near today."""
-    return str(clock.now().date() + timedelta(days=offset))
+    """A date near today, in the time zone of the test customers."""
+    return str(clock.now().astimezone(ZoneInfo("Asia/Kolkata")).date() + timedelta(days=offset))
 
 
 class Setup:

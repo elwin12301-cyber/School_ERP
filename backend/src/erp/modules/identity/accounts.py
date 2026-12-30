@@ -56,6 +56,22 @@ def request_invitation(db: Session, user_id: UUID) -> None:
     jobs.enqueue(db, "send_invitation", {"user_id": str(user_id)})
 
 
+def search_active(
+    db: Session, ids: Collection[UUID], q: str | None, limit: int
+) -> list[tuple[UUID, str, str]]:
+    """Active people among `ids`, by name: id, full name and username."""
+    query = select(User.id, User.full_name, User.username).where(
+        User.id.in_(ids), User.status == "active"
+    )
+    if q:
+        term = "%" + q.lower().replace("\\", r"\\").replace("%", r"\%").replace("_", r"\_") + "%"
+        query = query.where(
+            or_(func.lower(User.full_name).like(term), func.lower(User.username).like(term))
+        )
+    query = query.order_by(func.lower(User.full_name), User.id).limit(limit)
+    return list(db.execute(query).tuples())
+
+
 def active_ids(db: Session, ids: Collection[UUID]) -> set[UUID]:
     return set(db.scalars(select(User.id).where(User.id.in_(ids), User.status == "active")))
 

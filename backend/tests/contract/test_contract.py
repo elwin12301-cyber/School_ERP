@@ -12,13 +12,7 @@ CONTRACTS = sorted(SPECS.glob("*/contracts/openapi.yaml"))
 METHODS = {"get", "post", "put", "patch", "delete"}
 # Operations in a contract that are not built yet. This list may only shrink.
 UNBUILT: set[str] = {
-    "assignTeacher",
     "copyAcademicYear",
-    "deleteTeacherAssignment",
-    "endTeacherAssignment",
-    "listAssignableStaff",
-    "listOwnTeaching",
-    "listSectionTeachers",
 }
 
 

@@ -8,7 +8,7 @@ from sqlalchemy import delete, func, select
 
 from erp.core.errors import conflict, invalid
 from erp.core.request_context import Context
-from erp.modules.academics import rules
+from erp.modules.academics import rules, teaching
 from erp.modules.academics.catalogue import carry_names
 from erp.modules.academics.class_setup import describe_year
 from erp.modules.academics.models import (
@@ -307,10 +307,11 @@ def close(ctx: Context, year_id: UUID) -> Any:
     return _reopen_or_close(ctx, year_id, "close", "closed", None)
 
 
-def progress(ctx: Context, year_id: UUID) -> dict[str, int | None]:
+def progress(ctx: Context, year_id: UUID) -> dict[str, Any]:
     """What is set up. Sections are counted only at the campuses that the person may see."""
     year = view_year(ctx, year_id)
     classes = describe_year(ctx, year)
+    missing = teaching.missing(ctx, year)
 
     def count(table: Any, *conditions: Any) -> int:
         query = select(func.count()).select_from(table).where(table.school_id == year.school_id)
@@ -323,6 +324,11 @@ def progress(ctx: Context, year_id: UUID) -> dict[str, int | None]:
         "sections": sum(c["section_count"] for c in classes),
         "classes_without_sections": sum(not c["section_count"] for c in classes),
         "classes_without_subjects": sum(not c["subjects"] for c in classes),
-        "sections_without_class_teacher": None,
-        "subjects_without_teacher": None,
+        "sections_without_class_teacher": None
+        if missing is None
+        else sum(m["needs_class_teacher"] for m in missing),
+        "subjects_without_teacher": None
+        if missing is None
+        else sum(m["subjects_without_teacher"] for m in missing),
+        "sections_needing_teachers": missing or [],
     }

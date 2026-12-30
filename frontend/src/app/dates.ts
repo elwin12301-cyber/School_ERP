@@ -1,5 +1,8 @@
 import { useTranslation } from "react-i18next";
 
+/** The date where the person is, as the API writes it. */
+export const today = () => new Date().toLocaleDateString("sv-SE");
+
 export function useDates() {
   const { i18n } = useTranslation();
   // Indian order (29 Dec 2026) in whichever language is shown.

@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests.academic_api import Setup
+from tests.academic_api import Setup, day
 from tests.isolation.test_all_operations import state
 
 
@@ -105,3 +105,43 @@ def test_two_boards_with_one_class_name_have_separate_subjects(admin, setup):
     admin.teach(year, other, maths)
     assert taught(admin, year, first) == {"English": "compulsory"}
     assert taught(admin, year, other) == {"Mathematics": "compulsory"}
+
+
+def test_removing_a_taught_subject_names_and_ends_its_teachers(org, admin, setup):
+    year, (first, *_), (english, maths, _) = setup
+    shown = admin.teach(year, first, english, maths)
+    by_name = {s["name"]: s for s in shown["subjects"]}
+    section = admin.sections(year, first, "A")[0]
+    working = org.person("teacher", 0, name="Working")
+    coming = org.person("teacher", 0, name="Coming")
+    admin.assign(section, working, day(-10), by_name["English"])
+    admin.assign(section, coming, day(10), by_name["English"])
+    admin.assign(section, working, day(-10), by_name["Mathematics"])
+
+    body = {
+        "version": admin.year_class(year, first)["version"],
+        "subjects": [{"subject_id": maths["id"], "requirement": "compulsory"}],
+    }
+    before = state(org)
+    preview = admin.call("PUT", subjects_url(year, first), {**body, "preview": True})
+    assert state(org) == before
+    affected = preview["changes"][0]["affected_teachers"]
+    assert affected == [
+        {"full_name": name, "section_name": "A", "subject_name": "English"}
+        for name in ("Coming", "Working")
+    ]
+    assert admin.call("PUT", subjects_url(year, first), body) == {**preview, "saved": True}
+    left = admin.get(f"/sections/{section['id']}/teachers")["assignments"]
+    # The past stays in the history, and work that never started is removed.
+    assert {(a["subject_name"], a["full_name"], a["ends_on"]) for a in left} == {
+        ("English", "Working", day(-1)),
+        ("Mathematics", "Working", None),
+    }
+    assert org.events("teaching.ended")[0].new_values["person"] == "Working"
+    assert org.events("teaching.removed")[0].old_values["subject"] == "English"
+
+    # Teaching the subject again starts clean, with the history kept.
+    again = admin.teach(year, first, english, maths)
+    assert by_name["English"]["id"] in [s["id"] for s in again["subjects"]]
+    gaps = admin.get(f"/sections/{section['id']}/teachers")["subjects_without_teacher"]
+    assert [g["name"] for g in gaps] == ["English"]

@@ -6,10 +6,11 @@ what saving would do (research R8).
 
 from collections import Counter, defaultdict
 from collections.abc import Collection, Mapping, Sequence
+from datetime import timedelta
 from typing import Any
 from uuid import UUID, uuid7
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 
 from erp.core.errors import conflict, invalid, not_found
 from erp.core.request_context import Context
@@ -32,9 +33,11 @@ from erp.modules.academics.scope import (
     chosen_class,
     covers_campus,
     school_class,
+    today,
     view_year,
 )
 from erp.modules.audit.public import Event, changes
+from erp.modules.identity import public as identity
 
 type Wanted = Mapping[UUID, str]  # subject: compulsory or optional
 
@@ -211,7 +214,7 @@ def _replace(ctx: Context, year: AcademicYear, row: YearClass, wanted: Wanted) -
             select(Subject).where(Subject.school_id == year.school_id, Subject.id.in_(wanted))
         )
     }
-    added, changed, removed = [], [], []
+    added, changed, removed, affected = [], [], [], []
     for subject_id, requirement in wanted.items():
         subject, taught = offered.get(subject_id), known.get(subject_id)
         active = taught is not None and taught.status == "active"
@@ -239,6 +242,7 @@ def _replace(ctx: Context, year: AcademicYear, row: YearClass, wanted: Wanted) -
     for subject_id, taught in known.items():
         if subject_id not in wanted and taught.status == "active":
             removed.append(taught.subject_name)
+            affected += _end_teaching(ctx, year, row, taught)
             _remove_subject(ctx, taught)
     result = {
         "class_id": row.class_id,
@@ -246,7 +250,7 @@ def _replace(ctx: Context, year: AcademicYear, row: YearClass, wanted: Wanted) -
         "added": sorted(added),
         "removed": sorted(removed),
         "changed": sorted(changed),
-        "affected_teachers": [],
+        "affected_teachers": affected,
     }
     if added or removed or changed:
         new = {k: result[k] for k in ("added", "removed", "changed")}
@@ -273,6 +277,75 @@ def _remove_subject(ctx: Context, taught: ClassSubject) -> None:
     else:
         ctx.db.delete(taught)
     ctx.db.flush()
+
+
+def record_teaching(
+    ctx: Context,
+    action: str,
+    assignment: TeacherAssignment,
+    section: Section,
+    year_class: YearClass,
+    year: AcademicYear,
+    person: str,
+    subject: str | None,
+) -> None:
+    """Shown in the history of the teacher, the campus and the school."""
+    values = {
+        "year": year.name,
+        "class": year_class.class_name,
+        "section": section.name,
+        "subject": subject,
+        "starts_on": assignment.starts_on,
+        "ends_on": assignment.ends_on,
+    }
+    ctx.record(
+        Event(
+            f"teaching.{action}",
+            "success",
+            "user",
+            assignment.user_id,
+            section.school_id,
+            section.campus_id,
+            old=values if action == "removed" else None,
+            new=None if action == "removed" else values,
+            person=person,
+        )
+    )
+
+
+def _end_teaching(
+    ctx: Context, year: AcademicYear, row: YearClass, taught: ClassSubject
+) -> list[dict[str, Any]]:
+    """End the present and coming work of the subject's teachers, and say whose it was."""
+    now = today(ctx)
+    found = ctx.db.execute(
+        select(TeacherAssignment, Section)
+        .join(Section, Section.id == TeacherAssignment.section_id)
+        .where(
+            TeacherAssignment.class_subject_id == taught.id,
+            or_(TeacherAssignment.ends_on.is_(None), TeacherAssignment.ends_on >= now),
+        )
+    ).all()
+    people = identity.get_users(ctx.db, {a.user_id for a, _ in found})
+    affected = []
+    for assignment, section in found:
+        action = "ended"
+        if assignment.starts_on >= now:
+            ctx.db.delete(assignment)
+            action = "removed"
+        else:
+            assignment.ends_on = min(now - timedelta(days=1), year.ends_on)
+        ctx.db.flush()
+        name = people[assignment.user_id].full_name
+        record_teaching(ctx, action, assignment, section, row, year, name, taught.subject_name)
+        affected.append(
+            {
+                "full_name": name,
+                "section_name": section.name,
+                "subject_name": taught.subject_name,
+            }
+        )
+    return sorted(affected, key=lambda a: (a["full_name"], a["section_name"] or ""))
 
 
 def _leave_combinations(ctx: Context, taught: ClassSubject) -> None:

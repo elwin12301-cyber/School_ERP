@@ -20,6 +20,7 @@ import {
   FieldGroup,
   Form,
   LinkButton,
+  Notice,
   Section,
   SelectField,
 } from "../../components";
@@ -254,6 +255,22 @@ function Confirm({ preview, action, pending, error, onConfirm, onBack }: Confirm
               <Details items={lines.map((k) => [t(`academics.subjectsChange.${k}`), change[k].join(", ")])} />
             ) : (
               <p>{t("academics.subjectsChange.none")}</p>
+            )}
+            {change.affected_teachers.length > 0 && (
+              <Notice>
+                <p>{t("academics.affectedTeachers")}</p>
+                <ul>
+                  {change.affected_teachers.map((a, i) => (
+                    <li key={i}>
+                      {t("academics.affectedTeacher", {
+                        name: a.full_name,
+                        subject: a.subject_name,
+                        section: a.section_name ?? t("academics.unnamed"),
+                      })}
+                    </li>
+                  ))}
+                </ul>
+              </Notice>
             )}
           </div>
         );

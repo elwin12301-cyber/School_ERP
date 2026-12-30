@@ -1,5 +1,6 @@
 """What other modules may use from organizations."""
 
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID, uuid7
@@ -85,6 +86,10 @@ def hierarchy(db: Session) -> Hierarchy:
         active_schools=frozenset(r[0] for r in rows if r[2] == "active"),
         active_campuses=frozenset(r[3] for r in rows if r[4] == "active" and r[2] == "active"),
     )
+
+
+def campus_names(db: Session, ids: Collection[UUID]) -> dict[UUID, str]:
+    return dict(db.execute(select(Campus.id, Campus.name).where(Campus.id.in_(ids))).tuples().all())
 
 
 @dataclass(frozen=True)

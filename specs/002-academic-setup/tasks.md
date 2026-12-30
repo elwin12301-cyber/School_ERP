@@ -142,19 +142,19 @@ confirm that only their own work is listed.
 
 ### Tests for User Story 4
 
-- [ ] T048 [P] [US4] Write tests for assigning, replacing from a date, shared subjects, ending, deleting before the start, and gaps, in backend/tests/integration/test_academic_teaching.py [4.1, 4.2, 4.6, FR-015, FR-019, EC]
-- [ ] T049 [P] [US4] Write tests that an assignment has no effect at once after the account, the role assignment or the role itself becomes inactive, and works again if restored, in backend/tests/integration/test_academic_teacher_access.py [4.4, 4.5, FR-016, R5]
-- [ ] T050 [US4] Write tests that an assignment gives no permission, and that a teacher sees only their own work, in backend/tests/integration/test_academic_teacher_access.py [4.3, FR-017, FR-018]
-- [ ] T051 [P] [US4] Write tests that removing a taught subject lists the affected teachers and ends their assignments in backend/tests/integration/test_academic_class_subjects.py [3.4]
+- [X] T048 [P] [US4] Write tests for assigning, replacing from a date, shared subjects, ending, deleting before the start, and gaps, in backend/tests/integration/test_academic_teaching.py [4.1, 4.2, 4.6, FR-015, FR-019, EC]
+- [X] T049 [P] [US4] Write tests that an assignment has no effect at once after the account, the role assignment or the role itself becomes inactive, and works again if restored, in backend/tests/integration/test_academic_teacher_access.py [4.4, 4.5, FR-016, R5]
+- [X] T050 [US4] Write tests that an assignment gives no permission, and that a teacher sees only their own work, in backend/tests/integration/test_academic_teacher_access.py [4.3, FR-017, FR-018]
+- [X] T051 [P] [US4] Write tests that removing a taught subject lists the affected teachers and ends their assignments in backend/tests/integration/test_academic_class_subjects.py [3.4]
 
 ### Implementation for User Story 4
 
-- [ ] T052 [US4] Implement assignments, effect on a date, gaps, assignable staff and own teaching in academics/teaching.py [FR-015, FR-016, FR-018, FR-019, R5]
-- [ ] T053 [US4] End affected assignments and report teachers when a subject is removed in academics/class_setup.py, and count gaps in academics/years.py [3.4, FR-019]
-- [ ] T054 [US4] Create `listSectionTeachers`, `assignTeacher`, `endTeacherAssignment`, `deleteTeacherAssignment`, `listAssignableStaff` and `listOwnTeaching` in academics/routes_teaching.py [FR-015, FR-018]
-- [ ] T055 [US4] Create the section screen with teachers, history, gaps and assigning in frontend/src/features/academics/SectionPage.tsx and frontend/src/features/academics/AssignTeacher.tsx [4.1, 4.2, 4.6]
-- [ ] T056 [P] [US4] Create "My teaching" in frontend/src/features/academics/MyTeaching.tsx and show it in frontend/src/app/Overview.tsx [4.3]
-- [ ] T057 [P] [US4] Show affected teachers before a subject is removed in frontend/src/features/academics/ClassSubjects.tsx [3.4]
+- [X] T052 [US4] Implement assignments, effect on a date, gaps, assignable staff and own teaching in academics/teaching.py [FR-015, FR-016, FR-018, FR-019, R5]
+- [X] T053 [US4] End affected assignments and report teachers when a subject is removed in academics/class_setup.py, and count gaps in academics/years.py [3.4, FR-019]
+- [X] T054 [US4] Create `listSectionTeachers`, `assignTeacher`, `endTeacherAssignment`, `deleteTeacherAssignment`, `listAssignableStaff` and `listOwnTeaching` in academics/routes_teaching.py [FR-015, FR-018]
+- [X] T055 [US4] Create the section screen with teachers, history, gaps and assigning in frontend/src/features/academics/SectionPage.tsx and frontend/src/features/academics/AssignTeacher.tsx [4.1, 4.2, 4.6]
+- [X] T056 [P] [US4] Create "My teaching" in frontend/src/features/academics/MyTeaching.tsx and show it in frontend/src/app/Overview.tsx [4.3]
+- [X] T057 [P] [US4] Show affected teachers before a subject is removed in frontend/src/features/academics/ClassSubjects.tsx [3.4]
 
 **Checkpoint**: All P1 stories work. This is the first usable version.
 

@@ -50,7 +50,9 @@
     "assignments_outside": "Some teachers are assigned outside these dates. Change their dates first.",
     "greater_than_equal": "This number is too small.",
     "less_than_equal": "This number is too large.",
-    "too_short": "Choose at least one."
+    "too_short": "Choose at least one.",
+    "before_first": "The last day cannot be before the first day.",
+    "outside_dates": "Choose a date inside the academic year."
   },
   "status": {
     "active": "Active",
@@ -65,7 +67,8 @@
     "closed": "Closed",
     "reopened": "Reopened",
     "done": "Done",
-    "todo": "To do"
+    "todo": "To do",
+    "needsTeacher": "Needs a teacher"
   },
   "nav": {
     "skip": "Skip to content",
@@ -88,7 +91,8 @@
     "roles": "Your roles",
     "noRoles": "You have no role yet, so there is nothing to open. Ask your administrator to give you one.",
     "start": "Common tasks",
-    "schools": "Set up schools"
+    "schools": "Set up schools",
+    "academics": "Set up the academic year"
   },
   "notFound": {
     "title": "Page not found",
@@ -647,7 +651,8 @@
       "boards": "Add the school’s board",
       "classes": "Add the classes",
       "sections": "Add sections to every class",
-      "subjects": "Choose the subjects taught in each class"
+      "subjects": "Choose the subjects taught in each class",
+      "teachers": "Assign a class teacher and subject teachers"
     },
     "classes": "Classes",
     "classesInYear": "Classes in {{year}}",
@@ -760,6 +765,41 @@
     "combinationNameHint": "For example Science with Mathematics.",
     "subjectCount_zero": "no subjects",
     "subjectCount_one": "1 subject",
-    "subjectCount_other": "{{count}} subjects"
+    "subjectCount_other": "{{count}} subjects",
+    "classAndSection": "{{name}} {{section}}",
+    "backToClass": "Back to the class",
+    "classTeacher": "Class teacher",
+    "teachers": "Teachers",
+    "teacher": "Teacher",
+    "earlierTeachers": "Earlier teachers",
+    "noEarlierTeachers": "Nobody has finished work here yet.",
+    "from": "From {{date}}",
+    "until": "Until {{date}}",
+    "noEffect": "Has no effect: the account is inactive, or the person has no role at this campus.",
+    "assign": "Assign",
+    "assignNamed": "Assign: {{work}}",
+    "assigned": "Teacher assigned",
+    "end": "End",
+    "endNamed": "End {{work}} for {{name}}",
+    "removeNamed": "Remove {{name}} from {{work}}",
+    "endTitle": "End the work of {{name}} here?",
+    "lastDay": "Last day",
+    "lastDayHint": "It stays in the history.",
+    "workEnded": "Work ended",
+    "removeTitle": "Remove {{name}}?",
+    "removeText": "This work has not started, so it is removed without a trace here. The activity history keeps the change.",
+    "workRemoved": "Removed",
+    "findStaff": "Find staff",
+    "findStaffHint": "Type part of a name. Only active staff with a role at this campus appear.",
+    "chooseTeacher": "Choose a teacher",
+    "nobodyFound": "Nobody found",
+    "personWithUsername": "{{name}} ({{username}})",
+    "firstDay": "First day",
+    "replaceHint": "If the section has a class teacher, their work ends the day before.",
+    "myTeaching": "Your classes",
+    "affectedTeachers": "These teachers will stop teaching the subject:",
+    "affectedTeacher": "{{name}}, {{subject}}, section {{section}}",
+    "needTeachers": "Sections that need teachers",
+    "showAll": "Show all {{count}}"
   }
 }

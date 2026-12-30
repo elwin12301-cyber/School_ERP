@@ -68,6 +68,16 @@ class MakeCurrent(Input):
     closes_year_id: UUID | None
 
 
+class SectionGap(Output):
+    section_id: UUID
+    class_name: str
+    board_name: str
+    section_name: str | None
+    campus_id: UUID
+    needs_class_teacher: bool
+    subjects_without_teacher: int
+
+
 class ProgressOut(Output):
     boards: int
     classes: int
@@ -77,6 +87,7 @@ class ProgressOut(Output):
     classes_without_subjects: int
     sections_without_class_teacher: int | None
     subjects_without_teacher: int | None
+    sections_needing_teachers: list[SectionGap]
 
 
 ActiveStatus = Literal["active", "inactive"]
@@ -287,3 +298,48 @@ class CombinationUpdate(Input):
     name: Name | None = None
     class_subject_ids: SubjectChoice | None = None
     status: ActiveStatus | None = None
+
+
+class TeacherAssignmentOut(Output):
+    id: UUID
+    section_id: UUID
+    user_id: UUID
+    full_name: str
+    class_subject_id: UUID | None
+    subject_name: str | None
+    starts_on: date
+    ends_on: date | None
+    effective: bool
+
+
+class SectionTeachersOut(Output):
+    assignments: list[TeacherAssignmentOut]
+    needs_class_teacher: bool
+    subjects_without_teacher: list[ClassSubjectOut]
+
+
+class TeacherAssign(Input):
+    user_id: UUID
+    starts_on: date
+    class_subject_id: UUID | None = None
+
+
+class AssignmentEnd(Input):
+    last_day: date
+
+
+class StaffChoice(Output):
+    id: UUID
+    full_name: str
+    username: str
+
+
+class OwnTeaching(Output):
+    section_id: UUID
+    class_name: str
+    section_name: str | None
+    campus_name: str
+    school_name: str
+    subject_name: str | None
+    starts_on: date
+    ends_on: date | None

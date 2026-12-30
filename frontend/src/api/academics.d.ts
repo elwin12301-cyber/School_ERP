@@ -587,6 +587,20 @@ export interface components {
             /** @description Null without teaching.view */
             sections_without_class_teacher: number | null;
             subjects_without_teacher: number | null;
+            /** @description Empty without teaching.view */
+            sections_needing_teachers: components["schemas"]["SectionGap"][];
+        };
+        SectionGap: {
+            /** Format: uuid */
+            section_id: string;
+            class_name: string;
+            board_name: string;
+            section_name: string | null;
+            /** Format: uuid */
+            campus_id: string;
+            needs_class_teacher: boolean;
+            /** @description How many */
+            subjects_without_teacher: number;
         };
         YearCopy: {
             name: string;

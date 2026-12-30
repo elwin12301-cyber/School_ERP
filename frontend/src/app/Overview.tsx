@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { EmptyState, LinkButton, Page, Section } from "../components";
+import { MyTeaching } from "../features/academics/MyTeaching";
 import { AssignmentList } from "../features/users/AssignmentList";
 import { usePermissions } from "./permissions";
 import { useMe } from "./session";
@@ -11,6 +12,7 @@ export function Overview() {
   const { can, canAnywhere } = usePermissions();
   return (
     <Page title={t("overview.title", { name: me.full_name })}>
+      <MyTeaching />
       <Section title={t("overview.roles")}>
         {me.assignments.length ? (
           <AssignmentList assignments={me.assignments} />
@@ -18,7 +20,7 @@ export function Overview() {
           <EmptyState>{t("overview.noRoles")}</EmptyState>
         )}
       </Section>
-      {(canAnywhere("user.invite") || can("school.manage") || can("platform.organizations")) && (
+      {(canAnywhere("user.invite") || canAnywhere("academic.manage") || can("school.manage") || can("platform.organizations")) && (
         <Section title={t("overview.start")}>
           <div className="actions">
             {can("platform.organizations") && (
@@ -31,6 +33,7 @@ export function Overview() {
                 {t("users.add")}
               </LinkButton>
             )}
+            {canAnywhere("academic.manage") && <LinkButton to="/academics">{t("overview.academics")}</LinkButton>}
             {can("school.manage") && <LinkButton to="/schools">{t("overview.schools")}</LinkButton>}
           </div>
         </Section>

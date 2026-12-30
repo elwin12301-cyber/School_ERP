@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 
-import { type AcademicYear, api, type School, send } from "../../api/client";
+import { type AcademicYear, api, type School, send, type YearProgress } from "../../api/client";
 import { useDates } from "../../app/dates";
 import { usePermissions } from "../../app/permissions";
 import {
@@ -16,6 +16,7 @@ import {
   SelectField,
   Status,
 } from "../../components";
+import { useSchools } from "../schools/useSchools";
 import {
   Loaded,
   useAcademic,
@@ -98,7 +99,7 @@ function SchoolSetup({ school, yearId, onYear }: SchoolProps) {
                   </div>
                 )}
                 <YearSummary year={year} more={add} />
-                {manages && year.status !== "closed" && <Steps year={year} />}
+                <Progress year={year} manages={manages} />
                 <YearClasses year={year} manages={manages} />
               </>
             ) : (
@@ -183,8 +184,55 @@ function YearClasses({ year, manages }: { year: AcademicYear; manages: boolean }
   );
 }
 
+type Gap = YearProgress["sections_needing_teachers"][number];
+
+function Missing({ year, gaps }: { year: AcademicYear; gaps: Gap[] }) {
+  const { t } = useTranslation();
+  const [all, setAll] = useState(false);
+  const campuses = useSchools().data?.find((s) => s.id === year.school_id)?.campuses ?? [];
+  const nameOf = useClassName(gaps.map((g) => ({ name: g.class_name, board_name: g.board_name })));
+  const shown = all ? gaps : gaps.slice(0, 10);
+  return (
+    <div id="teachers">
+      <Section title={t("academics.needTeachers")}>
+        <ul className="plain">
+          {shown.map((g) => {
+            const name = nameOf({ name: g.class_name, board_name: g.board_name });
+            return (
+              <li key={g.section_id}>
+                <span>
+                  <Link to={`/academics/sections/${g.section_id}`}>
+                    {g.section_name ? t("academics.classAndSection", { name, section: g.section_name }) : name}
+                  </Link>
+                  {campuses.length > 1 && (
+                    <span className="hint">{campuses.find((c) => c.id === g.campus_id)?.name}</span>
+                  )}
+                </span>
+                <span className="hint">
+                  {[
+                    g.needs_class_teacher && t("academics.classTeacher"),
+                    g.subjects_without_teacher > 0 &&
+                      t("academics.subjectCount", { count: g.subjects_without_teacher }),
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        {!all && gaps.length > shown.length && (
+          <div>
+            <Button onPress={() => setAll(true)}>{t("academics.showAll", { count: gaps.length })}</Button>
+          </div>
+        )}
+      </Section>
+    </div>
+  );
+}
+
 /** What is still missing, in the order that works best. */
-function Steps({ year }: { year: AcademicYear }) {
+function Progress({ year, manages }: { year: AcademicYear; manages: boolean }) {
   const { t } = useTranslation();
   const progress = useAcademic(["progress", year.id], () =>
     send(api.GET("/academic-years/{year_id}/progress", { params: { path: { year_id: year.id } } })),
@@ -193,6 +241,7 @@ function Steps({ year }: { year: AcademicYear }) {
   return (
     <Loaded query={progress}>
       {(p) => {
+        if (year.status === "closed") return null;
         const steps: [string, boolean, string][] = [
           [t("academics.steps.boards"), p.boards > 0, classes],
           [t("academics.steps.classes"), p.classes > 0, classes],
@@ -202,21 +251,31 @@ function Steps({ year }: { year: AcademicYear }) {
             p.classes > p.classes_without_subjects,
             p.subjects ? "#classes" : `/academics/schools/${year.school_id}/subjects`,
           ],
+          ...(p.sections_without_class_teacher === null
+            ? []
+            : ([
+                [t("academics.steps.teachers"), p.sections > 0 && !p.sections_needing_teachers.length, p.sections ? "#teachers" : "#classes"],
+              ] as [string, boolean, string][])),
           [t("academics.steps.current"), year.status !== "planned", `/academics/years/${year.id}`],
         ];
         const left = steps.filter(([, done]) => !done).length;
         return (
-          <Section title={t("academics.steps.title")}>
-            <p>{left ? t("academics.steps.left", { count: left }) : t("academics.steps.done")}</p>
-            <ul className="plain">
-              {steps.map(([text, done, to]) => (
-                <li key={text}>
-                  {to.startsWith("#") ? <a href={to}>{text}</a> : <Link to={to}>{text}</Link>}
-                  <Status value={done ? "done" : "todo"} />
-                </li>
-              ))}
-            </ul>
-          </Section>
+          <>
+            {manages && (
+              <Section title={t("academics.steps.title")}>
+                <p>{left ? t("academics.steps.left", { count: left }) : t("academics.steps.done")}</p>
+                <ul className="plain">
+                  {steps.map(([text, done, to]) => (
+                    <li key={text}>
+                      {to.startsWith("#") ? <a href={to}>{text}</a> : <Link to={to}>{text}</Link>}
+                      <Status value={done ? "done" : "todo"} />
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
+            {p.sections_needing_teachers.length > 0 && <Missing year={year} gaps={p.sections_needing_teachers} />}
+          </>
         );
       }}
     </Loaded>
