@@ -7,7 +7,7 @@ from uuid import uuid7
 
 import pytest
 
-from tests.factories import NEW_PASSWORD, PASSWORD, onboarding
+from tests.factories import NEW_PASSWORD, PASSWORD, academic_bodies, academic_ids, onboarding
 
 # Operations that take no identifier: they can only ever act on the caller's own organization or
 # account. Their answers are checked for the other customer's data instead.
@@ -23,6 +23,8 @@ LISTS = {
     "listPermissions",
     "listRoles",
     "listAuditEvents",
+    "getAcademicSuggestions",
+    "listOwnTeaching",
 }
 # Changes to the caller's own account or organization, with no way to name another one. Tokens and
 # codes from another customer are covered by test_foreign_tokens.
@@ -47,6 +49,19 @@ OWN_ONLY = {
     "createSchool",
     "createRole",
 }
+ACADEMIC_TABLES = (
+    "academic_years",
+    "terms",
+    "school_boards",
+    "classes",
+    "subjects",
+    "year_classes",
+    "class_subjects",
+    "subject_combinations",
+    "combination_subjects",
+    "sections",
+    "teacher_assignments",
+)
 FOREIGN_TOKENS = {"resetPassword", "acceptInvitation", "verifyEmail", "completeGoogle"}
 
 BODIES = {
@@ -81,7 +96,9 @@ def test_every_operation(app, world, pair):
     a, b, attacker, _ = pair
     victim = b.person("teacher", 0, name="Private Victim")
     assignment = victim.browser.get("/me").json()["assignments"][0]["id"]
+    theirs = b.academics()
     foreign = {
+        **academic_ids(theirs),
         "organization_id": b.id,
         "school_id": b.schools[0].id,
         "campus_id": b.schools[0].campuses[0],
@@ -93,6 +110,7 @@ def test_every_operation(app, world, pair):
     missing = {name: uuid7() for name in foreign}
     bodies = {
         **BODIES,
+        **academic_bodies(a.academics(), attacker),
         "assignRole": {"role_id": str(a.role("teacher")), "scope_type": "organization"},
     }
     before = state(b)
@@ -121,6 +139,8 @@ def test_every_operation(app, world, pair):
             report[operation] = "refused"
             continue
         json = bodies.get(operation)
+        if path.startswith("/teacher-assignments"):
+            foreign["assignment_id"] = theirs.assignment_id
         real = attacker.browser.request(method, path.format(**foreign), json=json)
         invented = attacker.browser.request(method, path.format(**missing), json=json)
         assert real.status_code in (403, 404), (operation, real.status_code, real.text)
@@ -128,7 +148,7 @@ def test_every_operation(app, world, pair):
         assert same(real) == same(invented), operation
         report[operation] = f"{real.status_code}, same as missing"
     assert state(b) == before
-    assert len(report) == 60
+    assert len(report) == len(list(all_operations(app))) >= 60
     print("\n".join(f"{name:32} {result}" for name, result in sorted(report.items())))
 
 
@@ -148,6 +168,7 @@ def state(org):
                 "users",
                 "roles",
                 "role_assignments",
+                *ACADEMIC_TABLES,
             )
         }
 

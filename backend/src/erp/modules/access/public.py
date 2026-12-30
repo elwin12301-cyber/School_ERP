@@ -5,7 +5,7 @@ from dataclasses import replace
 from typing import Any
 from uuid import UUID, uuid7
 
-from sqlalchemy import func, insert, or_, select
+from sqlalchemy import and_, func, insert, or_, select
 from sqlalchemy.orm import Session
 
 from erp.core.errors import AppError, conflict, invalid
@@ -59,6 +59,7 @@ __all__ = [
     "roles",
     "school",
     "user_ids_at_school",
+    "user_ids_covering_campus",
     "visible_user_ids",
 ]
 
@@ -148,7 +149,11 @@ def require(grants: Grants, code: str, scope: Scope) -> None:
 
 def require_grantable(grants: Grants, role: RoleInfo, scope: Scope) -> None:
     if not may_grant(grants, role, scope):
-        raise denied("role.assign", scope, role=role.name)
+        error = denied("role.assign", scope, role=role.name)
+        missing = sorted(p for p in role.permissions if not grants.allows(p, scope))
+        if missing and grants.allows("role.assign", scope):
+            error.fields = {"missing_permissions": ", ".join(missing)}
+        raise error
 
 
 def require_authority(
@@ -247,6 +252,25 @@ def home_school(db: Session, user_id: UUID) -> UUID | None:
 def user_ids_at_school(db: Session, school_id: UUID) -> set[UUID]:
     return set(
         db.scalars(select(RoleAssignment.user_id).where(RoleAssignment.school_id == school_id))
+    )
+
+
+def user_ids_covering_campus(db: Session, school_id: UUID, campus_id: UUID) -> set[UUID]:
+    """Users with an active role at the campus, its school or the organization."""
+    given = RoleAssignment
+    return set(
+        db.scalars(
+            select(given.user_id)
+            .join(Role, Role.id == given.role_id)
+            .where(
+                Role.status == "active",
+                or_(
+                    given.scope_type == "organization",
+                    and_(given.scope_type == "school", given.school_id == school_id),
+                    given.campus_id == campus_id,
+                ),
+            )
+        )
     )
 
 

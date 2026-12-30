@@ -14,7 +14,8 @@
     "tryAgain": "Try again",
     "showMore": "Show more",
     "reason": "Reason",
-    "reasonHint": "Kept in the activity history."
+    "reasonHint": "Kept in the activity history.",
+    "changedNow": "Someone else saved this while you were editing. These are the newer values. What you typed is still below. Save again to replace them."
   },
   "errors": {
     "offline": "The server cannot be reached. Check your connection and try again.",
@@ -47,7 +48,11 @@
     "suspended": "Suspended",
     "success": "Succeeded",
     "denied": "Refused",
-    "failed": "Failed"
+    "failed": "Failed",
+    "planned": "Planned",
+    "current": "Current",
+    "closed": "Closed",
+    "reopened": "Reopened"
   },
   "nav": {
     "skip": "Skip to content",
@@ -340,7 +345,8 @@
     "deactivateText": "They are signed out immediately and cannot sign in. Their history is kept, and you can reactivate them later.",
     "deactivated": "{{name}} is deactivated",
     "reactivate": "Reactivate",
-    "reactivated": "{{name}} is active again"
+    "reactivated": "{{name}} is active again",
+    "rolesHidden": "Not offered, because they include permissions you do not have: {{roles}}. Ask an organization administrator to update your role."
   },
   "roles": {
     "title": "Roles",
@@ -366,7 +372,10 @@
     "campus": "Campuses",
     "user": "Staff",
     "role": "Roles",
-    "audit": "Activity"
+    "audit": "Activity",
+    "academic": "Academic setup",
+    "section": "Sections",
+    "teaching": "Teaching"
   },
   "permissions": {
     "organization_view": "See organization settings",
@@ -381,7 +390,13 @@
     "role_view": "See roles",
     "role_manage": "Create and change roles",
     "role_assign": "Give and remove roles",
-    "audit_view": "See the activity history"
+    "audit_view": "See the activity history",
+    "academic_view": "See years, classes, sections and subjects",
+    "academic_manage": "Change years, classes and subjects",
+    "academic_reopen": "Reopen closed years",
+    "section_manage": "Add and change sections",
+    "teaching_view": "See who teaches what",
+    "teaching_assign": "Assign teachers"
   },
   "platform": {
     "customers": "Customers",
@@ -467,7 +482,30 @@
       "google_enabled": "Google sign-in",
       "google_domains": "Google domains",
       "idle_minutes": "Minutes without activity",
-      "max_session_minutes": "Longest session in minutes"
+      "max_session_minutes": "Longest session in minutes",
+      "starts_on": "First day",
+      "ends_on": "Last day",
+      "terms": "Terms",
+      "from": "Copied from",
+      "classes": "Classes",
+      "class_subjects": "Class subjects",
+      "combinations": "Combinations",
+      "sections": "Sections",
+      "teachers": "Teachers",
+      "board": "Board",
+      "position": "Place in the list",
+      "reference": "Code",
+      "year": "Academic year",
+      "subjects": "Subjects",
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Changed",
+      "capacity": "Seats",
+      "medium": "Medium",
+      "room": "Room",
+      "section": "Section",
+      "subject": "Subject",
+      "class": "Class"
     },
     "actions": {
       "session_sign_in": "Signed in",
@@ -513,7 +551,34 @@
       "access_denied": "Tried something not allowed",
       "isolation_address_mismatch": "Used a session at another address",
       "isolation_origin_mismatch": "Sent a change from another website",
-      "isolation_organization_supplied": "Named an organization in a request"
+      "isolation_organization_supplied": "Named an organization in a request",
+      "academic_year_created": "Created an academic year",
+      "academic_year_updated": "Changed an academic year",
+      "academic_year_deleted": "Deleted an academic year",
+      "academic_year_made_current": "Made an academic year current",
+      "academic_year_closed": "Closed an academic year",
+      "academic_year_reopened": "Reopened an academic year",
+      "academic_year_copied": "Prepared a year from an earlier one",
+      "board_created": "Added a board",
+      "board_updated": "Renamed a board",
+      "board_deleted": "Removed a board",
+      "class_created": "Added a class",
+      "class_updated": "Changed a class",
+      "class_deleted": "Deleted a class",
+      "class_reordered": "Changed the order of classes",
+      "subject_created": "Added a subject",
+      "subject_updated": "Changed a subject",
+      "subject_deleted": "Deleted a subject",
+      "class_subjects_updated": "Changed the subjects of a class",
+      "combination_created": "Added a subject combination",
+      "combination_updated": "Changed a subject combination",
+      "combination_deleted": "Deleted a subject combination",
+      "section_created": "Added a section",
+      "section_updated": "Changed a section",
+      "section_deleted": "Deleted a section",
+      "teaching_assigned": "Assigned a teacher",
+      "teaching_ended": "Ended a teacher’s work",
+      "teaching_removed": "Removed a teacher’s planned work"
     }
   }
 }

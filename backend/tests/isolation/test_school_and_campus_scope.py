@@ -2,7 +2,8 @@
 
 import pytest
 
-from tests.isolation.test_all_operations import all_operations
+from tests.factories import academic_bodies, academic_ids
+from tests.isolation.test_all_operations import ACADEMIC_TABLES, all_operations, state
 
 
 @pytest.fixture
@@ -16,7 +17,9 @@ def test_every_operation_with_an_identifier(app, org):
     target = org.person("teacher", 1)
     assignment = target.browser.get("/me").json()["assignments"][0]["id"]
     other = org.schools[1]
+    setup = org.academics(1)
     ids = {
+        **academic_ids(setup),
         "school_id": other.id,
         "campus_id": other.campuses[0],
         "user_id": target.id,
@@ -26,6 +29,7 @@ def test_every_operation_with_an_identifier(app, org):
         "organization_id": org.id,
     }
     bodies = {
+        **academic_bodies(org.academics(0), actor),
         "createCampus": {"name": "New"},
         "updateCampus": {"name": "New"},
         "updateSchool": {"name": "New"},
@@ -35,12 +39,16 @@ def test_every_operation_with_an_identifier(app, org):
         "resetUserMfa": {"reason": "testing"},
     }
     checked = []
+    before = state(org)
     for operation, method, path in all_operations(app):
         if "{" in path and not path.startswith("/platform"):
+            if path.startswith("/teacher-assignments"):
+                ids["assignment_id"] = setup.assignment_id
             answer = actor.browser.request(method, path.format(**ids), json=bodies.get(operation))
             assert answer.status_code in (403, 404), (operation, answer.status_code, answer.text)
             checked.append(operation)
     assert len(checked) >= 15
+    assert {t: state(org)[t] for t in ACADEMIC_TABLES} == {t: before[t] for t in ACADEMIC_TABLES}
     assert target.browser.get("/me").status_code == 200
 
 

@@ -7,7 +7,7 @@ import { ACTIONS } from "../src/features/audit/actions";
 import english from "../src/locales/en/common.json";
 
 const files = readdirSync("src", { recursive: true, encoding: "utf8" })
-  .filter((f) => /\.tsx?$/.test(f) && !f.endsWith("schema.d.ts"))
+  .filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".d.ts"))
   .map((f) => [f, readFileSync(join("src", f), "utf8")] as const);
 
 function has(key: string) {
@@ -22,7 +22,7 @@ test("every text used in the code exists in English", () => {
     // Every quoted string that names a group of texts, wherever it is used.
     const groups = Object.keys(english).join("|");
     for (const [, key = ""] of code.matchAll(new RegExp(`"((?:${groups})\\.[A-Za-z_.-]+)"`, "g"))) {
-      const permission = /^(organization|school|campus|user|role|audit|platform)\.[a-z_]+$/.test(key);
+      const permission = /^(organization|school|campus|user|role|audit|platform|academic|section|teaching)\.[a-z_]+$/.test(key);
       // Permission codes look like text names, but are compared, not shown.
       if (!has(key) && !permission && !file.includes("actions")) missing.push(`${file}: ${key}`);
     }

@@ -30,17 +30,18 @@ export function AssignmentFields({ prefix = "" }: { prefix?: string }) {
   const placeName = usePlaceName();
   const places = placesFor(me, "role.assign", schools);
   // Hide roles that hold more than this person has anywhere. The server makes the real decision.
-  const roles = (useRoles().data ?? []).filter(
-    (r) =>
-      r.status === "active" &&
-      r.permissions.every((p) => places.some((at) => can(me, p, at.school_id, at.campus_id))),
+  const active = (useRoles().data ?? []).filter((r) => r.status === "active");
+  const roles = active.filter((r) =>
+    r.permissions.every((p) => places.some((at) => can(me, p, at.school_id, at.campus_id))),
   );
+  const hidden = active.filter((r) => !roles.includes(r)).map((r) => r.name);
   return (
     <>
       <SelectField
         name="role_id"
         errorName={`${prefix}role_id`}
         label={t("users.role")}
+        hint={hidden.length ? t("users.rolesHidden", { roles: hidden.join(", ") }) : undefined}
         required
         defaultValue=""
         options={[{ value: "", label: t("users.chooseRole") }, ...roles.map((r) => ({ value: r.id, label: r.name }))]}

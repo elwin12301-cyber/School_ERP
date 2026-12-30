@@ -2,6 +2,7 @@
 
 import secrets
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any
 from uuid import UUID, uuid7
 
@@ -11,6 +12,7 @@ from sqlalchemy import text, update
 
 from erp.core import clock, jobs
 from erp.core.tenancy import set_organization, tenant_transaction
+from erp.modules.academics import models as a
 from erp.modules.access import public as access
 from erp.modules.access.models import Role, RolePermission
 from erp.modules.identity import accounts, cleanup, mail, mfa, passwords, sessions
@@ -70,6 +72,25 @@ class Person:
 class Place:
     id: UUID
     campuses: list[UUID]
+
+
+@dataclass
+class Academics:
+    school_id: UUID
+    campus_id: UUID
+    year_id: UUID
+    term_id: UUID
+    board_id: UUID
+    class_id: UUID
+    class_name: str
+    subject_id: UUID
+    class_subject_id: UUID
+    combination_id: UUID
+    section_id: UUID
+    assignment_id: UUID  # the class teacher
+    teacher: Person
+    first: date
+    last: date
 
 
 @dataclass
@@ -174,6 +195,86 @@ class Org:
             body["campus_id"] = str(scope.campus_id)
         return body
 
+    def academics(
+        self, school: int = 0, campus: int = 0, *, status: str = "current", start: int = 0
+    ) -> Academics:
+        """A small, complete academic setup, saved without using the API.
+
+        The year surrounds today, so assignments have effect. `start` moves it by whole years.
+        """
+        place, year0 = self.schools[school], clock.now().year + start
+        first, last = date(year0, 1, 1), date(year0, 12, 31)
+        teacher = self.person("teacher", school, campus, name="Tara Teacher")
+        common = {"organization_id": self.id}
+        inside = {**common, "school_id": place.id}
+        label = secrets.token_hex(3)
+        with tenant_transaction(self.id) as db:
+
+            def add(row: Any) -> Any:
+                db.add(row)
+                db.flush()
+                return row.id
+
+            year = a.AcademicYear(
+                **inside, name=f"Year {label}", starts_on=first, ends_on=last, status=status
+            )
+            year_id = add(year)
+            term = {"starts_on": first, "ends_on": date(year0, 6, 30)}
+            term_id = add(a.Term(**common, year_id=year_id, name="Term 1", **term))
+            board_id = add(a.SchoolBoard(**inside, name=f"Board {label}"))
+            class_name = f"Class {label}"
+            class_id = add(a.SchoolClass(**inside, board_id=board_id, name=class_name, position=1))
+            subject_id = add(a.Subject(**inside, name=f"Subject {label}", code=label))
+            names = {"class_name": class_name, "board_name": f"Board {label}", "position": 1}
+            year_class_id = add(a.YearClass(**inside, year_id=year_id, class_id=class_id, **names))
+            taught = {"subject_name": f"Subject {label}", "subject_code": label}
+            class_subject_id = add(
+                a.ClassSubject(
+                    **inside,
+                    year_class_id=year_class_id,
+                    subject_id=subject_id,
+                    requirement="compulsory",
+                    **taught,
+                )
+            )
+            within = {**common, "year_class_id": year_class_id}
+            combination_id = add(a.Combination(**within, name="Combination"))
+            db.add(
+                a.CombinationSubject(
+                    **within, combination_id=combination_id, class_subject_id=class_subject_id
+                )
+            )
+            section_id = add(
+                a.Section(
+                    **inside,
+                    year_class_id=year_class_id,
+                    campus_id=place.campuses[campus],
+                    name="A",
+                )
+            )
+            assignment_id = add(
+                a.TeacherAssignment(
+                    **within, section_id=section_id, user_id=teacher.id, starts_on=first
+                )
+            )
+        return Academics(
+            school_id=place.id,
+            campus_id=place.campuses[campus],
+            year_id=year_id,
+            term_id=term_id,
+            board_id=board_id,
+            class_id=class_id,
+            class_name=class_name,
+            subject_id=subject_id,
+            class_subject_id=class_subject_id,
+            combination_id=combination_id,
+            section_id=section_id,
+            assignment_id=assignment_id,
+            teacher=teacher,
+            first=first,
+            last=last,
+        )
+
     def events(self, action: str | None = None) -> list[Any]:
         with tenant_transaction(self.id) as db:
             rows = db.execute(text("SELECT * FROM audit_events ORDER BY occurred_at, id")).all()
@@ -249,6 +350,47 @@ class World:
         return done
 
 
+def academic_bodies(own: Academics, teacher: Person) -> dict[str, Any]:
+    """A valid body for every academic operation that takes one, using the caller's own items."""
+    dates = {"name": "Taken over", "starts_on": "2050-01-01", "ends_on": "2050-12-31"}
+    many = [str(own.class_id)]
+    return {
+        "createAcademicYear": dates,
+        "updateAcademicYear": {"version": 1, "name": "Taken over"},
+        "makeYearCurrent": {"version": 1, "closes_year_id": None},
+        "reopenAcademicYear": {"reason": "taking over"},
+        "copyAcademicYear": {**dates, "include": []},
+        "createBoard": {"name": "Taken over"},
+        "updateBoard": {"version": 1, "name": "Taken over"},
+        "createClasses": {"names": ["Taken over"]},
+        "orderClasses": {"class_ids": many},
+        "updateClass": {"version": 1, "name": "Taken over"},
+        "createSubjects": {"subjects": [{"name": "Taken over"}]},
+        "updateSubject": {"version": 1, "name": "Taken over"},
+        "setClassSubjects": {"version": 1, "subjects": []},
+        "copyClassSubjects": {"class_ids": many},
+        "createCombination": {"name": "X", "class_subject_ids": [str(own.class_subject_id)]},
+        "updateCombination": {"version": 1, "name": "Taken over"},
+        "createSections": {
+            "class_id": str(own.class_id),
+            "campus_id": str(own.campus_id),
+            "sections": [{"name": "Z"}],
+        },
+        "updateSection": {"version": 1, "name": "Taken over"},
+        "assignTeacher": {
+            "user_id": str(teacher.id),
+            "starts_on": str(own.first),
+            "class_subject_id": str(own.class_subject_id),
+        },
+        "endTeacherAssignment": {"last_day": str(own.first)},
+    }
+
+
+def academic_ids(own: Academics) -> dict[str, Any]:
+    names = ("school", "campus", "year", "board", "class", "subject", "combination", "section")
+    return {f"{n}_id": getattr(own, f"{n}_id") for n in names}
+
+
 def onboarding(slug: str, **changes: Any) -> dict[str, Any]:
     body = {
         "name": "Example Trust",
@@ -264,4 +406,13 @@ def onboarding(slug: str, **changes: Any) -> dict[str, Any]:
     return {**body, **changes}
 
 
-__all__ = ["NEW_PASSWORD", "PASSWORD", "World", "code", "onboarding", "set_organization"]
+__all__ = [
+    "NEW_PASSWORD",
+    "PASSWORD",
+    "World",
+    "academic_bodies",
+    "academic_ids",
+    "code",
+    "onboarding",
+    "set_organization",
+]

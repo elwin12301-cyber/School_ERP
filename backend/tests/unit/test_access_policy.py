@@ -92,3 +92,13 @@ def test_whole_account_authority_must_cover_every_place_and_permission():
     assert not has_authority_over(actor, "user.manage", [give(OWNER, school(S1))])
     assert not has_authority_over(actor, "user.manage", [])
     assert has_authority_over(grants(give(OWNER, ORGANIZATION)), "user.manage", [])
+
+
+def test_a_campus_role_reaches_what_its_school_shares_but_cannot_change_it():
+    viewer = RoleInfo(uuid4(), "V", None, True, frozenset({"academic.view", "academic.manage"}))
+    at_campus = grants(give(viewer, campus(S1, C1)))
+    assert at_campus.holds_in_school("academic.view", S1)
+    assert not at_campus.holds_in_school("academic.view", S2)
+    assert not at_campus.holds_in_school("section.manage", S1)
+    assert not at_campus.allows("academic.manage", school(S1))
+    assert grants(give(viewer, ORGANIZATION)).holds_in_school("academic.view", S2)

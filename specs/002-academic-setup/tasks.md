@@ -38,26 +38,26 @@ have a case in the two isolation tests (T008, T009).
 
 ### Tests
 
-- [ ] T004 [P] Write tests that direct database writes cannot overlap years, terms or class teachers, create two current years, or join items of different schools, in backend/tests/isolation/test_academic_tables.py [FR-003, FR-004, FR-011, FR-015, R3]
-- [ ] T005 [P] Write a migration test on a database that already has customers and a custom role: standard roles gain exactly the permissions in contracts/permissions.md, custom roles do not change, and forced row security is back on, in backend/tests/integration/test_permission_upgrade.py [FR-024, R6]
-- [ ] T006 [P] Write tests for date limits, overlaps, gaps between terms and allowed status changes in backend/tests/unit/test_academic_rules.py [FR-001, FR-003, FR-004, EC]
-- [ ] T007 [P] Write tests that a campus role sees the school's shared setup but cannot change it, and that `academic.manage` at a campus has no effect, in backend/tests/unit/test_access_policy.py [FR-002, FR-023]
-- [ ] T008 [P] Add two customers' academic data and a case for each operation to backend/tests/factories.py and backend/tests/isolation/test_all_operations.py, growing with each story [FR-023, SC-003]
-- [ ] T009 [P] Add cases for the wrong school and the wrong campus to backend/tests/isolation/test_school_and_campus_scope.py, growing with each story [2.4, FR-023, SC-003]
+- [X] T004 [P] Write tests that direct database writes cannot overlap years, terms or class teachers, create two current years, or join items of different schools, in backend/tests/isolation/test_academic_tables.py [FR-003, FR-004, FR-011, FR-015, R3]
+- [X] T005 [P] Write a migration test on a database that already has customers and a custom role: standard roles gain exactly the permissions in contracts/permissions.md, custom roles do not change, and forced row security is back on, in backend/tests/integration/test_permission_upgrade.py [FR-024, R6]
+- [X] T006 [P] Write tests for date limits, overlaps, gaps between terms and allowed status changes in backend/tests/unit/test_academic_rules.py [FR-001, FR-003, FR-004, EC]
+- [X] T007 [P] Write tests that a campus role sees the school's shared setup but cannot change it, and that `academic.manage` at a campus has no effect, in backend/tests/unit/test_access_policy.py [FR-002, FR-023]
+- [X] T008 [P] Add two customers' academic data and a case for each operation to backend/tests/factories.py and backend/tests/isolation/test_all_operations.py, growing with each story [FR-023, SC-003]
+- [X] T009 [P] Add cases for the wrong school and the wrong campus to backend/tests/isolation/test_school_and_campus_scope.py, growing with each story [2.4, FR-023, SC-003]
 
 ### Implementation
 
-- [ ] T010 Define the 11 tables in academics/models.py and register them in backend/src/erp/core/models.py [FR-002, FR-006]
-- [ ] T011 Create the tables, same-school references, overlap rules, grants and row security in backend/migrations/versions/0007_academics.py [FR-003, FR-004, FR-011, FR-015, R3]
-- [ ] T012 Add the six permissions and standard role changes to backend/src/erp/modules/access/catalogue.py, and update existing customers' roles in backend/migrations/versions/0008_academic_permissions.py [FR-023, FR-024, R6, R7]
-- [ ] T013 Add lookups for "holds this permission anywhere in the school" and "active staff whose roles cover this campus", and name the missing permissions when a role cannot be assigned, in backend/src/erp/modules/access/policy.py and backend/src/erp/modules/access/public.py [FR-016, FR-023]
-- [ ] T014 [P] Publish the organization's time zone in backend/src/erp/modules/organizations/public.py [FR-018]
-- [ ] T015 [P] Add the audit actions with their allowed fields in backend/src/erp/modules/audit/public.py [FR-025]
-- [ ] T016 [P] Add the new error codes, their English text and the "in use" answer for refused deletions in backend/src/erp/core/request_context.py and backend/locales/en/errors.json [FR-021]
-- [ ] T017 [P] Implement date, term and status rules without database access in academics/rules.py [FR-003, FR-004]
-- [ ] T018 Implement visible schools, the locked open year, the version check and the check for suspended or inactive places in academics/scope.py [FR-005, FR-023, R4, EC]
-- [ ] T019 [P] Add readable names for the new permissions and audit actions in frontend/src/features/roles/RoleEditor.tsx, frontend/src/features/audit/actions.ts and frontend/src/locales/en/common.json [FR-025, FR-026]
-- [ ] T020 [P] Create the shared form behaviour for 409 `changed`: show the newer values and keep what was typed, in frontend/src/components/ChangedNotice.tsx [R4, EC]
+- [X] T010 Define the 11 tables in academics/models.py and register them in backend/src/erp/core/models.py [FR-002, FR-006]
+- [X] T011 Create the tables, same-school references, overlap rules, grants and row security in backend/migrations/versions/0007_academics.py [FR-003, FR-004, FR-011, FR-015, R3]
+- [X] T012 Add the six permissions and standard role changes to backend/src/erp/modules/access/catalogue.py, and update existing customers' roles in backend/migrations/versions/0008_academic_permissions.py [FR-023, FR-024, R6, R7]
+- [X] T013 Add lookups for "holds this permission anywhere in the school" and "active staff whose roles cover this campus", and name the missing permissions when a role cannot be assigned, in backend/src/erp/modules/access/policy.py and backend/src/erp/modules/access/public.py [FR-016, FR-023]
+- [X] T014 [P] Publish the organization's time zone in backend/src/erp/modules/organizations/public.py [FR-018]
+- [X] T015 [P] Add the audit actions with their allowed fields in backend/src/erp/modules/audit/public.py [FR-025]
+- [X] T016 [P] Add the new error codes, their English text and the "in use" answer for refused deletions in backend/src/erp/core/request_context.py and backend/locales/en/errors.json [FR-021]
+- [X] T017 [P] Implement date, term and status rules without database access in academics/rules.py [FR-003, FR-004]
+- [X] T018 Implement visible schools, the locked open year, the version check and the check for suspended or inactive places in academics/scope.py [FR-005, FR-023, R4, EC]
+- [X] T019 [P] Add readable names for the new permissions and audit actions in frontend/src/features/roles/RoleEditor.tsx, frontend/src/features/audit/actions.ts and frontend/src/locales/en/common.json [FR-025, FR-026]
+- [X] T020 [P] Create the shared form behaviour for 409 `changed`: show the newer values and keep what was typed, in frontend/src/components/ChangedNotice.tsx [R4, EC]
 
 **Checkpoint**: Foundational tests pass, and feature 001's tests still pass.
 

@@ -43,6 +43,29 @@ UNIQUE_CODES = {
     "uq_roles_organization_id_name": "name_taken",
     "uq_role_assignments_grant": "already_assigned",
     "uq_google_links_organization_id_google_sub": "google_already_linked",
+    **dict.fromkeys(
+        (
+            "uq_academic_years_name",
+            "uq_terms_name",
+            "uq_school_boards_name",
+            "uq_classes_name",
+            "uq_subjects_name",
+            "uq_subjects_code",
+            "uq_subject_combinations_name",
+            "uq_sections_name",
+        ),
+        "name_taken",
+    ),
+    **dict.fromkeys(
+        (
+            "ex_academic_years_dates",
+            "ex_terms_dates",
+            "ex_teacher_assignments_class",
+            "ex_teacher_assignments_subject",
+        ),
+        "dates_overlap",
+    ),
+    "uq_academic_years_current": "changed",
 }
 
 
@@ -312,6 +335,8 @@ class SecureRoute(APIRoute):
             except IntegrityError as error:
                 await run_in_threadpool(ctx.finish, commit=False)
                 name = getattr(getattr(error.orig, "diag", None), "constraint_name", None) or ""
+                if request.method == "DELETE" and name.startswith("fk_"):
+                    raise AppError(409, "in_use") from None
                 raise AppError(409, UNIQUE_CODES.get(name, "conflict")) from None
             finally:
                 await run_in_threadpool(ctx.close)

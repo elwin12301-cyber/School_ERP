@@ -73,6 +73,12 @@ class Grants:
     def allows(self, code: str, scope: Scope) -> bool:
         return any(c == code and s.covers(scope) for c, s in self.items)
 
+    def holds_in_school(self, code: str, school_id: UUID) -> bool:
+        """Held for the school or any part of it. For viewing what all its campuses share."""
+        return any(
+            c == code and (s == ORGANIZATION or s.school_id == school_id) for c, s in self.items
+        )
+
     def scopes(self, code: str) -> list[Scope]:
         return [s for c, s in self.items if c == code]
 

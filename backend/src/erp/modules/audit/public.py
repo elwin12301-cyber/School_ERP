@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date
 from typing import Any, Literal
 from uuid import UUID
 
@@ -18,6 +18,13 @@ ActorType = Literal["user", "platform", "system", "anonymous"]
 _USER = {"full_name", "username", "email", "status", "language", "reason"}
 _PLACE = {"name", "location", "status", "reason"}
 _ASSIGN = {"role", "role_id", "scope_type", "school_id", "campus_id", "user_id"}
+_YEAR = {"name", "starts_on", "ends_on", "status", "terms", "reason"}
+_COPIED = ("classes", "class_subjects", "combinations", "sections", "teachers")
+_CLASS = {"name", "board", "position", "status"}
+_SUBJECT = {"name", "reference", "status"}
+_COMBINATION = {"year", "class", "name", "subjects", "status"}
+_SECTION = {"year", "class", "name", "capacity", "medium", "room", "status"}
+_TEACHING = {"year", "class", "section", "subject", "starts_on", "ends_on"}
 
 # Every action, with the only fields that may be stored for it. Anything else is dropped, so a
 # password, code or token cannot reach the audit history by accident.
@@ -70,6 +77,33 @@ FIELDS: dict[str, set[str]] = {
     "school.reactivated": _PLACE,
     "campus.created": _PLACE,
     "campus.updated": _PLACE,
+    "academic_year.created": _YEAR,
+    "academic_year.updated": _YEAR,
+    "academic_year.deleted": _YEAR,
+    "academic_year.made_current": _YEAR,
+    "academic_year.closed": _YEAR,
+    "academic_year.reopened": _YEAR,
+    "academic_year.copied": _YEAR | {"from", *_COPIED},
+    "board.created": {"name"},
+    "board.updated": {"name"},
+    "board.deleted": {"name"},
+    "class.created": _CLASS,
+    "class.updated": _CLASS,
+    "class.deleted": _CLASS,
+    "class.reordered": {"classes"},
+    "subject.created": _SUBJECT,
+    "subject.updated": _SUBJECT,
+    "subject.deleted": _SUBJECT,
+    "class_subjects.updated": {"year", "class", "added", "removed", "changed"},
+    "combination.created": _COMBINATION,
+    "combination.updated": _COMBINATION,
+    "combination.deleted": _COMBINATION,
+    "section.created": _SECTION,
+    "section.updated": _SECTION,
+    "section.deleted": _SECTION,
+    "teaching.assigned": _TEACHING,
+    "teaching.ended": _TEACHING,
+    "teaching.removed": _TEACHING,
     "access.denied": {"permission", "operation", "role", "scope_type", "reason"},
     "isolation.address_mismatch": {"operation"},
     "isolation.origin_mismatch": {"operation"},
@@ -103,7 +137,7 @@ class Event:
 
 
 def _plain(value: Any) -> Any:
-    if isinstance(value, UUID | datetime):
+    if isinstance(value, UUID | date):
         return str(value)
     if isinstance(value, list | tuple | set | frozenset):
         items = [_plain(v) for v in value]

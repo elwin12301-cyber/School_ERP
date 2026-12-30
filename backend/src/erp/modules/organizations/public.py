@@ -24,6 +24,7 @@ class OrganizationInfo:
     name: str
     status: str
     default_language: str
+    time_zone: str
     google_enabled: bool
     google_domains: tuple[str, ...]
     idle_minutes: int
@@ -63,6 +64,7 @@ def current(db: Session, *, lock: bool = False) -> OrganizationInfo:
         name=row.name,
         status=row.status,
         default_language=row.default_language,
+        time_zone=row.time_zone,
         google_enabled=row.google_enabled,
         google_domains=tuple(row.google_domains),
         idle_minutes=row.idle_minutes,

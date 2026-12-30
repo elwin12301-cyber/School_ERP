@@ -79,9 +79,10 @@ Items outside a person's view get the same "not found" answer as missing ones, a
 
 ### How closed years are protected
 
-Every change to a year goes through one function. It locks the year's row, checks the permission and
-refuses if the year is closed. Making a year current takes the same lock, so a change cannot slip in while
-a year is closing. A test runs every changing operation against a closed year.
+Every change to a year goes through one function. It checks the permission, takes one short lock for the
+school's academic setup and refuses if the year is closed. Making a year current and renaming shared classes
+take the same lock, so a change cannot slip in while a year is closing. A test runs every changing operation
+against a closed year.
 
 ### Small changes to feature 001
 
