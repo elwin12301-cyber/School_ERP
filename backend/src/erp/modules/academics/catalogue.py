@@ -1,4 +1,4 @@
-"""Boards and classes that a school's campuses share (Story 2).
+"""Boards, classes and subjects that a school's campuses share (Stories 2 and 3).
 
 A year keeps its own copy of these names. A change reaches planned and current years, and leaves
 closed and reopened ones as they were (research R1).
@@ -23,6 +23,7 @@ from erp.modules.academics.models import (
     SchoolBoard,
     SchoolClass,
     Section,
+    Subject,
     YearClass,
 )
 from erp.modules.academics.scope import change_school, check_version, view_school
@@ -42,7 +43,9 @@ def _event(
     ctx.record(Event(action, "success", kind, target_id, school_id, old=old, new=new))
 
 
-def _school_item[T: SchoolBoard | SchoolClass](ctx: Context, table: type[T], id_: UUID) -> T:
+def _school_item[T: SchoolBoard | SchoolClass | Subject](
+    ctx: Context, table: type[T], id_: UUID
+) -> T:
     """An item named in the address, ready to change."""
 
     def find() -> T | None:
@@ -79,6 +82,16 @@ def carry_names(ctx: Context, school_id: UUID) -> None:
             board_name=SchoolBoard.name,
             position=SchoolClass.position,
         )
+        .execution_options(synchronize_session=False)
+    )
+    ctx.db.execute(
+        update(ClassSubject)
+        .where(
+            ClassSubject.year_class_id == YearClass.id,
+            YearClass.year_id.in_(_open_years(school_id)),
+            Subject.id == ClassSubject.subject_id,
+        )
+        .values(subject_name=Subject.name, subject_code=Subject.code)
         .execution_options(synchronize_session=False)
     )
 
@@ -255,3 +268,60 @@ def remove_class(ctx: Context, class_id: UUID) -> None:
     ctx.db.delete(row)
     ctx.db.flush()  # refused by the database while a year uses it
     _event(ctx, "class.deleted", row.school_id, row.id, values, None)
+
+
+# Subjects
+
+
+def _subject_values(row: Subject) -> dict[str, Any]:
+    return {"name": row.name, "reference": row.code, "status": row.status}
+
+
+def subjects(ctx: Context, school_id: UUID) -> list[Subject]:
+    view_school(ctx, school_id)
+    query = select(Subject).where(Subject.school_id == school_id)
+    return list(ctx.db.scalars(query.order_by(func.lower(Subject.name), Subject.id)))
+
+
+def add_subjects(
+    ctx: Context, school_id: UUID, wanted: Sequence[Mapping[str, Any]]
+) -> list[Subject]:
+    change_school(ctx, school_id)
+    added = []
+    for item in wanted:
+        row = Subject(
+            id=uuid7(),
+            organization_id=ctx.organization.id,
+            school_id=school_id,
+            name=item["name"],
+            code=item["code"],
+            status="active",
+            version=1,
+        )
+        ctx.db.add(row)
+        ctx.db.flush()
+        _event(ctx, "subject.created", school_id, row.id, None, _subject_values(row))
+        added.append(row)
+    return added
+
+
+def update_subject(
+    ctx: Context, subject_id: UUID, version: int, values: Mapping[str, Any]
+) -> Subject:
+    row = _school_item(ctx, Subject, subject_id)
+    check_version(row, version)
+    before = _subject_values(row)
+    for key, value in values.items():
+        setattr(row, key, value)
+    carry_names(ctx, row.school_id)
+    old, new = changes(before, _subject_values(row))
+    if new:
+        _event(ctx, "subject.updated", row.school_id, row.id, old, new)
+    return row
+
+
+def remove_subject(ctx: Context, subject_id: UUID) -> None:
+    row = _school_item(ctx, Subject, subject_id)
+    ctx.db.delete(row)
+    ctx.db.flush()  # refused by the database while a class uses it
+    _event(ctx, "subject.deleted", row.school_id, row.id, _subject_values(row), None)

@@ -20,10 +20,9 @@ import {
   Loaded,
   useAcademic,
   useChosenSchool,
-  useClasses,
   useClassName,
-  useSections,
   usualYear,
+  useYearClasses,
   useYears,
 } from "./data";
 import { YearForm } from "./YearForm";
@@ -149,33 +148,34 @@ function YearSummary({ year, more }: { year: AcademicYear; more: React.ReactNode
 
 function YearClasses({ year, manages }: { year: AcademicYear; manages: boolean }) {
   const { t } = useTranslation();
-  const classes = useClasses(year.school_id);
-  const sections = useSections(year.id);
+  const classes = useYearClasses(year.id);
   const nameOf = useClassName(classes.data ?? []);
-  const count = (id: string) => sections.data?.filter((s) => s.class_id === id).length ?? 0;
   return (
     <div id="classes">
       <Section title={t("academics.classesInYear", { year: year.name })}>
         <Loaded query={classes}>
-          {(list) => {
-            const shown = list.filter((c) => c.status === "active" || count(c.id) > 0);
-            return shown.length ? (
+          {(list) =>
+            list.length ? (
               <ul className="plain">
-                {shown.map((c) => (
-                  <li key={c.id}>
-                    <Link to={`/academics/years/${year.id}/classes/${c.id}`}>{nameOf(c)}</Link>
-                    <span className="hint">{t("academics.sectionCount", { count: count(c.id) })}</span>
+                {list.map((c) => (
+                  <li key={c.class_id}>
+                    <Link to={`/academics/years/${year.id}/classes/${c.class_id}`}>{nameOf(c)}</Link>
+                    <span className="hint">
+                      {t("academics.sectionCount", { count: c.section_count })},{" "}
+                      {t("academics.subjectCount", { count: c.subjects.length })}
+                    </span>
                   </li>
                 ))}
               </ul>
             ) : (
               <EmptyState>{t("academics.noClasses")}</EmptyState>
-            );
-          }}
+            )
+          }
         </Loaded>
         {manages && (
           <div className="actions">
             <LinkButton to={`/academics/schools/${year.school_id}/classes`}>{t("academics.manageClasses")}</LinkButton>
+            <LinkButton to={`/academics/schools/${year.school_id}/subjects`}>{t("academics.manageSubjects")}</LinkButton>
           </div>
         )}
       </Section>
@@ -197,6 +197,11 @@ function Steps({ year }: { year: AcademicYear }) {
           [t("academics.steps.boards"), p.boards > 0, classes],
           [t("academics.steps.classes"), p.classes > 0, classes],
           [t("academics.steps.sections"), p.classes > 0 && !p.classes_without_sections, "#classes"],
+          [
+            t("academics.steps.subjects"),
+            p.classes > p.classes_without_subjects,
+            p.subjects ? "#classes" : `/academics/schools/${year.school_id}/subjects`,
+          ],
           [t("academics.steps.current"), year.status !== "planned", `/academics/years/${year.id}`],
         ];
         const left = steps.filter(([, done]) => !done).length;

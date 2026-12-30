@@ -118,18 +118,18 @@ combinations, and confirm that each class shows the right subjects.
 
 ### Tests for User Story 3
 
-- [ ] T039 [P] [US3] Write tests for subjects, names kept in closed years, compulsory and optional subjects, classes without subjects, and removal that updates combinations, in backend/tests/integration/test_academic_subjects.py [3.1, 3.5, FR-012, FR-013, FR-022, EC]
-- [ ] T040 [P] [US3] Write tests that a preview saves nothing and equals the real result, and that copying to other classes changes all or none, in backend/tests/integration/test_academic_class_subjects.py [3.2, FR-013, R8]
-- [ ] T041 [P] [US3] Write tests that a combination belongs to one class and year and accepts only that class's subjects, in backend/tests/integration/test_academic_combinations.py [3.3, FR-014]
+- [X] T039 [P] [US3] Write tests for subjects, names kept in closed years, compulsory and optional subjects, classes without subjects, and removal that updates combinations, in backend/tests/integration/test_academic_subjects.py [3.1, 3.5, FR-012, FR-013, FR-022, EC]
+- [X] T040 [P] [US3] Write tests that a preview saves nothing and equals the real result, and that copying to other classes changes all or none, in backend/tests/integration/test_academic_class_subjects.py [3.2, FR-013, R8]
+- [X] T041 [P] [US3] Write tests that a combination belongs to one class and year and accepts only that class's subjects, in backend/tests/integration/test_academic_combinations.py [3.3, FR-014]
 
 ### Implementation for User Story 3
 
-- [ ] T042 [US3] Implement subjects in academics/catalogue.py [FR-012, FR-021, FR-022]
-- [ ] T043 [US3] Implement class subjects, copying and preview in academics/class_setup.py [FR-013, R8]
-- [ ] T044 [US3] Implement combinations in academics/class_setup.py [FR-014]
-- [ ] T045 [US3] Create `listSubjects`, `createSubjects`, `updateSubject`, `deleteSubject`, `listYearClasses`, `getYearClass`, `setClassSubjects`, `copyClassSubjects`, `createCombination`, `updateCombination` and `deleteCombination` in academics/routes_catalogue.py [FR-012, FR-013, FR-014]
-- [ ] T046 [P] [US3] Create the subjects screen in frontend/src/features/academics/SubjectsPage.tsx [3.1]
-- [ ] T047 [US3] Add subjects, copy with preview, and combinations to the class screen in frontend/src/features/academics/ClassSubjects.tsx, frontend/src/features/academics/Combinations.tsx and frontend/src/features/academics/ClassPage.tsx [3.1-3.3]
+- [X] T042 [US3] Implement subjects in academics/catalogue.py [FR-012, FR-021, FR-022]
+- [X] T043 [US3] Implement class subjects, copying and preview in academics/class_setup.py [FR-013, R8]
+- [X] T044 [US3] Implement combinations in academics/class_setup.py [FR-014]
+- [X] T045 [US3] Create `listSubjects`, `createSubjects`, `updateSubject`, `deleteSubject`, `listYearClasses`, `getYearClass`, `setClassSubjects`, `copyClassSubjects`, `createCombination`, `updateCombination` and `deleteCombination` in academics/routes_catalogue.py [FR-012, FR-013, FR-014]
+- [X] T046 [P] [US3] Create the subjects screen in frontend/src/features/academics/SubjectsPage.tsx [3.1]
+- [X] T047 [US3] Add subjects, copy with preview, and combinations to the class screen in frontend/src/features/academics/ClassSubjects.tsx, frontend/src/features/academics/Combinations.tsx and frontend/src/features/academics/ClassPage.tsx [3.1-3.3]
 
 **Checkpoint**: Stories 1 to 3 work.
 

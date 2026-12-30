@@ -179,3 +179,111 @@ class SectionOut(Output):
     room: str | None
     status: ActiveStatus
     version: int
+
+
+Requirement = Literal["compulsory", "optional"]
+SubjectCode = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20)]
+
+
+class SubjectOut(Output):
+    id: UUID
+    school_id: UUID
+    name: str
+    code: str | None
+    status: ActiveStatus
+    version: int
+
+
+class SubjectInput(Input):
+    name: Name
+    code: SubjectCode | None = None
+
+
+class SubjectsCreate(Input):
+    subjects: Annotated[list[SubjectInput], Field(min_length=1, max_length=50)]
+
+
+class SubjectUpdate(Input):
+    version: Version
+    name: Name | None = None
+    code: SubjectCode | None = None
+    status: ActiveStatus | None = None
+
+
+class ClassSubjectOut(Output):
+    id: UUID
+    subject_id: UUID
+    name: str
+    code: str | None
+    requirement: Requirement
+
+
+class CombinationOut(Output):
+    id: UUID
+    name: str
+    status: ActiveStatus
+    class_subject_ids: list[UUID]
+    version: int
+
+
+class YearClassOut(Output):
+    class_id: UUID
+    year_id: UUID
+    name: str
+    board_name: str
+    position: int
+    section_count: int
+    subjects: list[ClassSubjectOut]
+    combinations: list[CombinationOut]
+    version: int
+
+
+class ClassSubjectInput(Input):
+    subject_id: UUID
+    requirement: Requirement
+
+
+class ClassSubjectsUpdate(Input):
+    version: Annotated[int, Field(ge=0)]
+    subjects: Annotated[list[ClassSubjectInput], Field(max_length=100)]
+    preview: bool = False
+
+
+class ClassSubjectsCopy(Input):
+    class_ids: Annotated[list[UUID], Field(min_length=1, max_length=50), AfterValidator(distinct)]
+    preview: bool = False
+
+
+class AffectedTeacher(Output):
+    full_name: str
+    section_name: str | None
+    subject_name: str
+
+
+class ClassSubjectsChange(Output):
+    class_id: UUID
+    class_name: str
+    added: list[str]
+    removed: list[str]
+    changed: list[str]
+    affected_teachers: list[AffectedTeacher]
+
+
+class ClassSubjectsResult(Output):
+    saved: bool
+    changes: list[ClassSubjectsChange]
+
+
+SubjectChoice = Annotated[list[UUID], Field(min_length=1), AfterValidator(distinct)]
+
+
+class CombinationCreate(Input):
+    name: Name
+    class_subject_ids: SubjectChoice
+
+
+class CombinationUpdate(Input):
+    version: Version
+    name: Name | None = None
+    class_subject_ids: SubjectChoice | None = None
+    status: ActiveStatus | None = None

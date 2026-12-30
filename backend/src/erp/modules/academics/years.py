@@ -10,13 +10,13 @@ from erp.core.errors import conflict, invalid
 from erp.core.request_context import Context
 from erp.modules.academics import rules
 from erp.modules.academics.catalogue import carry_names
+from erp.modules.academics.class_setup import describe_year
 from erp.modules.academics.models import (
     AcademicYear,
     ClassSubject,
     Combination,
     CombinationSubject,
     SchoolBoard,
-    SchoolClass,
     Section,
     Subject,
     TeacherAssignment,
@@ -28,7 +28,6 @@ from erp.modules.academics.scope import (
     change_school,
     change_year,
     check_version,
-    covers_campus,
     lock,
     require_active_school,
     today,
@@ -311,50 +310,19 @@ def close(ctx: Context, year_id: UUID) -> Any:
 def progress(ctx: Context, year_id: UUID) -> dict[str, int | None]:
     """What is set up. Sections are counted only at the campuses that the person may see."""
     year = view_year(ctx, year_id)
-    db, school_id = ctx.db, year.school_id
+    classes = describe_year(ctx, year)
 
-    def count(table: Any, *rules_: Any) -> int:
-        query = select(func.count()).select_from(table).where(table.school_id == school_id)
-        return db.scalar(query.where(*rules_)) or 0
+    def count(table: Any, *conditions: Any) -> int:
+        query = select(func.count()).select_from(table).where(table.school_id == year.school_id)
+        return ctx.db.scalar(query.where(*conditions)) or 0
 
-    used = dict(
-        db.execute(select(YearClass.id, YearClass.class_id).where(YearClass.year_id == year.id))
-        .tuples()
-        .all()
-    )
-    classes = set(used.values())
-    if year.status in rules.FOLLOWS_NAMES:
-        classes |= set(
-            db.scalars(
-                select(SchoolClass.id).where(
-                    SchoolClass.school_id == school_id, SchoolClass.status == "active"
-                )
-            )
-        )
-    sections = [
-        used[year_class_id]
-        for year_class_id, campus_id in db.execute(
-            select(Section.year_class_id, Section.campus_id).where(
-                Section.year_class_id.in_(used), Section.status == "active"
-            )
-        )
-        if covers_campus(ctx, "academic.view", school_id, campus_id)
-    ]
-    taught = {
-        used[i]
-        for i in db.scalars(
-            select(ClassSubject.year_class_id).where(
-                ClassSubject.year_class_id.in_(used), ClassSubject.status == "active"
-            )
-        )
-    }
     return {
         "boards": count(SchoolBoard),
         "classes": len(classes),
         "subjects": count(Subject, Subject.status == "active"),
-        "sections": len(sections),
-        "classes_without_sections": len(classes - set(sections)),
-        "classes_without_subjects": len(classes - taught),
+        "sections": sum(c["section_count"] for c in classes),
+        "classes_without_sections": sum(not c["section_count"] for c in classes),
+        "classes_without_subjects": sum(not c["subjects"] for c in classes),
         "sections_without_class_teacher": None,
         "subjects_without_teacher": None,
     }

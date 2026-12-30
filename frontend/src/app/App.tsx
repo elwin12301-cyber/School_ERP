@@ -9,6 +9,7 @@ import { Button, Loading, Notice } from "../components";
 import { ClassesPage } from "../features/academics/ClassesPage";
 import { ClassPage } from "../features/academics/ClassPage";
 import { SetupPage } from "../features/academics/SetupPage";
+import { SubjectsPage } from "../features/academics/SubjectsPage";
 import { YearPage } from "../features/academics/YearPage";
 import { AccountPage } from "../features/account/AccountPage";
 import { AuditPage } from "../features/audit/AuditPage";
@@ -141,6 +142,10 @@ function SignedIn() {
           <Route
             path="academics/schools/:id/classes"
             element={<Allowed code="academic.view" page={<ClassesPage />} />}
+          />
+          <Route
+            path="academics/schools/:id/subjects"
+            element={<Allowed code="academic.view" page={<SubjectsPage />} />}
           />
           <Route
             path="organization"

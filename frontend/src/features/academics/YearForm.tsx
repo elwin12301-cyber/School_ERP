@@ -1,11 +1,10 @@
-import { use, useState } from "react";
-import { FormValidationContext } from "react-aria-components";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type AcademicYear, api, send } from "../../api/client";
 import { useAction } from "../../app/actions";
 import { useDates } from "../../app/dates";
-import { Button, ChangedNotice, Dialog, Form, TextField } from "../../components";
+import { Button, ChangedNotice, Dialog, FieldGroup, Form, TextField } from "../../components";
 import { ACADEMICS, useSeenVersion } from "./data";
 
 export type TermRow = { key: string; id?: string; name: string; starts_on: string; ends_on: string };
@@ -90,18 +89,8 @@ export function YearForm({ schoolId, year, onClose }: Props) {
 
 export function TermRows({ rows, onChange }: { rows: TermRow[]; onChange: (rows: TermRow[]) => void }) {
   const { t } = useTranslation();
-  const problem = (use(FormValidationContext) as Record<string, string> | null)?.terms;
   return (
-    <fieldset aria-describedby={problem ? "terms-error" : undefined}>
-      <legend>
-        {t("academics.terms")} <span className="optional">{t("common.optional")}</span>
-      </legend>
-      {problem && (
-        <p className="field-error" id="terms-error">
-          {problem}
-        </p>
-      )}
-      <div className="rows">
+    <FieldGroup legend={t("academics.terms")} errorName="terms" optional columns={false}>
         {rows.map((row, i) => (
           <div className="row" key={row.key} role="group" aria-label={t("academics.termNumber", { number: i + 1 })}>
             <TextField name={`${row.key}.name`} label={t("academics.termName")} defaultValue={row.name} isRequired maxLength={200} />
@@ -121,7 +110,6 @@ export function TermRows({ rows, onChange }: { rows: TermRow[]; onChange: (rows:
             <Button onPress={() => onChange([...rows, emptyTerm()])}>{t("academics.addTerm")}</Button>
           </div>
         )}
-      </div>
-    </fieldset>
+    </FieldGroup>
   );
 }

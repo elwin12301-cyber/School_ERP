@@ -41,6 +41,7 @@ ROUTERS = (
     platform_routes.router,
     routes_years.router,
     routes_catalogue.router,
+    routes_catalogue.in_year,
     routes_sections.router,
 )
 

@@ -2,12 +2,13 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 
-import type { AcademicYear, SchoolClass, SchoolSection } from "../../api/client";
+import { type AcademicYear, api, type SchoolSection, send, type YearClass } from "../../api/client";
 import { usePermissions } from "../../app/permissions";
 import { Button, Details, EmptyState, LinkButton, Notice, Page, Section, Status } from "../../components";
-import { NotFound } from "../errors/NotFound";
 import { useSchools } from "../schools/useSchools";
-import { isOpen, Loaded, useClasses, useSections, useYear } from "./data";
+import { ClassSubjects } from "./ClassSubjects";
+import { Combinations } from "./Combinations";
+import { isOpen, Loaded, useAcademic, useClasses, useSections, useYear } from "./data";
 import { AddSections, EditSection } from "./SectionForm";
 
 export function ClassPage() {
@@ -16,19 +17,22 @@ export function ClassPage() {
 }
 
 function InYear({ year, classId }: { year: AcademicYear; classId: string }) {
-  const classes = useClasses(year.school_id);
-  return (
-    <Loaded query={classes}>
-      {(list) => {
-        const item = list.find((c) => c.id === classId);
-        return item ? <ClassDetails year={year} item={item} /> : <NotFound />;
-      }}
-    </Loaded>
+  const item = useAcademic(["year-class", year.id, classId], () =>
+    send(
+      api.GET("/academic-years/{year_id}/classes/{class_id}", {
+        params: { path: { year_id: year.id, class_id: classId } },
+      }),
+    ),
   );
+  return <Loaded query={item}>{(found) => <ClassDetails year={year} item={found} />}</Loaded>;
 }
 
-function ClassDetails({ year, item }: { year: AcademicYear; item: SchoolClass }) {
+function ClassDetails({ year, item }: { year: AcademicYear; item: YearClass }) {
   const { t } = useTranslation();
+  const { can } = usePermissions();
+  const school = useSchools().data?.find((s) => s.id === year.school_id);
+  const active = useClasses(year.school_id).data?.find((c) => c.id === item.class_id)?.status === "active";
+  const manages = isOpen(year) && school?.status === "active" && can("academic.manage", year.school_id);
   return (
     <Page
       title={item.name}
@@ -43,7 +47,9 @@ function ClassDetails({ year, item }: { year: AcademicYear; item: SchoolClass })
           [t("academics.board"), item.board_name],
         ]}
       />
-      <Sections year={year} classId={item.id} active={item.status === "active"} />
+      <Sections year={year} classId={item.class_id} active={active} />
+      <ClassSubjects year={year} item={item} manages={manages} />
+      <Combinations year={year} item={item} manages={manages} />
     </Page>
   );
 }

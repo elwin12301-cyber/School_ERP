@@ -146,6 +146,28 @@ export function SelectField({ label, hint, options, errorName, ...props }: Selec
   );
 }
 
+type GroupProps = { legend: string; errorName: string; optional?: boolean; columns?: boolean; children: ReactNode };
+
+/** Several fields that answer one question, with the server's reason for all of them together. */
+export function FieldGroup({ legend, errorName, optional, columns = true, children }: GroupProps) {
+  const { t } = useTranslation();
+  const id = useId();
+  const problem = (use(FormValidationContext) as Errors | null)?.[errorName];
+  return (
+    <fieldset aria-describedby={problem ? id : undefined}>
+      <legend>
+        {legend} {optional && <span className="optional">{t("common.optional")}</span>}
+      </legend>
+      {problem && (
+        <p className="field-error" id={id}>
+          {problem}
+        </p>
+      )}
+      <div className={columns ? "choices" : "rows"}>{children}</div>
+    </fieldset>
+  );
+}
+
 type CheckProps = {
   label: string;
   hint?: string;

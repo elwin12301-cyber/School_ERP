@@ -116,3 +116,14 @@ export function useClassName(all: Named[]) {
 /** Text typed as "A, B, C". */
 export const listed = (value: string | undefined) =>
   (value ?? "").split(",").map((v) => v.trim()).filter(Boolean);
+
+export const useSubjects = (school_id: string) =>
+  useAcademic(["subjects", school_id], () =>
+    send(api.GET("/schools/{school_id}/subjects", { params: { path: { school_id } } })),
+  );
+
+/** The classes of one year, under the names they had then. */
+export const useYearClasses = (year_id: string) =>
+  useAcademic(["year-classes", year_id], () =>
+    send(api.GET("/academic-years/{year_id}/classes", { params: { path: { year_id } } })),
+  );

@@ -17,7 +17,8 @@
     "reasonHint": "Kept in the activity history.",
     "changedNow": "Someone else saved this while you were editing. These are the newer values. What you typed is still below. Save again to replace them.",
     "remove": "Remove",
-    "about": "Look at: {{item}}"
+    "about": "Look at: {{item}}",
+    "back": "Back"
   },
   "errors": {
     "offline": "The server cannot be reached. Check your connection and try again.",
@@ -645,7 +646,8 @@
       "current": "Make this year current",
       "boards": "Add the school’s board",
       "classes": "Add the classes",
-      "sections": "Add sections to every class"
+      "sections": "Add sections to every class",
+      "subjects": "Choose the subjects taught in each class"
     },
     "classes": "Classes",
     "classesInYear": "Classes in {{year}}",
@@ -713,6 +715,51 @@
     "saveSection": "Save section",
     "sectionSaved": "Section saved",
     "deleteSection": "Delete section",
-    "sectionDeleted": "Section deleted"
+    "sectionDeleted": "Section deleted",
+    "subjects": "Subjects",
+    "manageSubjects": "Subjects of the school",
+    "noSubjects": "The school has no subjects yet.",
+    "addSubjects": "Add subjects",
+    "subjectsAdded": "Subjects added",
+    "subjectNames": "Subject names",
+    "subjectNamesHint": "Separate names with commas, for example Tamil, English, Mathematics.",
+    "editSubject": "Edit subject",
+    "saveSubject": "Save subject",
+    "subjectSaved": "Subject saved",
+    "deleteSubject": "Delete subject",
+    "subjectDeleted": "Subject deleted",
+    "subjectName": "Subject name",
+    "subjectCode": "Code",
+    "noClassSubjects": "No subjects chosen. That is fine for a class without separate subjects.",
+    "chooseSubjects": "Choose subjects",
+    "chooseSubjectsFor": "Subjects of {{name}}",
+    "saveSubjects": "Save subjects",
+    "notTaught": "Not taught",
+    "compulsory": "Compulsory",
+    "optional": "Optional",
+    "copySubjects": "Copy to other classes",
+    "copySubjectsFrom": "Copy the subjects of {{name}}",
+    "copySubjectsText": "The chosen classes will teach exactly these subjects. You see the changes before they are saved.",
+    "copyTo": "Copy to",
+    "checkChanges": "Check changes",
+    "subjectsChange": {
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Compulsory or optional changed",
+      "none": "No change."
+    },
+    "combinations": "Subject combinations",
+    "combinationsHint": "For classes where students choose a group of subjects, such as Class 11.",
+    "addCombination": "Add combination",
+    "editCombination": "Edit combination",
+    "saveCombination": "Save combination",
+    "combinationSaved": "Combination saved",
+    "deleteCombination": "Delete combination",
+    "combinationDeleted": "Combination deleted",
+    "combinationName": "Combination name",
+    "combinationNameHint": "For example Science with Mathematics.",
+    "subjectCount_zero": "no subjects",
+    "subjectCount_one": "1 subject",
+    "subjectCount_other": "{{count}} subjects"
   }
 }

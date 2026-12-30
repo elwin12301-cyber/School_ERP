@@ -14,22 +14,11 @@ METHODS = {"get", "post", "put", "patch", "delete"}
 UNBUILT: set[str] = {
     "assignTeacher",
     "copyAcademicYear",
-    "copyClassSubjects",
-    "createCombination",
-    "createSubjects",
-    "deleteCombination",
-    "deleteSubject",
     "deleteTeacherAssignment",
     "endTeacherAssignment",
-    "getYearClass",
     "listAssignableStaff",
     "listOwnTeaching",
     "listSectionTeachers",
-    "listSubjects",
-    "listYearClasses",
-    "setClassSubjects",
-    "updateCombination",
-    "updateSubject",
 }
 
 
