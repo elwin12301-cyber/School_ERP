@@ -1,0 +1,78 @@
+import { type ReactNode, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { NavLink } from "react-router";
+
+import { api, send } from "../api/client";
+import { Button } from "../components";
+import { useAction } from "./actions";
+import { usePermissions } from "./permissions";
+import { useMe, useOrganizationContext, useRestartSession } from "./session";
+
+const LINKS = [
+  ["customers", "platform.organizations"],
+  ["platform-activity", "platform.audit"],
+  ["staff", "user.view"],
+  ["roles", "role.view"],
+  ["schools", "school.view"],
+  ["organization", "organization.view"],
+  ["activity", "audit.view"],
+] as const;
+
+export function Navigation({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+  const me = useMe();
+  const { canAnywhere } = usePermissions();
+  const organization = useOrganizationContext().data;
+  const restart = useRestartSession();
+  const signOut = useAction(() => send(api.POST("/auth/sign-out")), { onDone: () => void restart() });
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="shell">
+      <a className="skip" href="#content">
+        {t("nav.skip")}
+      </a>
+      <div className="board">
+        <div className="board-top">
+          <div className="brand">
+            {organization?.logo_url ? (
+              <img src={organization.logo_url} alt={organization.name} />
+            ) : (
+              organization?.name
+            )}
+          </div>
+          <div className="menu-button">
+            <Button aria-expanded={open} onPress={() => setOpen(!open)}>
+              {t("nav.menu")}
+            </Button>
+          </div>
+        </div>
+        <nav aria-label={t("nav.label")} className={open ? "open" : undefined}>
+          <ul>
+            <li>
+              <NavLink to="/" end onClick={() => setOpen(false)}>
+                {t("nav.overview")}
+              </NavLink>
+            </li>
+            {LINKS.filter(([, code]) => canAnywhere(code)).map(([path]) => (
+              <li key={path}>
+                <NavLink to={`/${path}`} onClick={() => setOpen(false)}>
+                  {t(`nav.${path}`)}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+      <div className="who">
+        <NavLink to="/account">{t("nav.account", { name: me.full_name })}</NavLink>
+        <Button kind="quiet" isPending={signOut.pending} onPress={() => void signOut.run()}>
+          {t("nav.signOut")}
+        </Button>
+      </div>
+      <main id="content" tabIndex={-1}>
+        <div className="sheet">{children}</div>
+      </main>
+    </div>
+  );
+}

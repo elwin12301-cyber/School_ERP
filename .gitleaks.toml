@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Installed packages, build output and the local settings file"
+paths = ['''node_modules/''', '''\.venv/''', '''/dist/''', '''/repo/\.env$''', '''test-results/''', '''playwright-report/''', '''__pycache__/''']
+
+# Exact values only: anything new is still reported.
+[[allowlists]]
+description = "The public example key, refused outside development, and the browser-test password"
+regexTarget = "line"
+regexes = ['''ZGV2LW9ubHktZXhhbXBsZS1rZXktMzItYnl0ZXMhISE=''', '''Mango-Ladder-Quiet-42''']

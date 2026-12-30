@@ -1,0 +1,103 @@
+# School ERP
+
+A multi-tenant ERP for Indian schools. Feature 001 is in place: customers (tenants), schools and
+campuses, sign-in, two-step verification, roles, suspension and the activity history.
+
+- What it must do: [specification](specs/001-tenant-identity-access/spec.md)
+- How it is built: [plan](specs/001-tenant-identity-access/plan.md),
+  [data model](specs/001-tenant-identity-access/data-model.md),
+  [API](specs/001-tenant-identity-access/contracts/openapi.yaml)
+- Rules every change follows: [constitution](.specify/memory/constitution.md)
+- What was checked: [reviews](specs/001-tenant-identity-access/reviews/)
+
+## First start
+
+You need Docker Desktop. For tests and web development you also need Node.js 26. Run in PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+docker compose up -d --build
+docker compose exec api erp migrate
+docker compose exec api erp create-platform-admin --username you --name "Your Name" --operator "Your Name" --reason "First setup"
+```
+
+The last command prints a temporary password. Sign in with it at <http://admin.localhost:8080>, then
+use "Onboard a customer". Invitation emails arrive at <http://localhost:8025>.
+
+| Address | What it is |
+|---|---|
+| `http://admin.localhost:8080` | Platform administration |
+| `http://{slug}.localhost:8080` | One customer's application |
+| `http://localhost:8025` | Every email the system sends in development |
+
+## Daily commands
+
+| To do this | Run |
+|---|---|
+| Start or stop | `docker compose up -d`, `docker compose stop` |
+| Show the latest web changes | `docker compose up -d --build proxy` |
+| Install tools for web work and tests | `npm --prefix frontend ci; npm --prefix e2e ci; npm --prefix e2e run browsers` |
+| Run every check | `./scripts/check.ps1` |
+| Run browser journeys | `npm --prefix e2e test` |
+| Run the load test | `./scripts/load-test.ps1` |
+| Create a migration | `docker compose exec api alembic revision -m "what changes"` |
+| Update web API types after a contract change | `npm --prefix frontend run api` |
+| Read server logs | `docker compose logs -f api worker` |
+
+If PowerShell refuses to run a script, use
+`powershell -ExecutionPolicy Bypass -File scripts/check.ps1`.
+
+The API reloads by itself when Python files change. Restart the worker after a change:
+`docker compose restart worker`.
+
+## Platform administrator accounts
+
+These commands need access to the server. Each requires the operator's name and a reason, which are
+kept in the activity history.
+
+```powershell
+docker compose exec api erp reset-platform-admin-mfa --username NAME --operator "YOU" --reason "WHY"
+docker compose exec api erp deactivate-platform-admin --username NAME --operator "YOU" --reason "WHY"
+```
+
+## Google sign-in
+
+Create an OAuth client in Google Cloud with the redirect address
+`http://localhost:8080/api/v1/auth/google/callback`. Put its ID and secret in `.env`, then run
+`docker compose up -d`. Without them, the Google buttons stay hidden.
+
+## Where things are
+
+| Folder | Contents |
+|---|---|
+| `backend/src/erp/modules` | Business modules. Each offers `public.py` to the others; `lint-imports` enforces it |
+| `backend/src/erp/core` | Shared rules: request checks, organization context, jobs, errors |
+| `backend/tests/isolation` | Proof that customers, schools and campuses stay separate |
+| `frontend/src/features` | Screens, one folder per area |
+| `frontend/src/locales` | All visible text. A new `<language>/common.json` adds a language |
+| `e2e` | Browser journeys and accessibility checks |
+
+A new API operation must declare `x-permission`, appear in `openapi.yaml`, and have a case in
+`backend/tests/isolation/test_all_operations.py`. The tests fail otherwise.
+
+## Before production
+
+The settings here are for one computer. Production needs HTTPS, `ERP_ENVIRONMENT=production`, new
+passwords and encryption keys, a real mail server, backups, and an independent security review. It
+refuses to start with the example key, without HTTPS, or without `ERP_SMTP_TLS=true`.
+
+Each API process opens up to `ERP_DB_POOL_SIZE` + 5 database connections, plus 5 for platform
+administration. Keep the total for all processes below PostgreSQL's `max_connections` (100 by
+default). The load test uses 8 processes with a pool of 5.
+
+## Problems
+
+| Sign | Cause and fix |
+|---|---|
+| "No organization at this address" | The part before `.localhost` is not a customer's web address |
+| A `.localhost` address does not open | Use a current Chrome, Edge or Firefox |
+| Logo upload says files cannot be checked | ClamAV needs a few minutes at first start: `docker compose ps clamav` |
+| "This request came from another address" | The browser address must match `ERP_PUBLIC_SCHEME` and `ERP_BASE_HOST` |
+| Code from the phone is refused | Each code works once, and the clocks must agree. Wait for the next code |
+| Port already in use | Another program uses 8080, 8025, 54329 or 33109. Change the port in `compose.yaml` |
+| Start again with an empty system | `docker compose down -v` deletes **all** local data, including virus definitions |

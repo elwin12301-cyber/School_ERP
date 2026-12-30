@@ -1,0 +1,116 @@
+"""API entry point."""
+
+import logging as std_logging
+from collections.abc import Awaitable, Callable
+
+from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from starlette.exceptions import HTTPException
+
+from erp.core import logging
+from erp.core.database import engine
+from erp.core.errors import AppError, messages
+from erp.core.request_context import delete_cookie, new_request_id
+from erp.core.settings import get_settings
+from erp.modules.access import routes as access_routes
+from erp.modules.audit import routes as audit_routes
+from erp.modules.identity import (
+    routes_account,
+    routes_google,
+    routes_login,
+    routes_security,
+    routes_users,
+)
+from erp.modules.organizations import routes as organization_routes
+from erp.modules.platform_admin import routes as platform_routes
+
+log = std_logging.getLogger("erp.api")
+
+ROUTERS = (
+    routes_login.router,
+    routes_google.router,
+    routes_account.router,
+    routes_security.router,
+    organization_routes.router,
+    routes_users.router,
+    access_routes.router,
+    audit_routes.router,
+    platform_routes.router,
+)
+
+
+def error_response(request: Request, error: AppError) -> JSONResponse:
+    texts = messages("en", "errors")
+    response = JSONResponse(
+        {
+            "code": error.code,
+            "message": texts.get(error.code, texts["server_error"]),
+            "request_id": getattr(request.state, "request_id", ""),
+            "fields": error.fields,
+        },
+        status_code=error.status,
+    )
+    if error.clear_cookie:
+        delete_cookie(response)
+    return response
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    logging.configure(settings.log_level)
+    development = settings.environment != "production"
+    app = FastAPI(
+        title="School ERP API",
+        docs_url="/api/docs" if development else None,
+        redoc_url=None,
+        openapi_url="/api/openapi.json" if development else None,
+    )
+    for router in ROUTERS:
+        app.include_router(router, prefix="/api/v1")
+
+    @app.middleware("http")
+    async def finish_response(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        request.state.request_id = new_request_id()
+        token = logging.log_context.set({"request_id": request.state.request_id})
+        try:
+            try:
+                response = await call_next(request)
+            except Exception:
+                log.exception("unhandled error")
+                response = error_response(request, AppError(500, "server_error"))
+            response.headers["X-Request-ID"] = request.state.request_id
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers.setdefault("Cache-Control", "no-store")
+            response.headers["Referrer-Policy"] = "no-referrer"
+            if settings.public_scheme == "https":
+                response.headers["Strict-Transport-Security"] = "max-age=31536000"
+            return response
+        finally:
+            logging.log_context.reset(token)
+
+    @app.exception_handler(AppError)
+    async def app_error(request: Request, error: AppError) -> JSONResponse:
+        return error_response(request, error)
+
+    @app.exception_handler(HTTPException)
+    async def http_error(request: Request, error: HTTPException) -> JSONResponse:
+        code = "not_found" if error.status_code in (404, 405) else "invalid"
+        return error_response(request, AppError(error.status_code, code))
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
+        # Field names and reasons only. The submitted values may be secrets.
+        fields = {".".join(str(p) for p in e["loc"][1:]): e["type"] for e in error.errors()}
+        return error_response(request, AppError(422, "invalid", fields=fields))
+
+    @app.get("/api/health", include_in_schema=False)
+    def health() -> dict[str, str]:
+        with engine("app").connect() as connection:
+            connection.execute(text("SELECT 1"))
+        return {"status": "ok"}
+
+    return app

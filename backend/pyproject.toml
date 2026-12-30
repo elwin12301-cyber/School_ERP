@@ -1,0 +1,72 @@
+[project]
+name = "erp"
+version = "0.1.0"
+description = "School ERP backend"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+  "alembic",
+  "argon2-cffi",
+  "authlib",
+  "cryptography",
+  "email-validator",
+  "fastapi",
+  "httpx",
+  "pillow",
+  "psycopg[binary]",
+  "pydantic-settings",
+  "pyotp",
+  "python-multipart",
+  "sqlalchemy>=2",
+  "uvicorn",
+]
+
+[project.scripts]
+erp = "erp.cli:main"
+
+[dependency-groups]
+dev = [
+  "import-linter",
+  "locust",
+  "mypy",
+  "openapi-spec-validator",
+  "pip-audit",
+  "pytest",
+  "pyyaml",
+  "ruff",
+  "types-pyyaml",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/erp"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "RUF"]
+ignore = ["RUF001", "RUF012", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S107", "S311", "S608"]
+"migrations/**" = ["S608"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+packages = ["erp"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["authlib.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+pythonpath = ["."]

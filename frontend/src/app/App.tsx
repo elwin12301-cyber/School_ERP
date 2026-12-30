@@ -1,0 +1,162 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+import { type ReactNode, useEffect } from "react";
+import { I18nProvider, RouterProvider as AriaRouter } from "react-aria-components";
+import { useTranslation } from "react-i18next";
+import { BrowserRouter, Route, Routes, useNavigate } from "react-router";
+
+import { ApiError } from "../api/client";
+import { Button, Loading, Notice } from "../components";
+import { AccountPage } from "../features/account/AccountPage";
+import { AuditPage } from "../features/audit/AuditPage";
+import { NotFound } from "../features/errors/NotFound";
+import { Suspended } from "../features/errors/Suspended";
+import { CustomerPage } from "../features/platform/CustomerPage";
+import { CustomersPage } from "../features/platform/CustomersPage";
+import { OnboardPage } from "../features/platform/OnboardPage";
+import { RoleEditor } from "../features/roles/RoleEditor";
+import { RolesPage } from "../features/roles/RolesPage";
+import { OrganizationPage } from "../features/schools/OrganizationPage";
+import { SchoolsPage } from "../features/schools/SchoolsPage";
+import { AcceptInvitation } from "../features/sign-in/AcceptInvitation";
+import { EntryLayout } from "../features/sign-in/EntryLayout";
+import { GoogleReturn } from "../features/sign-in/GoogleReturn";
+import { SignIn } from "../features/sign-in/SignIn";
+import { StepScreen } from "../features/sign-in/StepScreen";
+import { VerifyEmail } from "../features/sign-in/VerifyEmail";
+import { ForgotPassword } from "../features/sign-in/recovery/ForgotPassword";
+import { ResetPassword } from "../features/sign-in/recovery/ResetPassword";
+import { InvitePage } from "../features/users/InvitePage";
+import { UserPage } from "../features/users/UserPage";
+import { UsersPage } from "../features/users/UsersPage";
+import { showLanguage } from "../i18n";
+import { ActionServices, useErrorText } from "./actions";
+import { Navigation } from "./Navigation";
+import { Overview } from "./Overview";
+import { canAnywhere } from "./permissions";
+import { MeContext, queryClient, useMe, useOrganizationContext, useSession } from "./session";
+
+export function App() {
+  const { i18n } = useTranslation();
+  return (
+    <QueryClientProvider client={queryClient}>
+      <I18nProvider locale={i18n.language}>
+        <BrowserRouter>
+          <Links>
+            <ActionServices>
+              <Screens />
+            </ActionServices>
+          </Links>
+        </BrowserRouter>
+      </I18nProvider>
+    </QueryClientProvider>
+  );
+}
+
+function Links({ children }: { children: ReactNode }) {
+  const navigate = useNavigate();
+  return <AriaRouter navigate={(to) => void navigate(to)}>{children}</AriaRouter>;
+}
+
+function Screens() {
+  const context = useOrganizationContext();
+  if (context.isPending) return <Loading />;
+  if (context.error instanceof ApiError) {
+    if (context.error.code === "organization_suspended") return <Suspended />;
+    if (context.error.code === "unknown_address") return <NotFound whole />;
+  }
+  if (context.isError) return <LoadProblem error={context.error} retry={() => void context.refetch()} />;
+  return (
+    <Routes>
+      <Route element={<EntryLayout />}>
+        <Route path="invitation" element={<AcceptInvitation />} />
+        <Route path="reset-password" element={<ResetPassword />} />
+        <Route path="verify-email" element={<VerifyEmail />} />
+        <Route path="google" element={<GoogleReturn />} />
+        <Route path="forgot-password" element={<ForgotPassword />} />
+      </Route>
+      <Route path="*" element={<SignedIn />} />
+    </Routes>
+  );
+}
+
+function LoadProblem({ error, retry }: { error: unknown; retry: () => void }) {
+  const { t } = useTranslation();
+  const errorText = useErrorText();
+  return (
+    <main className="entry">
+      <div className="sheet">
+        <Notice kind="error">
+          <p>{errorText(error)}</p>
+          <Button onPress={retry}>{t("common.tryAgain")}</Button>
+        </Notice>
+      </div>
+    </main>
+  );
+}
+
+function SignedIn() {
+  const session = useSession();
+  const context = useOrganizationContext();
+  const state = session.data;
+  const language =
+    (state?.kind === "signed_in" && state.me.language) || context.data?.default_language || "en";
+  useEffect(() => void showLanguage(language), [language]);
+
+  if (session.isPending) return <Loading />;
+  if (!state) return <LoadProblem error={session.error} retry={() => void session.refetch()} />;
+  if (state.kind !== "signed_in") {
+    return (
+      <Routes>
+        <Route element={<EntryLayout />}>
+          <Route
+            path="*"
+            element={state.kind === "step" ? <StepScreen key={state.step} step={state.step} /> : <SignIn />}
+          />
+        </Route>
+      </Routes>
+    );
+  }
+  return (
+    <MeContext value={state.me}>
+      <Navigation>
+        <Routes>
+          <Route index element={<Overview />} />
+          <Route path="account" element={<AccountPage />} />
+          <Route path="staff" element={<Allowed code="user.view" page={<UsersPage />} />} />
+          <Route path="staff/new" element={<Allowed code="user.invite" page={<InvitePage />} />} />
+          <Route path="staff/:id" element={<Allowed code="user.view" page={<UserPage />} />} />
+          <Route path="roles" element={<Allowed code="role.view" page={<RolesPage />} />} />
+          <Route path="roles/:id" element={<Allowed code="role.view" page={<RoleEditor />} />} />
+          <Route path="schools" element={<Allowed code="school.view" page={<SchoolsPage />} />} />
+          <Route
+            path="organization"
+            element={<Allowed code="organization.view" page={<OrganizationPage />} />}
+          />
+          <Route path="activity" element={<Allowed code="audit.view" page={<AuditPage />} />} />
+          <Route
+            path="customers"
+            element={<Allowed code="platform.organizations" page={<CustomersPage />} />}
+          />
+          <Route
+            path="customers/new"
+            element={<Allowed code="platform.organizations" page={<OnboardPage />} />}
+          />
+          <Route
+            path="customers/:id"
+            element={<Allowed code="platform.organizations" page={<CustomerPage />} />}
+          />
+          <Route
+            path="platform-activity"
+            element={<Allowed code="platform.audit" page={<AuditPage platform />} />}
+          />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Navigation>
+    </MeContext>
+  );
+}
+
+/** A page someone may not use looks the same as one that does not exist. */
+function Allowed({ code, page }: { code: string; page: ReactNode }) {
+  return canAnywhere(useMe(), code) ? page : <NotFound />;
+}

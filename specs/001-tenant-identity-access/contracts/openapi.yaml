@@ -1,0 +1,2514 @@
+openapi: 3.1.0
+info:
+  title: 'School ERP API: tenant foundation, login and roles'
+  version: 1.0.0
+  description: |
+    Rules for every operation:
+
+    - The organization comes from the session. No customer operation accepts an organization identifier; unknown fields are refused. Before sign-in, the web address selects the organization.
+    - `/platform` operations work only on the platform administration address.
+    - `x-permission` states who may call the operation. See permissions.md for values and refusal responses.
+    - Every request that changes data must have an `Origin` matching its own web address, except the Google callback.
+    - Actions needing recent confirmation return 403 with code `reauthentication_required`.
+    - Errors use the Error schema. Common statuses are 400, 401, 403, 404, 409 (conflict), 422 (invalid input) and 429 (too many attempts).
+    - Message text is for display and may be translated. Clients must rely on `code`.
+servers:
+- url: https://{address}.platform.example.com/api/v1
+  variables:
+    address:
+      default: example-trust
+security:
+- session: []
+paths:
+  /auth/context:
+    get:
+      operationId: getSignInContext
+      summary: Branding and login options for this web address
+      tags:
+      - Login
+      x-permission: public
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInContext'
+        default:
+          $ref: '#/components/responses/Error'
+  /auth/sign-in:
+    post:
+      operationId: signIn
+      summary: Sign in with a password
+      tags:
+      - Login
+      x-permission: public
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignIn'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /auth/mfa/verify:
+    post:
+      operationId: verifyMfa
+      summary: Complete sign-in with an authenticator or recovery code
+      tags:
+      - Login
+      x-permission: partial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaCode'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /auth/sign-out:
+    post:
+      operationId: signOut
+      summary: End the current session
+      tags:
+      - Login
+      x-permission: partial
+      responses:
+        '204':
+          description: Done; no content
+        default:
+          $ref: '#/components/responses/Error'
+  /auth/password/forgot:
+    post:
+      operationId: requestPasswordReset
+      summary: Request a reset; the response is always the same
+      tags:
+      - Login
+      x-permission: public
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetRequest'
+      responses:
+        '202':
+          description: Accepted
+        default:
+          $ref: '#/components/responses/Error'
+  /auth/password/reset:
+    post:
+      operationId: resetPassword
+      summary: Set a password using a reset link; ends all sessions
+      tags:
+      - Login
+      x-permission: public
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenPassword'
+      responses:
+        '204':
+          description: Done; no content
+        default:
+          $ref: '#/components/responses/Error'
+  /auth/invitations/accept:
+    post:
+      operationId: acceptInvitation
+      summary: Activate an account with a password
+      tags:
+      - Login
+      x-permission: public
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenPassword'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /auth/email/verify:
+    post:
+      operationId: verifyEmail
+      summary: Verify a changed email address
+      tags:
+      - Login
+      x-permission: public
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Token'
+      responses:
+        '204':
+          description: Done; no content
+        default:
+          $ref: '#/components/responses/Error'
+  /auth/google/start:
+    post:
+      operationId: startGoogle
+      summary: Begin a Google journey; link and reauthenticate need a session, and link needs recent confirmation
+      tags:
+      - Google
+      x-permission: public
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleStart'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoogleStarted'
+        default:
+          $ref: '#/components/responses/Error'
+  /auth/google/callback:
+    get:
+      operationId: googleCallback
+      summary: Fixed return address for Google on the auth host only
+      tags:
+      - Google
+      x-permission: public
+      security: []
+      parameters:
+      - name: state
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: code
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: error
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '303':
+          description: Redirect to the organization address
+          headers:
+            Location:
+              schema:
+                type: string
+        default:
+          $ref: '#/components/responses/Error'
+  /auth/google/complete:
+    post:
+      operationId: completeGoogle
+      summary: Redeem the single-use handoff code
+      tags:
+      - Google
+      x-permission: public
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Handoff'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /me:
+    get:
+      operationId: getMe
+      summary: Current user, roles and permissions
+      tags:
+      - My account
+      x-permission: session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateMe
+      summary: Edit own details; a new email address needs recent confirmation and verification
+      tags:
+      - My account
+      x-permission: session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MeUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/reauthenticate:
+    post:
+      operationId: reauthenticate
+      summary: Confirm identity for 10 minutes; needs the password, plus a code if MFA is on
+      tags:
+      - My account
+      x-permission: session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reauthenticate'
+      responses:
+        '204':
+          description: Done; no content
+        default:
+          $ref: '#/components/responses/Error'
+  /me/password:
+    put:
+      operationId: changePassword
+      summary: Change password; needs recent confirmation or a pending temporary password
+      tags:
+      - My account
+      x-permission: partial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewPassword'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/mfa/enrol:
+    post:
+      operationId: startMfa
+      summary: Begin MFA setup; needs recent confirmation or a sign-in in progress
+      tags:
+      - My account
+      x-permission: partial
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MfaEnrolment'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/mfa/confirm:
+    post:
+      operationId: confirmMfa
+      summary: Finish MFA setup and receive recovery codes once
+      tags:
+      - My account
+      x-permission: partial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaCode'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryCodes'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/mfa/recovery-codes:
+    post:
+      operationId: replaceRecoveryCodes
+      summary: Replace recovery codes; needs recent confirmation
+      tags:
+      - My account
+      x-permission: session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryCodes'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/mfa:
+    delete:
+      operationId: disableMfa
+      summary: Turn off MFA; refused if mandatory; needs recent confirmation
+      tags:
+      - My account
+      x-permission: session
+      responses:
+        '204':
+          description: Done; no content
+        default:
+          $ref: '#/components/responses/Error'
+  /me/google:
+    delete:
+      operationId: unlinkGoogle
+      summary: Unlink Google; refused without a password; needs recent confirmation
+      tags:
+      - My account
+      x-permission: session
+      responses:
+        '204':
+          description: Done; no content
+        default:
+          $ref: '#/components/responses/Error'
+  /me/sessions:
+    get:
+      operationId: listSessions
+      summary: Active sessions
+      tags:
+      - My account
+      x-permission: session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Session'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: endAllSessions
+      summary: Sign out everywhere
+      tags:
+      - My account
+      x-permission: session
+      responses:
+        '204':
+          description: Done; no content
+        default:
+          $ref: '#/components/responses/Error'
+  /me/sessions/{session_id}:
+    delete:
+      operationId: endSession
+      summary: End one session
+      tags:
+      - My account
+      x-permission: session
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Done; no content
+        default:
+          $ref: '#/components/responses/Error'
+  /me/sign-ins:
+    get:
+      operationId: listSignIns
+      summary: Recent sign-ins
+      tags:
+      - My account
+      x-permission: session
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                - next_cursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SignInRecord'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        default:
+          $ref: '#/components/responses/Error'
+  /organization:
+    get:
+      operationId: getOrganization
+      summary: View settings
+      tags:
+      - Organization
+      x-permission: organization.view
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateOrganization
+      summary: Change settings
+      tags:
+      - Organization
+      x-permission: organization.update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+        default:
+          $ref: '#/components/responses/Error'
+  /organization/logo:
+    put:
+      operationId: uploadLogo
+      summary: Upload a logo; PNG, JPEG or WebP up to 1 MB
+      tags:
+      - Organization
+      x-permission: organization.update
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+        default:
+          $ref: '#/components/responses/Error'
+    get:
+      operationId: getLogo
+      summary: Logo for this web address
+      tags:
+      - Organization
+      x-permission: public
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /schools:
+    get:
+      operationId: listSchools
+      summary: Schools and campuses in scope
+      tags:
+      - Organization
+      x-permission: school.view
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/School'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createSchool
+      summary: Add a school with its first campus
+      tags:
+      - Organization
+      x-permission: school.manage
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchoolCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/School'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}:
+    patch:
+      operationId: updateSchool
+      summary: Edit or deactivate a school
+      tags:
+      - Organization
+      x-permission: school.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchoolUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/School'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/campuses:
+    post:
+      operationId: createCampus
+      summary: Add a campus
+      tags:
+      - Organization
+      x-permission: campus.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampusCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campus'
+        default:
+          $ref: '#/components/responses/Error'
+  /campuses/{campus_id}:
+    patch:
+      operationId: updateCampus
+      summary: Edit or deactivate a campus
+      tags:
+      - Organization
+      x-permission: campus.manage
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampusUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campus'
+        default:
+          $ref: '#/components/responses/Error'
+  /users:
+    get:
+      operationId: listUsers
+      summary: List and search users in scope
+      tags:
+      - Users
+      x-permission: user.view
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - invited
+          - active
+          - inactive
+      - name: school_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                - next_cursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createUser
+      summary: Invite by email, or create with a temporary password; also needs role.assign
+      tags:
+      - Users
+      x-permission: user.invite
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserCreated'
+        default:
+          $ref: '#/components/responses/Error'
+  /users/{user_id}:
+    get:
+      operationId: getUser
+      summary: View a user
+      tags:
+      - Users
+      x-permission: user.view
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateUser
+      summary: Edit a user
+      tags:
+      - Users
+      x-permission: user.manage
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        default:
+          $ref: '#/components/responses/Error'
+  /users/{user_id}/invitation:
+    post:
+      operationId: resendInvitation
+      summary: Send a new invitation and revoke the earlier one
+      tags:
+      - Users
+      x-permission: user.invite
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '202':
+          description: Accepted
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: revokeInvitation
+      summary: Revoke an invitation
+      tags:
+      - Users
+      x-permission: user.invite
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Done; no content
+        default:
+          $ref: '#/components/responses/Error'
+  /users/{user_id}/deactivate:
+    post:
+      operationId: deactivateUser
+      summary: Deactivate and end sessions
+      tags:
+      - Users
+      x-permission: user.manage
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        default:
+          $ref: '#/components/responses/Error'
+  /users/{user_id}/reactivate:
+    post:
+      operationId: reactivateUser
+      summary: Reactivate
+      tags:
+      - Users
+      x-permission: user.manage
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        default:
+          $ref: '#/components/responses/Error'
+  /users/{user_id}/reset-access:
+    post:
+      operationId: resetUserAccess
+      summary: Send a reset link, or issue a temporary password if no verified email
+      tags:
+      - Users
+      x-permission: user.reset_access
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessReset'
+        default:
+          $ref: '#/components/responses/Error'
+  /users/{user_id}/reset-mfa:
+    post:
+      operationId: resetUserMfa
+      summary: Remove MFA after verifying identity outside the system
+      tags:
+      - Users
+      x-permission: user.reset_access
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+      responses:
+        '204':
+          description: Done; no content
+        default:
+          $ref: '#/components/responses/Error'
+  /permissions:
+    get:
+      operationId: listPermissions
+      summary: Permissions available to roles
+      tags:
+      - Roles
+      x-permission: role.view
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Permission'
+        default:
+          $ref: '#/components/responses/Error'
+  /roles:
+    get:
+      operationId: listRoles
+      summary: List roles
+      tags:
+      - Roles
+      x-permission: role.view
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Role'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createRole
+      summary: Create a custom role
+      tags:
+      - Roles
+      x-permission: role.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleWrite'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+        default:
+          $ref: '#/components/responses/Error'
+  /roles/{role_id}:
+    put:
+      operationId: updateRole
+      summary: Replace a custom role's details; standard roles are refused
+      tags:
+      - Roles
+      x-permission: role.manage
+      parameters:
+      - name: role_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleWrite'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+        default:
+          $ref: '#/components/responses/Error'
+  /users/{user_id}/assignments:
+    post:
+      operationId: assignRole
+      summary: Assign a role at a scope
+      tags:
+      - Roles
+      x-permission: role.assign
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+        default:
+          $ref: '#/components/responses/Error'
+  /users/{user_id}/assignments/{assignment_id}:
+    delete:
+      operationId: removeAssignment
+      summary: Remove a role
+      tags:
+      - Roles
+      x-permission: role.assign
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: assignment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Done; no content
+        default:
+          $ref: '#/components/responses/Error'
+  /audit-events:
+    get:
+      operationId: listAuditEvents
+      summary: Search events in scope
+      tags:
+      - Audit
+      x-permission: audit.view
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: actor_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: target_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: action
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                - next_cursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AuditEvent'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        default:
+          $ref: '#/components/responses/Error'
+  /platform/organizations:
+    get:
+      operationId: listOrganizations
+      summary: List customers
+      tags:
+      - Platform
+      x-permission: platform.organizations
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - active
+          - suspended
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                - next_cursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PlatformOrganization'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: onboardOrganization
+      summary: Onboard a customer as one operation
+      tags:
+      - Platform
+      x-permission: platform.organizations
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationOnboard'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformOrganization'
+        default:
+          $ref: '#/components/responses/Error'
+  /platform/organizations/{organization_id}:
+    get:
+      operationId: getPlatformOrganization
+      summary: View a customer
+      tags:
+      - Platform
+      x-permission: platform.organizations
+      parameters:
+      - name: organization_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformOrganization'
+        default:
+          $ref: '#/components/responses/Error'
+  /platform/organizations/{organization_id}/invitation:
+    post:
+      operationId: resendAdministratorInvitation
+      summary: Resend the first administrator's invitation
+      tags:
+      - Platform
+      x-permission: platform.organizations
+      parameters:
+      - name: organization_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '202':
+          description: Accepted
+        default:
+          $ref: '#/components/responses/Error'
+  /platform/organizations/{organization_id}/suspend:
+    post:
+      operationId: suspendOrganization
+      summary: Suspend a customer
+      tags:
+      - Platform
+      x-permission: platform.organizations
+      parameters:
+      - name: organization_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformOrganization'
+        default:
+          $ref: '#/components/responses/Error'
+  /platform/organizations/{organization_id}/reactivate:
+    post:
+      operationId: reactivateOrganization
+      summary: Reactivate a customer
+      tags:
+      - Platform
+      x-permission: platform.organizations
+      parameters:
+      - name: organization_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformOrganization'
+        default:
+          $ref: '#/components/responses/Error'
+  /platform/organizations/{organization_id}/schools/{school_id}/suspend:
+    post:
+      operationId: suspendSchool
+      summary: Suspend one school
+      tags:
+      - Platform
+      x-permission: platform.organizations
+      parameters:
+      - name: organization_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformOrganization'
+        default:
+          $ref: '#/components/responses/Error'
+  /platform/organizations/{organization_id}/schools/{school_id}/reactivate:
+    post:
+      operationId: reactivateSchool
+      summary: Reactivate one school
+      tags:
+      - Platform
+      x-permission: platform.organizations
+      parameters:
+      - name: organization_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformOrganization'
+        default:
+          $ref: '#/components/responses/Error'
+  /platform/organizations/{organization_id}/users/{user_id}/reset-mfa:
+    post:
+      operationId: resetSoleAdministratorMfa
+      summary: Reset MFA for a sole administrator
+      tags:
+      - Platform
+      x-permission: platform.reset_access
+      parameters:
+      - name: organization_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+      responses:
+        '204':
+          description: Done; no content
+        default:
+          $ref: '#/components/responses/Error'
+  /platform/audit-events:
+    get:
+      operationId: listPlatformAuditEvents
+      summary: Search platform events
+      tags:
+      - Platform
+      x-permission: platform.audit
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: actor_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: target_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: action
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                - next_cursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AuditEvent'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: __Host-session
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+        maxLength: 100
+      description: Repeating a request with the same key does not repeat the action. A temporary password is shown
+        only the first time.
+  responses:
+    Error:
+      description: The request was refused or failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      - request_id
+      - fields
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+      examples:
+      - code: scope_denied
+        message: You cannot assign a role outside your school.
+        request_id: req_123
+        fields: {}
+    SignInContext:
+      type: object
+      required:
+      - name
+      - logo_url
+      - default_language
+      - google_enabled
+      properties:
+        name:
+          type: string
+        logo_url:
+          type:
+          - string
+          - 'null'
+        default_language:
+          type: string
+        google_enabled:
+          type: boolean
+    SignIn:
+      type: object
+      additionalProperties: false
+      required:
+      - identifier
+      - password
+      properties:
+        identifier:
+          type: string
+          minLength: 1
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+          format: password
+      examples:
+      - identifier: asha.teacher
+        password: correct horse battery
+    SignInResult:
+      type: object
+      required:
+      - stage
+      - required_steps
+      properties:
+        stage:
+          type: string
+          enum:
+          - mfa_required
+          - setup_required
+          - full
+        required_steps:
+          type: array
+          items:
+            type: string
+            enum:
+            - verify_mfa
+            - enrol_mfa
+            - change_password
+    MfaCode:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          minLength: 6
+          maxLength: 32
+    MfaEnrolment:
+      type: object
+      required:
+      - secret
+      - otpauth_uri
+      properties:
+        secret:
+          type: string
+        otpauth_uri:
+          type: string
+    RecoveryCodes:
+      type: object
+      required:
+      - codes
+      properties:
+        codes:
+          type: array
+          items:
+            type: string
+    ResetRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - identifier
+      properties:
+        identifier:
+          type: string
+          minLength: 1
+          maxLength: 254
+    TokenPassword:
+      type: object
+      additionalProperties: false
+      required:
+      - token
+      - new_password
+      properties:
+        token:
+          type: string
+        new_password:
+          type: string
+          minLength: 12
+          maxLength: 128
+          format: password
+    Token:
+      type: object
+      additionalProperties: false
+      required:
+      - token
+      properties:
+        token:
+          type: string
+    NewPassword:
+      type: object
+      additionalProperties: false
+      required:
+      - new_password
+      properties:
+        new_password:
+          type: string
+          minLength: 12
+          maxLength: 128
+          format: password
+    Reauthenticate:
+      type: object
+      additionalProperties: false
+      required: []
+      properties:
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+          format: password
+        code:
+          type: string
+          minLength: 6
+          maxLength: 32
+    GoogleStart:
+      type: object
+      additionalProperties: false
+      required:
+      - purpose
+      properties:
+        purpose:
+          type: string
+          enum:
+          - sign_in
+          - link
+          - reauthenticate
+          - accept_invitation
+        invitation_token:
+          type: string
+    GoogleStarted:
+      type: object
+      required:
+      - authorization_url
+      properties:
+        authorization_url:
+          type: string
+    Handoff:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      properties:
+        code:
+          type: string
+    Me:
+      type: object
+      required:
+      - id
+      - full_name
+      - username
+      - email
+      - email_verified
+      - language
+      - has_password
+      - google_linked
+      - mfa_enabled
+      - mfa_required
+      - assignments
+      - permissions
+      properties:
+        id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        username:
+          type: string
+        email:
+          type:
+          - string
+          - 'null'
+          format: email
+        email_verified:
+          type: boolean
+        language:
+          type:
+          - string
+          - 'null'
+        has_password:
+          type: boolean
+        google_linked:
+          type: boolean
+        mfa_enabled:
+          type: boolean
+        mfa_required:
+          type: boolean
+        assignments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Assignment'
+        permissions:
+          type: array
+          items:
+            type: object
+            required:
+            - code
+            - scope_type
+            - school_id
+            - campus_id
+            properties:
+              code:
+                type: string
+              scope_type:
+                type: string
+                enum:
+                - organization
+                - school
+                - campus
+              school_id:
+                type:
+                - string
+                - 'null'
+                format: uuid
+              campus_id:
+                type:
+                - string
+                - 'null'
+                format: uuid
+    MeUpdate:
+      type: object
+      additionalProperties: false
+      required: []
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        email:
+          type:
+          - string
+          - 'null'
+          format: email
+        language:
+          type: string
+    Session:
+      type: object
+      required:
+      - id
+      - device_label
+      - ip_address
+      - created_at
+      - last_seen_at
+      - current
+      properties:
+        id:
+          type: string
+          format: uuid
+        device_label:
+          type: string
+        ip_address:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        last_seen_at:
+          type: string
+          format: date-time
+        current:
+          type: boolean
+    SignInRecord:
+      type: object
+      required:
+      - occurred_at
+      - succeeded
+      - ip_address
+      - device_label
+      properties:
+        occurred_at:
+          type: string
+          format: date-time
+        succeeded:
+          type: boolean
+        ip_address:
+          type: string
+        device_label:
+          type: string
+    Organization:
+      type: object
+      required:
+      - id
+      - slug
+      - name
+      - status
+      - logo_url
+      - default_language
+      - time_zone
+      - google_enabled
+      - google_domains
+      - idle_minutes
+      - max_session_minutes
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+          enum:
+          - active
+          - suspended
+        logo_url:
+          type:
+          - string
+          - 'null'
+        default_language:
+          type: string
+        time_zone:
+          type: string
+        google_enabled:
+          type: boolean
+        google_domains:
+          type: array
+          items:
+            type: string
+        idle_minutes:
+          type: integer
+        max_session_minutes:
+          type: integer
+    OrganizationUpdate:
+      type: object
+      additionalProperties: false
+      required: []
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        default_language:
+          type: string
+        time_zone:
+          type: string
+        google_enabled:
+          type: boolean
+        google_domains:
+          type: array
+          items:
+            type: string
+        idle_minutes:
+          type: integer
+          minimum: 5
+          maximum: 60
+        max_session_minutes:
+          type: integer
+          minimum: 30
+          maximum: 720
+    School:
+      type: object
+      required:
+      - id
+      - name
+      - status
+      - campuses
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          type: string
+          enum:
+          - active
+          - suspended
+          - inactive
+        campuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/Campus'
+    SchoolCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - campus_name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        campus_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        campus_location:
+          type: string
+    SchoolUpdate:
+      type: object
+      additionalProperties: false
+      required: []
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+    Campus:
+      type: object
+      required:
+      - id
+      - school_id
+      - name
+      - location
+      - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        school_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        location:
+          type:
+          - string
+          - 'null'
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+    CampusCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        location:
+          type: string
+    CampusUpdate:
+      type: object
+      additionalProperties: false
+      required: []
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        location:
+          type:
+          - string
+          - 'null'
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+    User:
+      type: object
+      required:
+      - id
+      - full_name
+      - username
+      - email
+      - status
+      - mfa_enabled
+      - assignments
+      properties:
+        id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        username:
+          type: string
+        email:
+          type:
+          - string
+          - 'null'
+          format: email
+        status:
+          type: string
+          enum:
+          - invited
+          - active
+          - inactive
+        mfa_enabled:
+          type: boolean
+        assignments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Assignment'
+    UserCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - full_name
+      - username
+      - assignments
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        username:
+          type: string
+          minLength: 3
+          maxLength: 64
+          pattern: ^[^@\s]+$
+        email:
+          type: string
+          format: email
+        assignments:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/AssignmentCreate'
+    UserCreated:
+      type: object
+      required:
+      - user
+      - temporary_password
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        temporary_password:
+          type:
+          - string
+          - 'null'
+    UserUpdate:
+      type: object
+      additionalProperties: false
+      required: []
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        username:
+          type: string
+          minLength: 3
+          maxLength: 64
+          pattern: ^[^@\s]+$
+        email:
+          type:
+          - string
+          - 'null'
+          format: email
+    AccessReset:
+      type: object
+      required:
+      - method
+      - temporary_password
+      properties:
+        method:
+          type: string
+          enum:
+          - email
+          - temporary_password
+        temporary_password:
+          type:
+          - string
+          - 'null'
+    Permission:
+      type: object
+      required:
+      - code
+      - description
+      - is_admin
+      properties:
+        code:
+          type: string
+        description:
+          type: string
+        is_admin:
+          type: boolean
+    Role:
+      type: object
+      required:
+      - id
+      - name
+      - description
+      - standard
+      - status
+      - permissions
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        standard:
+          type: boolean
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        permissions:
+          type: array
+          items:
+            type: string
+    RoleWrite:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - permissions
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+    Assignment:
+      type: object
+      required:
+      - id
+      - user_id
+      - role_id
+      - role_name
+      - scope_type
+      - school_id
+      - campus_id
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        role_id:
+          type: string
+          format: uuid
+        role_name:
+          type: string
+        scope_type:
+          type: string
+          enum:
+          - organization
+          - school
+          - campus
+        school_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        campus_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    AssignmentCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - role_id
+      - scope_type
+      properties:
+        role_id:
+          type: string
+          format: uuid
+        scope_type:
+          type: string
+          enum:
+          - organization
+          - school
+          - campus
+        school_id:
+          type: string
+          format: uuid
+        campus_id:
+          type: string
+          format: uuid
+    AuditEvent:
+      type: object
+      required:
+      - id
+      - occurred_at
+      - actor_type
+      - actor_id
+      - actor_label
+      - action
+      - target_type
+      - target_id
+      - school_id
+      - campus_id
+      - result
+      - old_values
+      - new_values
+      properties:
+        id:
+          type: string
+          format: uuid
+        occurred_at:
+          type: string
+          format: date-time
+        actor_type:
+          type: string
+          enum:
+          - user
+          - platform
+          - system
+          - anonymous
+        actor_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        actor_label:
+          type: string
+        action:
+          type: string
+        target_type:
+          type:
+          - string
+          - 'null'
+        target_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        school_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        campus_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        result:
+          type: string
+          enum:
+          - success
+          - denied
+          - failed
+        old_values:
+          type:
+          - object
+          - 'null'
+        new_values:
+          type:
+          - object
+          - 'null'
+    OrganizationOnboard:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - slug
+      - school_name
+      - campus_name
+      - administrator
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        slug:
+          type: string
+          minLength: 3
+          maxLength: 40
+          pattern: ^[a-z0-9](?:[a-z0-9-]*[a-z0-9])$
+        school_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        campus_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        default_language:
+          type: string
+        time_zone:
+          type: string
+        administrator:
+          type: object
+          additionalProperties: false
+          required:
+          - full_name
+          - username
+          - email
+          properties:
+            full_name:
+              type: string
+              minLength: 1
+              maxLength: 200
+            username:
+              type: string
+              minLength: 3
+              maxLength: 64
+              pattern: ^[^@\s]+$
+            email:
+              type: string
+              format: email
+      examples:
+      - name: Example Education Trust
+        slug: example-trust
+        school_name: Example Public School
+        campus_name: Main Campus
+        administrator:
+          full_name: Asha Example
+          username: asha.admin
+          email: asha@example.com
+    PlatformOrganization:
+      type: object
+      required:
+      - id
+      - slug
+      - name
+      - status
+      - status_reason
+      - created_at
+      - schools
+      - administrators
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+          enum:
+          - active
+          - suspended
+        status_reason:
+          type:
+          - string
+          - 'null'
+        created_at:
+          type: string
+          format: date-time
+        schools:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - name
+            - status
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              status:
+                type: string
+        administrators:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - full_name
+            - email
+            - status
+            properties:
+              id:
+                type: string
+                format: uuid
+              full_name:
+                type: string
+              email:
+                type:
+                - string
+                - 'null'
+                format: email
+              status:
+                type: string
+    Reason:
+      type: object
+      additionalProperties: false
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500

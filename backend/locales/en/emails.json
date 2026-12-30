@@ -1,0 +1,13 @@
+{
+  "footer": "Your sign-in address: {address}\nIf you did not expect this email, contact your school administrator.",
+  "invitation.subject": "Activate your account for {organization}",
+  "invitation.body": "Hello {name},\n\nAn account has been created for you at {organization}.\nYour username is {username}.\n\nActivate it within 7 days:\n{link}",
+  "password_reset.subject": "Reset your password for {organization}",
+  "password_reset.body": "Hello {name},\n\nUse this link within 30 minutes to choose a new password:\n{link}\n\nIf you did not ask for this, you can ignore this email.",
+  "email_verification.subject": "Confirm your email address for {organization}",
+  "email_verification.body": "Hello {name},\n\nConfirm this email address within 24 hours:\n{link}",
+  "blocked.subject": "Sign-in paused for your {organization} account",
+  "blocked.body": "Hello {name},\n\nThere were several failed attempts to sign in to your account, so sign-in is paused for 15 minutes.\nIf this was not you, reset your password.",
+  "new_device.subject": "New sign-in to your {organization} account",
+  "new_device.body": "Hello {name},\n\nYour account was used to sign in from {device}.\nIf this was not you, sign in, end that session and change your password."
+}

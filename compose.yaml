@@ -1,0 +1,86 @@
+name: erp-school
+
+x-backend: &backend
+  restart: unless-stopped
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+    args:
+      UV_GROUPS: "--group dev"
+  env_file: .env
+  environment: &backend-env
+    ERP_DB_HOST: db
+    ERP_DB_NAME: erp
+    ERP_SMTP_HOST: mail
+    ERP_SMTP_PORT: "1025"
+    ERP_CLAMAV_HOST: clamav
+    ERP_UPLOAD_DIR: /data/uploads
+  volumes:
+    - ./backend:/app/backend
+    - ./specs:/app/specs:ro
+    - uploads:/data/uploads
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      ERP_OWNER_PASSWORD: ${ERP_OWNER_PASSWORD}
+      ERP_APP_PASSWORD: ${ERP_APP_PASSWORD}
+      ERP_PLATFORM_PASSWORD: ${ERP_PLATFORM_PASSWORD}
+    volumes:
+      - db:/var/lib/postgresql
+      - ./infra/postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    ports: ["127.0.0.1:54329:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U postgres -d erp_test -c 'select 1' -h 127.0.0.1 || pg_isready -U postgres -d erp_test -h 127.0.0.1"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  mail:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:8025:8025"]
+
+  clamav:
+    image: clamav/clamav:stable
+    volumes: ["clamav:/var/lib/clamav"]
+    ports: ["127.0.0.1:33109:3310"]
+
+  api:
+    <<: *backend
+    command: uvicorn erp.main:create_app --factory --host 0.0.0.0 --port 8000 --reload --reload-dir src --proxy-headers --forwarded-allow-ips "*"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  worker:
+    <<: *backend
+    command: python -m erp.worker
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.path.getmtime('/tmp/worker-alive') < 60"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  proxy:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: [api]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  db:
+  uploads:
+  clamav:

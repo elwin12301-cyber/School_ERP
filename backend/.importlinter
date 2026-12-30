@@ -1,0 +1,76 @@
+[importlinter]
+root_package = erp
+
+[importlinter:contract:access]
+name = Other modules use only the public parts of access
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    erp.modules.organizations
+    erp.modules.identity
+    erp.modules.audit
+    erp.modules.platform_admin
+forbidden_modules =
+    erp.modules.access.models
+    erp.modules.access.service
+    erp.modules.access.routes
+    erp.modules.access.catalogue
+
+[importlinter:contract:identity]
+name = Other modules use only the public parts of identity
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    erp.modules.organizations
+    erp.modules.access
+    erp.modules.audit
+    erp.modules.platform_admin
+forbidden_modules =
+    erp.modules.identity.models
+    erp.modules.identity.accounts
+    erp.modules.identity.sessions
+    erp.modules.identity.passwords
+    erp.modules.identity.mfa
+    erp.modules.identity.users
+    erp.modules.identity.google
+    erp.modules.identity.sign_in
+
+[importlinter:contract:organizations]
+name = Other modules use only the public parts of organizations
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    erp.modules.access
+    erp.modules.identity
+    erp.modules.audit
+    erp.modules.platform_admin
+forbidden_modules =
+    erp.modules.organizations.models
+    erp.modules.organizations.service
+    erp.modules.organizations.routes
+
+[importlinter:contract:audit]
+name = Other modules use only the public parts of audit
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    erp.modules.organizations
+    erp.modules.access
+    erp.modules.identity
+    erp.modules.platform_admin
+forbidden_modules =
+    erp.modules.audit.models
+    erp.modules.audit.service
+    erp.modules.audit.routes
+
+[importlinter:contract:platform]
+name = Nothing depends on platform administration
+type = forbidden
+source_modules =
+    erp.core.tenancy
+    erp.modules.organizations
+    erp.modules.access
+    erp.modules.identity
+    erp.modules.audit
+forbidden_modules =
+    erp.modules.platform_admin
