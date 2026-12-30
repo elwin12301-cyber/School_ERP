@@ -618,7 +618,7 @@ export interface components {
         };
         LeftOut: {
             /** @enum {string} */
-            kind: "class" | "subject" | "section" | "teacher";
+            kind: "class" | "subject" | "combination" | "section" | "teacher";
             name: string;
             /** @enum {string} */
             reason: "inactive" | "campus_inactive" | "staff_not_available";

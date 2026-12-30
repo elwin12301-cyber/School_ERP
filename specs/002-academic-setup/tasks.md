@@ -166,13 +166,13 @@ confirm that only their own work is listed.
 
 ### Tests for User Story 5
 
-- [ ] T058 [P] [US5] Write tests for each choice, counts equal to the preview, items left out with reasons, an unchanged original, a forced failure at each step, and the extra permissions for sections and teachers, in backend/tests/integration/test_academic_year_copy.py [5.1-5.4, FR-020]
+- [X] T058 [P] [US5] Write tests for each choice, counts equal to the preview, items left out with reasons, an unchanged original, a forced failure at each step, and the extra permissions for sections and teachers, in backend/tests/integration/test_academic_year_copy.py [5.1-5.4, FR-020]
 
 ### Implementation for User Story 5
 
-- [ ] T059 [US5] Implement the copy and preview in one transaction in academics/year_copy.py [FR-020, R8, R11]
-- [ ] T060 [US5] Create `copyAcademicYear` in academics/routes_years.py [FR-020]
-- [ ] T061 [US5] Create the "Prepare next year" screen in frontend/src/features/academics/CopyYear.tsx [5.1, 5.3]
+- [X] T059 [US5] Implement the copy and preview in one transaction in academics/year_copy.py [FR-020, R8, R11]
+- [X] T060 [US5] Create `copyAcademicYear` in academics/routes_years.py [FR-020]
+- [X] T061 [US5] Create the "Prepare next year" screen in frontend/src/features/academics/CopyYear.tsx [5.1, 5.3]
 
 **Checkpoint**: All stories work.
 

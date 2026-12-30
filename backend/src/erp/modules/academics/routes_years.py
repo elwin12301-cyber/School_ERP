@@ -4,10 +4,12 @@ from fastapi import status
 
 from erp.core.request_context import Ctx, allow, secure_router
 from erp.core.schemas import ReasonInput
-from erp.modules.academics import years
+from erp.modules.academics import year_copy, years
 from erp.modules.academics.schemas import (
     MakeCurrent,
     ProgressOut,
+    YearCopy,
+    YearCopyResult,
     YearCreate,
     YearOut,
     YearUpdate,
@@ -108,3 +110,15 @@ def reopen_year(ctx: Ctx, year_id: UUID, body: ReasonInput) -> object:
 )
 def close_year(ctx: Ctx, year_id: UUID) -> object:
     return years.close(ctx, year_id)
+
+
+@router.post(
+    "/academic-years/{year_id}/copy",
+    operation_id="copyAcademicYear",
+    openapi_extra=MANAGE,
+    response_model=YearCopyResult,
+)
+def copy_year(ctx: Ctx, year_id: UUID, body: YearCopy) -> object:
+    values = body.model_dump(include={"name", "starts_on", "ends_on"})
+    terms = [t.model_dump() for t in body.terms]
+    return year_copy.copy_year(ctx, year_id, values, terms, body.include, body.preview)

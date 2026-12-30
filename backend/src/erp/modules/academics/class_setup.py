@@ -47,7 +47,7 @@ def find_year_class(ctx: Context, year: AcademicYear, item: SchoolClass) -> Year
     return ctx.db.scalars(query).one_or_none()
 
 
-def _new_year_class(year: AcademicYear, item: SchoolClass, board_name: str) -> YearClass:
+def new_year_class(year: AcademicYear, item: SchoolClass, board_name: str) -> YearClass:
     return YearClass(
         id=uuid7(),
         organization_id=year.organization_id,
@@ -66,7 +66,7 @@ def use_in_year(ctx: Context, year: AcademicYear, item: SchoolClass) -> YearClas
     row = find_year_class(ctx, year, item)
     if row is None:
         name = ctx.db.scalars(select(SchoolBoard.name).where(SchoolBoard.id == item.board_id))
-        row = _new_year_class(year, item, name.one())
+        row = new_year_class(year, item, name.one())
         ctx.db.add(row)
         ctx.db.flush()
     return row
@@ -124,7 +124,7 @@ def _combinations(ctx: Context, year_class_ids: Collection[UUID]) -> dict[UUID, 
     return result
 
 
-def _offered(ctx: Context, year: AcademicYear) -> list[tuple[YearClass, int]]:
+def offered(ctx: Context, year: AcademicYear) -> list[tuple[YearClass, int]]:
     """Classes of the year with their versions. A past year shows only the classes it had."""
     query = select(YearClass).where(YearClass.year_id == year.id)
     found = [(row, row.version) for row in ctx.db.scalars(query)]
@@ -136,13 +136,13 @@ def _offered(ctx: Context, year: AcademicYear) -> list[tuple[YearClass, int]]:
             .where(SchoolClass.school_id == year.school_id, SchoolClass.status == "active")
         )
         # Not saved: the row is created when the class first gets a subject or section.
-        found += [(_new_year_class(year, c, b), 0) for c, b in others if c.id not in used]
+        found += [(new_year_class(year, c, b), 0) for c, b in others if c.id not in used]
     return sorted(found, key=lambda x: (x[0].position, x[0].class_name, x[0].board_name))
 
 
 def describe_year(ctx: Context, year: AcademicYear) -> list[dict[str, Any]]:
-    offered = _offered(ctx, year)
-    ids = [row.id for row, _ in offered]
+    rows = offered(ctx, year)
+    ids = [row.id for row, _ in rows]
     subjects, combinations = class_subjects(ctx, ids), _combinations(ctx, ids)
     sections = Counter(
         year_class_id
@@ -165,7 +165,7 @@ def describe_year(ctx: Context, year: AcademicYear) -> list[dict[str, Any]]:
             "combinations": combinations[row.id],
             "version": version,
         }
-        for row, version in offered
+        for row, version in rows
     ]
 
 
@@ -208,7 +208,7 @@ def _replace(ctx: Context, year: AcademicYear, row: YearClass, wanted: Wanted) -
         s.subject_id: s
         for s in ctx.db.scalars(select(ClassSubject).where(ClassSubject.year_class_id == row.id))
     }
-    offered = {
+    chosen = {
         s.id: s
         for s in ctx.db.scalars(
             select(Subject).where(Subject.school_id == year.school_id, Subject.id.in_(wanted))
@@ -216,7 +216,7 @@ def _replace(ctx: Context, year: AcademicYear, row: YearClass, wanted: Wanted) -
     }
     added, changed, removed, affected = [], [], [], []
     for subject_id, requirement in wanted.items():
-        subject, taught = offered.get(subject_id), known.get(subject_id)
+        subject, taught = chosen.get(subject_id), known.get(subject_id)
         active = taught is not None and taught.status == "active"
         if subject is None or (subject.status != "active" and not active):
             raise invalid("subjects", "unknown")

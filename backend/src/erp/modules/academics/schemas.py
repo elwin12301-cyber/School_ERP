@@ -12,6 +12,12 @@ YearStatus = Literal["planned", "current", "closed", "reopened"]
 Version = Annotated[int, Field(ge=1)]
 
 
+def distinct[T](values: list[T]) -> list[T]:
+    if len(set(values)) != len(values):
+        raise ValueError("listed twice")
+    return values
+
+
 def given(body: BaseModel, *may_be_empty: str) -> dict[str, Any]:
     """The values sent, without the version. A null counts as "not sent" unless it may be empty."""
     values = body.model_dump(exclude_unset=True, exclude={"version", "terms"})
@@ -68,6 +74,29 @@ class MakeCurrent(Input):
     closes_year_id: UUID | None
 
 
+class YearCopy(YearCreate):
+    include: Annotated[
+        list[Literal["class_subjects", "sections", "teachers"]], AfterValidator(distinct)
+    ]
+    preview: bool = False
+
+
+class LeftOut(Output):
+    kind: Literal["class", "subject", "combination", "section", "teacher"]
+    name: str
+    reason: Literal["inactive", "campus_inactive", "staff_not_available"]
+
+
+class YearCopyResult(Output):
+    year: YearOut | None
+    classes: int
+    class_subjects: int
+    combinations: int
+    sections: int
+    teachers: int
+    left_out: list[LeftOut]
+
+
 class SectionGap(Output):
     section_id: UUID
     class_name: str
@@ -92,12 +121,6 @@ class ProgressOut(Output):
 
 ActiveStatus = Literal["active", "inactive"]
 Short = Annotated[str, StringConstraints(strip_whitespace=True, max_length=50)]
-
-
-def distinct[T](values: list[T]) -> list[T]:
-    if len(set(values)) != len(values):
-        raise ValueError("listed twice")
-    return values
 
 
 class BoardSuggestion(Output):

@@ -64,7 +64,7 @@ Expected: the teacher sees only their own work. After step 3, the subject is lis
 ### 5. Next year (Story 5)
 
 1. Copy the current year with everything included.
-2. Rename Class 8 and make the new year current.
+2. Make the new year current, then rename Class 8.
 3. View the old year, and try to change it.
 4. As the organization administrator, reopen it with a reason.
 

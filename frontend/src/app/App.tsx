@@ -8,6 +8,7 @@ import { ApiError } from "../api/client";
 import { Button, Loading, Notice } from "../components";
 import { ClassesPage } from "../features/academics/ClassesPage";
 import { ClassPage } from "../features/academics/ClassPage";
+import { CopyYear } from "../features/academics/CopyYear";
 import { SectionPage } from "../features/academics/SectionPage";
 import { SetupPage } from "../features/academics/SetupPage";
 import { SubjectsPage } from "../features/academics/SubjectsPage";
@@ -135,6 +136,10 @@ function SignedIn() {
           <Route path="roles/:id" element={<Allowed code="role.view" page={<RoleEditor />} />} />
           <Route path="schools" element={<Allowed code="school.view" page={<SchoolsPage />} />} />
           <Route path="academics" element={<Allowed code="academic.view" page={<SetupPage />} />} />
+          <Route
+            path="academics/years/:id/copy"
+            element={<Allowed code="academic.manage" page={<CopyYear />} />}
+          />
           <Route path="academics/years/:id" element={<Allowed code="academic.view" page={<YearPage />} />} />
           <Route
             path="academics/years/:id/classes/:classId"

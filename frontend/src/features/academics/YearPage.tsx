@@ -79,6 +79,9 @@ function YearDetails({ year }: { year: AcademicYear }) {
           {manages && isOpen(year) && (
             <Button onPress={() => setAsking("edit")}>{t("academics.editYear")}</Button>
           )}
+          {manages && (
+            <LinkButton to={`/academics/years/${year.id}/copy`}>{t("academics.copy.title")}</LinkButton>
+          )}
           {reopens && year.status === "closed" && (
             <Button onPress={() => setAsking("reopen")}>{t("academics.reopen")}</Button>
           )}

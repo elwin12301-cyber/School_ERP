@@ -1,6 +1,6 @@
 import type { Browser, Page } from "@playwright/test";
 
-import { addStaff, call, expect, go, mailLink, PASSWORD, signIn, site, test } from "./support";
+import { addStaff, call, day, expect, go, mailLink, must, PASSWORD, readySchool, signIn, site, test } from "./support";
 
 /** Presses a button of the open dialog and waits until the dialog has closed. */
 async function finish(page: Page, button: string) {
@@ -108,8 +108,8 @@ test("a school sets up a year, its classes and subjects", async ({ page, custome
 });
 
 /** A member of staff who has accepted the invitation and signs in on their own device. */
-async function activeStaff(page: Page, browser: Browser, slug: string, role: string) {
-  const person = await addStaff(page, role);
+async function activeStaff(page: Page, browser: Browser, slug: string, role: string, campusId?: string) {
+  const person = await addStaff(page, role, "school", campusId);
   const link = await mailLink(person.email, "invitation");
   const own = await (await browser.newContext()).newPage();
   await own.goto(site(slug));
@@ -119,43 +119,6 @@ async function activeStaff(page: Page, browser: Browser, slug: string, role: str
   await own.goto(site(slug));
   await expect(own.getByRole("heading", { name: /^Hello/ })).toBeVisible();
   return { ...person, page: own };
-}
-
-async function must(page: Page, method: string, path: string, body?: unknown) {
-  const answer = await call(page, method, path, body);
-  expect(answer.status, `${method} ${path}: ${JSON.stringify(answer.body)}`).toBeLessThan(300);
-  return answer.body;
-}
-
-/** A date near today, as the API writes it. */
-const day = (offset: number) => {
-  const date = new Date();
-  date.setDate(date.getDate() + offset);
-  return date.toLocaleDateString("sv-SE");
-};
-
-/** A current year with Class 8, English and Mathematics, and section A. */
-async function readySchool(page: Page) {
-  const [school] = await must(page, "GET", "/schools");
-  const url = `/schools/${school.id}`;
-  const year = await must(page, "POST", `${url}/academic-years`, {
-    name: "This year", starts_on: day(-100), ends_on: day(200),
-  });
-  await must(page, "POST", `/academic-years/${year.id}/make-current`, { version: 1, closes_year_id: null });
-  await must(page, "POST", `${url}/boards`, { name: "CBSE" });
-  const [item] = await must(page, "POST", `${url}/classes`, { names: ["Class 8"] });
-  const subjects = await must(page, "POST", `${url}/subjects`, {
-    subjects: [{ name: "English" }, { name: "Mathematics" }],
-  });
-  const inYear = `/academic-years/${year.id}/classes/${item.id}`;
-  await must(page, "PUT", `${inYear}/subjects`, {
-    version: 0,
-    subjects: subjects.map((s: { id: string }) => ({ subject_id: s.id, requirement: "compulsory" })),
-  });
-  const [section] = await must(page, "POST", `/academic-years/${year.id}/sections`, {
-    class_id: item.id, campus_id: school.campuses[0].id, sections: [{ name: "A" }],
-  });
-  return { school, year, item, section, classPath: `/academics/years/${year.id}/classes/${item.id}` };
 }
 
 async function assign(page: Page, work: string, person: { full_name: string }) {
@@ -169,7 +132,7 @@ async function assign(page: Page, work: string, person: { full_name: string }) {
 
 test("a principal assigns teachers, who see their own work", async ({ page, browser, customer }) => {
   await signIn(page, customer.slug, customer.admin);
-  const { classPath } = await readySchool(page);
+  const { classPath, school, section } = await readySchool(page);
   const principal = await activeStaff(page, browser, customer.slug, "Principal");
   const banu = await activeStaff(page, browser, customer.slug, "Teacher");
   const chitra = await activeStaff(page, browser, customer.slug, "Teacher");
@@ -206,4 +169,91 @@ test("a principal assigns teachers, who see their own work", async ({ page, brow
   await desk.reload();
   await expect(desk.getByText("Has no effect")).toBeVisible();
   await expect(desk.getByText("Needs a teacher")).toHaveCount(2);
+
+  // Someone who works only at another campus cannot open this section, not even by its address.
+  const hill = await must(page, "POST", `/schools/${school.id}/campuses`, { name: "Second Campus" });
+  const other = await activeStaff(page, browser, customer.slug, "Teacher", hill.id);
+  await other.page.goto(`${site(customer.slug)}/academics/sections/${section.id}`);
+  await expect(other.page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+});
+
+test("next year is prepared from this year", async ({ page, customer }) => {
+  await signIn(page, customer.slug, customer.admin);
+  const { school, year, section } = await readySchool(page);
+  const music = await must(page, "POST", `/schools/${school.id}/subjects`, { subjects: [{ name: "Music" }] });
+  const [item] = await must(page, "GET", `/academic-years/${year.id}/classes`);
+  const inYear = `/academic-years/${year.id}/classes/${item.class_id}`;
+  await must(page, "PUT", `${inYear}/subjects`, {
+    version: item.version,
+    subjects: [...item.subjects, { subject_id: music[0].id }].map((s: { subject_id: string }) => ({
+      subject_id: s.subject_id, requirement: "compulsory",
+    })),
+  });
+  await must(page, "PATCH", `/subjects/${music[0].id}`, { version: 1, status: "inactive" });
+  const teacher = await addStaff(page, "Teacher");
+  const token = (await mailLink(teacher.email, "invitation")).split("token=")[1];
+  const own = await (await page.context().browser()!.newContext()).newPage();
+  await own.goto(site(customer.slug));
+  await must(own, "POST", "/auth/invitations/accept", { token, new_password: PASSWORD });
+  await must(page, "POST", `/sections/${section.id}/teachers`, { user_id: teacher.id, starts_on: day(-50) });
+
+  await test.step("1. the preview matches the copy", async () => {
+    await go(page, "Academic setup");
+    await page.getByRole("link", { name: "Prepare next year" }).click();
+    await page.getByLabel("Name", { exact: true }).fill("Next year");
+    await page.getByLabel("First day").first().fill(day(100));
+    await page.getByLabel("Last day").first().fill(day(500));
+    await page.getByRole("button", { name: "Check what is copied" }).click();
+    await expect(page.getByRole("alert")).toContainText("This year"); // the dates overlap
+    await page.getByLabel("First day").first().fill(day(201));
+    await page.getByRole("button", { name: "Check what is copied" }).click();
+    await expect(page.getByRole("heading", { name: "What Next year will contain" })).toBeFocused();
+    const counts = page.locator(".details dd");
+    await expect(counts).toHaveText([/–/, "1", "2", "0", "1", "1"]);
+    await expect(page.getByRole("listitem").filter({ hasText: "Music" })).toContainText("No longer in use");
+    // Going back keeps what was typed.
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Next year");
+    await page.getByRole("button", { name: "Check what is copied" }).click();
+    await page.getByRole("button", { name: "Create the year" }).click();
+    await expect(page.getByRole("heading", { name: "Next year", exact: true })).toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: "Class 8" }).last()).toContainText("1 section, 2 subjects");
+  });
+
+  await test.step("2. the new year is current, and a class gets a new name", async () => {
+    await page.getByLabel("Academic year").selectOption({ label: "Next year (Planned)" });
+    await page.getByRole("link", { name: "Open academic year" }).click();
+    await page.getByRole("button", { name: "Make current" }).click();
+    await expect(page.getByRole("dialog")).toContainText("This year will close");
+    await finish(page, "Make current");
+    await page.getByRole("link", { name: "Back to academic setup" }).click();
+    await page.getByRole("link", { name: "Boards and classes" }).click();
+    await page.getByRole("button", { name: "Edit Class 8" }).click();
+    await page.getByLabel("Class name").fill("Grade 8");
+    await finish(page, "Save class");
+    await page.getByRole("link", { name: "Back to academic setup" }).click();
+    await expect(page.getByRole("link", { name: "Grade 8", exact: true })).toBeVisible();
+  });
+
+  await test.step("3. the old year is closed", async () => {
+    await page.goto(`${site(customer.slug)}/academics/years/${year.id}`);
+    await expect(page.getByText("This year is closed.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Edit academic year" })).toHaveCount(0);
+    const refused = await call(page, "PATCH", `/academic-years/${year.id}`, { version: 99, name: "X" });
+    expect([refused.status, refused.body.code]).toEqual([409, "year_closed"]);
+  });
+
+  await test.step("4. reopening it with a reason", async () => {
+    await page.getByRole("button", { name: "Open for corrections" }).click();
+    await page.getByRole("dialog").getByLabel("Reason").fill("Wrong section name");
+    await finish(page, "Open for corrections");
+    await expect(page.getByRole("button", { name: "Edit academic year" })).toBeVisible();
+    await page.goto(`${site(customer.slug)}/academics?year=${year.id}`);
+    // The old year keeps the name that the class had then.
+    await expect(page.getByRole("link", { name: "Class 8", exact: true })).toBeVisible();
+    await go(page, "Activity");
+    for (const text of ["Prepared a year from an earlier one", "Reopened an academic year"]) {
+      await expect(page.getByText(text).filter({ visible: true }).first()).toBeVisible();
+    }
+  });
 });

@@ -174,6 +174,8 @@ type CheckProps = {
   name?: string;
   value?: string;
   defaultSelected?: boolean;
+  isSelected?: boolean;
+  onChange?: (on: boolean) => void;
   isDisabled?: boolean;
 };
 

@@ -52,7 +52,8 @@
     "less_than_equal": "This number is too large.",
     "too_short": "Choose at least one.",
     "before_first": "The last day cannot be before the first day.",
-    "outside_dates": "Choose a date inside the academic year."
+    "outside_dates": "Choose a date inside the academic year.",
+    "needs_sections": "Teachers can be copied only together with sections."
   },
   "status": {
     "active": "Active",
@@ -800,6 +801,38 @@
     "affectedTeachers": "These teachers will stop teaching the subject:",
     "affectedTeacher": "{{name}}, {{subject}}, section {{section}}",
     "needTeachers": "Sections that need teachers",
-    "showAll": "Show all {{count}}"
+    "showAll": "Show all {{count}}",
+    "copy": {
+      "title": "Prepare next year",
+      "text": "This creates a planned year with the setup of {{name}}, which itself does not change. You see what is copied before anything is saved.",
+      "include": "What to copy",
+      "always": "The classes are always copied, with the names they have today.",
+      "parts": {
+        "class_subjects": "Subjects and combinations of each class",
+        "sections": "Sections",
+        "teachers": "Teachers"
+      },
+      "teachersHint": "They start on the first day of the new year. Subject teachers are copied only with the subjects.",
+      "check": "Check what is copied",
+      "preview": "What {{name}} will contain",
+      "nothingSaved": "Nothing is saved yet.",
+      "classSubjects": "Subjects in classes",
+      "assignments": "Teacher assignments",
+      "leftOut": "Not copied",
+      "kinds": {
+        "class": "Class",
+        "subject": "Subject",
+        "combination": "Subject combination",
+        "section": "Section",
+        "teacher": "Teacher"
+      },
+      "reasons": {
+        "inactive": "No longer in use",
+        "campus_inactive": "The campus is inactive",
+        "staff_not_available": "The account is inactive, or the person has no role at the campus"
+      },
+      "confirm": "Create the year",
+      "done": "{{name}} is ready to check"
+    }
   }
 }

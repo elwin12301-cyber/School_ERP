@@ -11,9 +11,7 @@ SPECS = Path(os.environ.get("ERP_SPECS", Path(__file__).parents[3] / "specs"))
 CONTRACTS = sorted(SPECS.glob("*/contracts/openapi.yaml"))
 METHODS = {"get", "post", "put", "patch", "delete"}
 # Operations in a contract that are not built yet. This list may only shrink.
-UNBUILT: set[str] = {
-    "copyAcademicYear",
-}
+UNBUILT: set[str] = set()
 
 
 @pytest.fixture(scope="module")

@@ -98,7 +98,17 @@ function SchoolSetup({ school, yearId, onYear }: SchoolProps) {
                     />
                   </div>
                 )}
-                <YearSummary year={year} more={add} />
+                <YearSummary
+                  year={year}
+                  more={
+                    manages && (
+                      <>
+                        <LinkButton to={`/academics/years/${year.id}/copy`}>{t("academics.copy.title")}</LinkButton>
+                        {add}
+                      </>
+                    )
+                  }
+                />
                 <Progress year={year} manages={manages} />
                 <YearClasses year={year} manages={manages} />
               </>

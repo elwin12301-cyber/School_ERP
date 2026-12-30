@@ -31,7 +31,7 @@ export async function call(page: Page, method: string, path: string, body?: unkn
   );
 }
 
-async function must(page: Page, method: string, path: string, body?: unknown) {
+export async function must(page: Page, method: string, path: string, body?: unknown) {
   const answer = await call(page, method, path, body);
   expect(answer.status, `${method} ${path}: ${JSON.stringify(answer.body)}`).toBeLessThan(300);
   return answer.body;
@@ -137,17 +137,49 @@ export async function go(page: Page, link: string) {
 }
 
 /** Adds a member of staff through the API, for tests about something else. */
-export async function addStaff(page: Page, role: string, place: "organization" | "school" = "school") {
+export async function addStaff(page: Page, role: string, place: "organization" | "school" = "school", campusId?: string) {
   const roles = await must(page, "GET", "/roles");
   const [school] = await must(page, "GET", "/schools");
   const username = unique("staff");
   const email = `${username}@example.com`;
-  const scope = place === "school" ? { scope_type: "school", school_id: school.id } : { scope_type: "organization" };
+  const scope = campusId ? { scope_type: "campus", school_id: school.id, campus_id: campusId }
+    : place === "school" ? { scope_type: "school", school_id: school.id } : { scope_type: "organization" };
   const { user } = await must(page, "POST", "/users", {
     full_name: `Staff ${username}`, username, email,
     assignments: [{ role_id: roles.find((r: { name: string }) => r.name === role).id, ...scope }],
   });
   return { id: user.id as string, username, email, full_name: `Staff ${username}` };
+}
+
+/** A date near today, as the API writes it. */
+export const day = (offset: number) => {
+  const date = new Date();
+  date.setDate(date.getDate() + offset);
+  return date.toLocaleDateString("sv-SE");
+};
+
+/** A current year with Class 8, English and Mathematics, and section A. */
+export async function readySchool(page: Page) {
+  const [school] = await must(page, "GET", "/schools");
+  const url = `/schools/${school.id}`;
+  const year = await must(page, "POST", `${url}/academic-years`, {
+    name: "This year", starts_on: day(-100), ends_on: day(200),
+  });
+  await must(page, "POST", `/academic-years/${year.id}/make-current`, { version: 1, closes_year_id: null });
+  await must(page, "POST", `${url}/boards`, { name: "CBSE" });
+  const [item] = await must(page, "POST", `${url}/classes`, { names: ["Class 8"] });
+  const subjects = await must(page, "POST", `${url}/subjects`, {
+    subjects: [{ name: "English" }, { name: "Mathematics" }],
+  });
+  const inYear = `/academic-years/${year.id}/classes/${item.id}`;
+  await must(page, "PUT", `${inYear}/subjects`, {
+    version: 0,
+    subjects: subjects.map((s: { id: string }) => ({ subject_id: s.id, requirement: "compulsory" })),
+  });
+  const [section] = await must(page, "POST", `/academic-years/${year.id}/sections`, {
+    class_id: item.id, campus_id: school.campuses[0].id, sections: [{ name: "A" }],
+  });
+  return { school, year, item, section, classPath: `/academics/years/${year.id}/classes/${item.id}` };
 }
 
 export { expect };
