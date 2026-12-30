@@ -1,14 +1,13 @@
 # School ERP
 
-A multi-tenant ERP for Indian schools. Feature 001 is in place: customers (tenants), schools and
-campuses, sign-in, two-step verification, roles, suspension and the activity history.
+A multi-tenant ERP for Indian schools. Two features are in place:
 
-- What it must do: [specification](specs/001-tenant-identity-access/spec.md)
-- How it is built: [plan](specs/001-tenant-identity-access/plan.md),
-  [data model](specs/001-tenant-identity-access/data-model.md),
-  [API](specs/001-tenant-identity-access/contracts/openapi.yaml)
-- Rules every change follows: [constitution](.specify/memory/constitution.md)
-- What was checked: [reviews](specs/001-tenant-identity-access/reviews/)
+| Feature | What it offers | Documents |
+|---|---|---|
+| 001 Tenants, sign-in and roles | Customers (tenants), schools and campuses, sign-in, two-step verification, roles, suspension, activity history | [Specification](specs/001-tenant-identity-access/spec.md), [plan](specs/001-tenant-identity-access/plan.md), [API](specs/001-tenant-identity-access/contracts/openapi.yaml), [reviews](specs/001-tenant-identity-access/reviews/) |
+| 002 Academic setup | Academic years and terms, boards, classes, sections, subjects, subject combinations, teachers, and preparing the next year | [Specification](specs/002-academic-setup/spec.md), [plan](specs/002-academic-setup/plan.md), [API](specs/002-academic-setup/contracts/openapi.yaml), [reviews](specs/002-academic-setup/reviews/) |
+
+Every change follows the [constitution](.specify/memory/constitution.md).
 
 ## First start
 
@@ -40,6 +39,7 @@ use "Onboard a customer". Invitation emails arrive at <http://localhost:8025>.
 | Run every check | `./scripts/check.ps1` |
 | Run browser journeys | `npm --prefix e2e test` |
 | Run the load test | `./scripts/load-test.ps1` |
+| Time the academic setup screens | `docker compose exec api python -m tests.load.academic_timing` |
 | Create a migration | `docker compose exec api alembic revision -m "what changes"` |
 | Update web API types after a contract change | `npm --prefix frontend run api` |
 | Read server logs | `docker compose logs -f api worker` |
@@ -49,6 +49,28 @@ If PowerShell refuses to run a script, use
 
 The API reloads by itself when Python files change. Restart the worker after a change:
 `docker compose restart worker`.
+
+## Academic setup
+
+Open "Academic setup" as an organization or school administrator. The screen lists the steps that are
+left. Principals can assign teachers. Other staff can look, and teachers see their own classes on the
+overview.
+
+- A school has one current year. Making another year current closes it, and a closed year cannot change.
+  Only an organization administrator can open it again for corrections.
+- "Prepare next year" copies a year. It shows what will be copied before saving anything.
+- Suggested board and class names are common names, not an official list.
+
+### When updating a system that already has customers
+
+Run `docker compose exec api erp migrate`. It gives the new permissions to the standard roles. Custom
+roles do not change, which has two effects:
+
+- People who have only a custom role do not see academic setup until its permissions are added to
+  that role.
+- Nobody can give a role that contains permissions they lack. Someone with a custom administrator role
+  therefore cannot give standard roles until that role has the new permissions. An organization
+  administrator can add them under Roles.
 
 ## Platform administrator accounts
 

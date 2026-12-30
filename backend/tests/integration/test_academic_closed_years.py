@@ -1,5 +1,8 @@
 """A closed year can be read and never changed (FR-005, FR-022, SC-005)."""
 
+import time as real_time
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 from sqlalchemy import text
 
@@ -115,3 +118,55 @@ def test_corrections_after_reopening_until_it_is_closed_again(org):
     owner.call("POST", f"{url}/close")
     school.refused("PATCH", url, {"version": fixed["version"] + 1}, 409, "year_closed")
     assert [len(org.events(f"academic_year.{a}")) for a in ("reopened", "closed")] == [1, 1]
+
+
+def test_a_change_waiting_while_the_year_closes_is_refused(app, org):
+    """The change has already seen an open year when another person closes it."""
+    year = org.academics()
+    owner = org.person("organization_administrator")
+    ids = {**academic_ids(year), "assignment_id": year.assignment_id}
+    bodies = academic_bodies(year, year.teacher)
+    before = contents(org, year.year_id)
+    raced = 0
+    for operation, method, path in changing(app):
+        if operation in SHARED | REOPENS:
+            continue
+        with ThreadPoolExecutor(1) as pool:
+            with tenant_transaction(org.id) as db:
+                key = {"k": f"academics:{year.school_id}"}
+                db.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"), key)
+                set_status(db, year.year_id, "closed")
+                answer = pool.submit(
+                    owner.browser.request,
+                    method,
+                    path.format(**ids),
+                    json=bodies.get(operation),
+                )
+                wait_for_a_queue(db, answer)
+            result = answer.result(10)
+        assert result.status_code == 409, (operation, result.text)
+        assert result.json()["code"] in ("year_closed", "status_conflict"), operation
+        with tenant_transaction(org.id) as db:
+            set_status(db, year.year_id, "current")
+        after = contents(org, year.year_id)
+        # Reopening it for the next round touches the time of the last change, and nothing else.
+        after["academic_years"] = before["academic_years"]
+        assert after == before, operation
+        raced += 1
+    assert raced == 15
+
+
+def set_status(db, year_id, status):
+    db.execute(
+        text("UPDATE academic_years SET status = :s WHERE id = :y"), {"s": status, "y": year_id}
+    )
+
+
+def wait_for_a_queue(db, answer):
+    waiting = text("SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND NOT granted")
+    for _ in range(500):
+        if db.scalar(waiting):
+            return
+        assert not answer.done(), answer.result().text
+        real_time.sleep(0.01)
+    raise AssertionError("the request never waited")

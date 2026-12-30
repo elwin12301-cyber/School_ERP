@@ -178,15 +178,15 @@ confirm that only their own work is listed.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T062 [P] Add every new audit action to the coverage test, and confirm that the list of unbuilt operations is empty, in backend/tests/integration/test_audit_coverage.py and backend/tests/contract/test_contract.py [FR-025, SC-006]
-- [ ] T063 [P] Test two people editing each kind of versioned item in backend/tests/integration/test_academic_versions.py [R4, EC]
-- [ ] T064 [P] Test a change racing with the closing of its year in backend/tests/integration/test_academic_closed_years.py [FR-005, SC-005]
-- [ ] T065 Write the browser journey for quickstart scenarios 1 to 5, on desktop and phone, in e2e/tests/academics.spec.ts [SC-001, SC-002, SC-007]
-- [ ] T066 Add every new screen and dialog, and a keyboard-only setup of a year and class, to e2e/tests/accessibility.spec.ts [FR-026, SC-007]
-- [ ] T067 [P] Time each screen's requests and a full copy, with 100 sections and 200 teachers, in backend/tests/load/academic_timing.py [SC-004, R11]
-- [ ] T068 [P] Describe the feature and the effect on custom administrator roles in README.md [FR-024]
-- [ ] T069 Record accessibility and security reviews in specs/002-academic-setup/reviews/accessibility.md and specs/002-academic-setup/reviews/security.md; the security review does not replace the independent one [SC-007, Principle III]
-- [ ] T070 Upgrade a copy of a database with feature 001 customers, run every quickstart scenario, and record results in specs/002-academic-setup/reviews/validation.md [All stories]
+- [X] T062 [P] Add every new audit action to the coverage test, and confirm that the list of unbuilt operations is empty, in backend/tests/integration/test_audit_coverage.py and backend/tests/contract/test_contract.py [FR-025, SC-006]
+- [X] T063 [P] Test two people editing each kind of versioned item in backend/tests/integration/test_academic_versions.py [R4, EC]
+- [X] T064 [P] Test a change racing with the closing of its year in backend/tests/integration/test_academic_closed_years.py [FR-005, SC-005]
+- [X] T065 Write the browser journey for quickstart scenarios 1 to 5, on desktop and phone, in e2e/tests/academics.spec.ts [SC-001, SC-002, SC-007]
+- [X] T066 Add every new screen and dialog, and a keyboard-only setup of a year and class, to e2e/tests/accessibility.spec.ts [FR-026, SC-007]
+- [X] T067 [P] Time each screen's requests and a full copy, with 100 sections and 200 teachers, in backend/tests/load/academic_timing.py [SC-004, R11]
+- [X] T068 [P] Describe the feature and the effect on custom administrator roles in README.md [FR-024]
+- [X] T069 Record accessibility and security reviews in specs/002-academic-setup/reviews/accessibility.md and specs/002-academic-setup/reviews/security.md; the security review does not replace the independent one [SC-007, Principle III]
+- [X] T070 Upgrade a copy of a database with feature 001 customers, run every quickstart scenario, and record results in specs/002-academic-setup/reviews/validation.md [All stories]
 
 ## Dependencies & Execution Order
 

@@ -1,6 +1,6 @@
 # Validation Guide: Academic Setup
 
-**Status**: Planned. The feature is not built yet.
+**Status**: Built. The latest results are in [validation.md](reviews/validation.md).
 
 ## Prerequisites and start
 

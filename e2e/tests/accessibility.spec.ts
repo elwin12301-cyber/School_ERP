@@ -1,14 +1,16 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
-import { addStaff, call, expect, mfaCode, signIn, site, test } from "./support";
+import { addStaff, call, day, expect, mfaCode, must, readySchool, signIn, site, test } from "./support";
 
 async function checkScreen(page: Page, name: string) {
   await expect(page.getByText("Loading", { exact: true })).toHaveCount(0);
   await expect(page.locator("h1, [role=dialog]").first()).toBeVisible();
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    // React Aria's hidden announcer refers to a finished button for 7 seconds, even one that is gone.
     const { violations } = await new AxeBuilder({ page })
+      .exclude("[data-live-announcer]")
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
     const found = violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => `${n.html} ${n.failureSummary}`).join("; ")}`);
@@ -63,6 +65,79 @@ test("customer screens", async ({ page, customer }) => {
   }
 });
 
+test("academic screens", async ({ page, customer }) => {
+  await signIn(page, customer.slug, customer.admin);
+  await page.goto(`${site(customer.slug)}/academics`);
+  await checkScreen(page, "academic setup, empty");
+  await page.goto(site(customer.slug));
+
+  const { school, year, section, classPath } = await readySchool(page);
+  const ofSchool = `/academics/schools/${school.id}`;
+  const yearPath = `/academics/years/${year.id}`;
+  const sectionPath = `/academics/sections/${section.id}`;
+  for (const path of ["/academics", yearPath, classPath, `${ofSchool}/classes`, `${ofSchool}/subjects`, sectionPath, `${yearPath}/copy`]) {
+    await page.goto(site(customer.slug) + path);
+    await checkScreen(page, path);
+  }
+  const dialogs: [string, string | RegExp][] = [
+    ["/academics", "Add academic year"],
+    [yearPath, "Edit academic year"],
+    [`${ofSchool}/classes`, "Add board"],
+    [`${ofSchool}/classes`, "Edit CBSE"],
+    [`${ofSchool}/classes`, "Add classes"],
+    [`${ofSchool}/classes`, "Edit Class 8"],
+    [`${ofSchool}/subjects`, "Add subjects"],
+    [`${ofSchool}/subjects`, "Edit English"],
+    [classPath, "Add sections"],
+    [classPath, /^Edit section/],
+    [classPath, "Choose subjects"],
+    [classPath, "Copy to other classes"],
+    [classPath, "Add combination"],
+    [sectionPath, "Assign: Class teacher"],
+  ];
+  for (const [path, button] of dialogs) {
+    await page.goto(site(customer.slug) + path);
+    await page.getByRole("button", { name: button }).first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await checkScreen(page, `${path} ${button}`);
+  }
+
+  // The confirmations, and the preview of a copy.
+  await page.goto(`${site(customer.slug)}${yearPath}/copy`);
+  await page.getByLabel("Name", { exact: true }).fill("Next year");
+  await page.getByRole("button", { name: "Add term" }).click();
+  await checkScreen(page, "copy with a term");
+  await page.goto(`${site(customer.slug)}${yearPath}/copy`);
+  await page.getByLabel("Name", { exact: true }).fill("Next year");
+  await page.getByRole("button", { name: "Check what is copied" }).click();
+  await expect(page.getByRole("heading", { name: "What Next year will contain" })).toBeVisible();
+  await checkScreen(page, "copy preview");
+  await page.goto(site(customer.slug) + classPath);
+  await page.getByRole("button", { name: "Choose subjects" }).click();
+  await page.getByLabel("English").selectOption("Not taught");
+  await page.getByRole("button", { name: "Save subjects" }).click();
+  await expect(page.getByRole("dialog").getByText("Removed")).toBeVisible();
+  await checkScreen(page, "removing a subject");
+
+  await page.goto(site(customer.slug));
+  const planned = await must(page, "POST", `/schools/${school.id}/academic-years`, {
+    name: "Planned", starts_on: day(300), ends_on: day(500),
+  });
+  for (const button of ["Make current", "Delete academic year"]) {
+    await page.goto(`${site(customer.slug)}/academics/years/${planned.id}`);
+    await page.getByRole("button", { name: button }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await checkScreen(page, button);
+  }
+  await page.goto(site(customer.slug));
+  await must(page, "POST", `/academic-years/${planned.id}/make-current`, { version: 1, closes_year_id: year.id });
+  await page.goto(site(customer.slug) + yearPath);
+  await checkScreen(page, "closed year");
+  await page.goto(site(customer.slug) + yearPath);
+  await page.getByRole("button", { name: "Open for corrections" }).click();
+  await checkScreen(page, "opening for corrections");
+});
+
 test("platform screens", async ({ platform, customer }) => {
   const found = await call(platform, "GET", `/platform/organizations?q=${customer.slug}`);
   for (const path of ["/", "/customers", "/customers/new", `/customers/${found.body.items[0].id}`, "/platform-activity"]) {
@@ -72,19 +147,22 @@ test("platform screens", async ({ platform, customer }) => {
   await platform.goto(site("admin"));
 });
 
+/** Moves with Tab alone until a field or button with this name has the focus. */
+const tabbing = (page: Page) => async (name: string | RegExp) => {
+  for (let n = 0; n < 60; n++) {
+    await page.keyboard.press("Tab");
+    const found = await page.evaluate(() => {
+      const e = document.activeElement as HTMLInputElement | null;
+      return e?.labels?.[0]?.innerText || e?.getAttribute("aria-label") || e?.innerText || "";
+    });
+    if (typeof name === "string" ? found.trim().startsWith(name) : name.test(found)) return;
+  }
+  throw new Error(`cannot reach ${name} with Tab`);
+};
+
 test("signing in and adding a colleague with the keyboard alone", async ({ page, customer, isMobile }) => {
   test.skip(isMobile, "keyboard journey runs on desktop");
-  const tabTo = async (name: string | RegExp) => {
-    for (let n = 0; n < 60; n++) {
-      await page.keyboard.press("Tab");
-      const found = await page.evaluate(() => {
-        const e = document.activeElement as HTMLInputElement | null;
-        return e?.labels?.[0]?.innerText || e?.getAttribute("aria-label") || e?.innerText || "";
-      });
-      if (typeof name === "string" ? found.trim().startsWith(name) : name.test(found)) return;
-    }
-    throw new Error(`cannot reach ${name} with Tab`);
-  };
+  const tabTo = tabbing(page);
   await page.goto(site(customer.slug));
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await tabTo("Username");
@@ -124,4 +202,75 @@ test("signing in and adding a colleague with the keyboard alone", async ({ page,
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Give role" })).toBeFocused();
+});
+
+test("setting up a year and a class with the keyboard alone", async ({ page, customer, isMobile }) => {
+  test.skip(isMobile, "keyboard journey runs on desktop");
+  await signIn(page, customer.slug, customer.admin);
+  const tabTo = tabbing(page);
+  const press = async (name: string | RegExp) => {
+    await tabTo(name);
+    await page.keyboard.press("Enter");
+  };
+  const closed = () => expect(page.getByRole("dialog")).toHaveCount(0);
+  const at = (heading: string) => expect(page.getByRole("heading", { name: heading, exact: true, level: 1 })).toBeFocused();
+
+  await press("Academic setup");
+  await at("Academic setup");
+  await press("Add academic year");
+  await expect(page.getByLabel("Name", { exact: true })).toBeFocused();
+  await page.keyboard.type("2026-27");
+  await tabTo("First day");
+  await page.keyboard.type("01062026");
+  await tabTo("Last day");
+  await page.keyboard.type("31032027");
+  await press("Save academic year");
+  await closed();
+  await press("Open academic year");
+  await at("2026-27");
+  await press("Make current");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await press("Make current");
+  await closed();
+  await press("Back to academic setup");
+  await at("Academic setup");
+
+  await press("Boards and classes");
+  await at("Classes");
+  await press("Add board");
+  await tabTo("Board");
+  await page.keyboard.type("CBSE");
+  await press("Add board");
+  await closed();
+  await press("Add classes");
+  await tabTo("Class 8");
+  await page.keyboard.press("Space");
+  await press("Add classes");
+  await closed();
+  await press("Back to academic setup");
+  await at("Academic setup");
+
+  await press("Subjects of the school");
+  await at("Subjects");
+  await press("Add subjects");
+  await tabTo("Subject names");
+  await page.keyboard.type("English, Mathematics");
+  await press("Add subjects");
+  await closed();
+  await press("Back to academic setup");
+  await at("Academic setup");
+  await press("Class 8");
+  await at("Class 8");
+  await press("Add sections");
+  await tabTo("Section names");
+  await page.keyboard.type("A, B");
+  await press("Add sections");
+  await closed();
+  await press("Choose subjects");
+  await tabTo("English");
+  await page.keyboard.type("Compulsory");
+  await press("Save subjects");
+  await closed();
+  await expect(page.getByRole("listitem").filter({ hasText: "English" })).toContainText("Compulsory");
+  await expect(page.getByRole("link", { name: "B", exact: true })).toBeVisible();
 });
