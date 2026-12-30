@@ -70,17 +70,17 @@ current year.
 
 ### Tests for User Story 1
 
-- [ ] T021 [P] [US1] Write tests for creating, changing and deleting years and terms, and for messages that name the overlapping item, in backend/tests/integration/test_academic_years.py [1.1, 1.2, FR-001, FR-003]
-- [ ] T022 [P] [US1] Write tests for making a year current, confirming which year closes, going back after a mistake, and two simultaneous requests, in backend/tests/integration/test_academic_year_status.py [1.3, FR-004, R2, EC]
-- [ ] T023 [P] [US1] Write a test that runs every changing operation against a closed year and compares its full contents before and after, growing with each story, and tests for reopening with a reason, in backend/tests/integration/test_academic_closed_years.py [1.4, 1.5, FR-005, SC-005]
+- [X] T021 [P] [US1] Write tests for creating, changing and deleting years and terms, and for messages that name the overlapping item, in backend/tests/integration/test_academic_years.py [1.1, 1.2, FR-001, FR-003]
+- [X] T022 [P] [US1] Write tests for making a year current, confirming which year closes, going back after a mistake, and two simultaneous requests, in backend/tests/integration/test_academic_year_status.py [1.3, FR-004, R2, EC]
+- [X] T023 [P] [US1] Write a test that runs every changing operation against a closed year and compares its full contents before and after, growing with each story, and tests for reopening with a reason, in backend/tests/integration/test_academic_closed_years.py [1.4, 1.5, FR-005, SC-005]
 
 ### Implementation for User Story 1
 
-- [ ] T024 [US1] Implement years, terms, current term, the "year has ended" flag and progress in academics/years.py [1.1, 1.2, FR-001, FR-003, EC]
-- [ ] T025 [US1] Implement making current, reopening and closing under the year lock in academics/years.py [1.3, 1.5, FR-004, FR-005]
-- [ ] T026 [US1] Create `listAcademicYears`, `createAcademicYear`, `getAcademicYear`, `updateAcademicYear`, `deleteAcademicYear`, `getYearProgress`, `makeYearCurrent`, `reopenAcademicYear` and `closeAcademicYear` in academics/schemas.py and academics/routes_years.py, and register them in backend/src/erp/main.py [FR-001, FR-004, FR-005]
-- [ ] T027 [US1] Create the Academic setup page with school and year choosers, remaining steps and the reminder, in frontend/src/features/academics/SetupPage.tsx, with its route in frontend/src/app/App.tsx and link in frontend/src/app/Navigation.tsx [1.1, EC]
-- [ ] T028 [P] [US1] Create the year screen with dates, terms, make current and reopen in frontend/src/features/academics/YearPage.tsx [1.1-1.5]
+- [X] T024 [US1] Implement years, terms, current term, the "year has ended" flag and progress in academics/years.py [1.1, 1.2, FR-001, FR-003, EC]
+- [X] T025 [US1] Implement making current, reopening and closing under the year lock in academics/years.py [1.3, 1.5, FR-004, FR-005]
+- [X] T026 [US1] Create `listAcademicYears`, `createAcademicYear`, `getAcademicYear`, `updateAcademicYear`, `deleteAcademicYear`, `getYearProgress`, `makeYearCurrent`, `reopenAcademicYear` and `closeAcademicYear` in academics/schemas.py and academics/routes_years.py, and register them in backend/src/erp/main.py [FR-001, FR-004, FR-005]
+- [X] T027 [US1] Create the Academic setup page with school and year choosers, remaining steps and the reminder, in frontend/src/features/academics/SetupPage.tsx, with its route in frontend/src/app/App.tsx and link in frontend/src/app/Navigation.tsx [1.1, EC]
+- [X] T028 [P] [US1] Create the year screen with dates, terms, make current and reopen in frontend/src/features/academics/YearPage.tsx [1.1-1.5]
 
 **Checkpoint**: Story 1 works alone.
 

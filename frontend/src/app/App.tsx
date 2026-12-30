@@ -6,6 +6,8 @@ import { BrowserRouter, Route, Routes, useNavigate } from "react-router";
 
 import { ApiError } from "../api/client";
 import { Button, Loading, Notice } from "../components";
+import { SetupPage } from "../features/academics/SetupPage";
+import { YearPage } from "../features/academics/YearPage";
 import { AccountPage } from "../features/account/AccountPage";
 import { AuditPage } from "../features/audit/AuditPage";
 import { NotFound } from "../features/errors/NotFound";
@@ -128,6 +130,8 @@ function SignedIn() {
           <Route path="roles" element={<Allowed code="role.view" page={<RolesPage />} />} />
           <Route path="roles/:id" element={<Allowed code="role.view" page={<RoleEditor />} />} />
           <Route path="schools" element={<Allowed code="school.view" page={<SchoolsPage />} />} />
+          <Route path="academics" element={<Allowed code="academic.view" page={<SetupPage />} />} />
+          <Route path="academics/years/:id" element={<Allowed code="academic.view" page={<YearPage />} />} />
           <Route
             path="organization"
             element={<Allowed code="organization.view" page={<OrganizationPage />} />}

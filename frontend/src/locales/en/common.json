@@ -15,7 +15,9 @@
     "showMore": "Show more",
     "reason": "Reason",
     "reasonHint": "Kept in the activity history.",
-    "changedNow": "Someone else saved this while you were editing. These are the newer values. What you typed is still below. Save again to replace them."
+    "changedNow": "Someone else saved this while you were editing. These are the newer values. What you typed is still below. Save again to replace them.",
+    "remove": "Remove",
+    "about": "Look at: {{item}}"
   },
   "errors": {
     "offline": "The server cannot be reached. Check your connection and try again.",
@@ -39,7 +41,12 @@
     "same_password": "Choose a password different from the current one.",
     "not_an_image": "This is not a PNG, JPEG or WebP picture.",
     "too_large": "The picture is larger than 1 MB.",
-    "unsafe": "The safety check refused this file."
+    "unsafe": "The safety check refused this file.",
+    "before_start": "The last day must be after the first day.",
+    "too_long": "A year can last at most 18 months.",
+    "outside_year": "A term must stay inside the year.",
+    "same_name": "Give each term its own name.",
+    "assignments_outside": "Some teachers are assigned outside these dates. Change their dates first."
   },
   "status": {
     "active": "Active",
@@ -52,7 +59,9 @@
     "planned": "Planned",
     "current": "Current",
     "closed": "Closed",
-    "reopened": "Reopened"
+    "reopened": "Reopened",
+    "done": "Done",
+    "todo": "To do"
   },
   "nav": {
     "skip": "Skip to content",
@@ -67,7 +76,8 @@
     "customers": "Customers",
     "platform-activity": "Activity",
     "account": "Your account, {{name}}",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "academics": "Academic setup"
   },
   "overview": {
     "title": "Hello, {{name}}",
@@ -579,6 +589,57 @@
       "teaching_assigned": "Assigned a teacher",
       "teaching_ended": "Ended a teacher’s work",
       "teaching_removed": "Removed a teacher’s planned work"
+    }
+  },
+  "academics": {
+    "title": "Academic setup",
+    "school": "School",
+    "year": "Academic year",
+    "yearWithStatus": "{{name}} ({{status}})",
+    "addYear": "Add academic year",
+    "editYear": "Edit academic year",
+    "saveYear": "Save academic year",
+    "yearSaved": "Academic year saved",
+    "openYear": "Open academic year",
+    "back": "Back to academic setup",
+    "noYears": "Start with the academic year: its first and last day, and its terms if the school has them.",
+    "notSetUp": "The school has not set up an academic year yet.",
+    "yearName": "Name",
+    "yearNameHint": "For example 2026-27.",
+    "starts": "First day",
+    "ends": "Last day",
+    "dates": "Dates",
+    "term": "Term today",
+    "noTerm": "No term today",
+    "terms": "Terms",
+    "termNumber": "Term {{number}}",
+    "termName": "Term name",
+    "addTerm": "Add term",
+    "removeTermNumber": "Remove term {{number}}",
+    "noTerms": "This year has no terms.",
+    "ended": "This year ended on {{date}}. It stays current until you make another year current.",
+    "closedNotice": "This year is closed. It can be read but not changed.",
+    "reopenedNotice": "This year is open for corrections. Close it again when they are done.",
+    "makeCurrent": "Make current",
+    "makeCurrentTitle": "Make {{name}} the current year?",
+    "closesYear": "{{name}} will close. After that, only an organization administrator can open it for corrections.",
+    "closesNone": "Everyone at the school will see it as the current year.",
+    "nowCurrent": "{{name}} is now the current year",
+    "reopen": "Open for corrections",
+    "reopenText": "The setup of {{name}} can be changed until you close it again. The current year stays current.",
+    "reopened": "Year opened for corrections",
+    "close": "Close year",
+    "closeText": "{{name}} can then be read but not changed.",
+    "closedAgain": "Year closed",
+    "deleteYear": "Delete academic year",
+    "deleteYearText": "This deletes {{name}} with its terms, sections, subjects and teacher assignments. The classes and subjects of the school stay.",
+    "yearDeleted": "Academic year deleted",
+    "steps": {
+      "title": "Setup steps",
+      "left_one": "One step is left.",
+      "left_other": "{{count}} steps are left.",
+      "done": "Everything is set up.",
+      "current": "Make this year current"
     }
   }
 }

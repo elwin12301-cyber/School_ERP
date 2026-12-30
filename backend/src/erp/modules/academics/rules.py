@@ -48,7 +48,7 @@ def check_year(starts_on: date, ends_on: date) -> None:
 def check_no_overlap(period: Period, others: Iterable[Period]) -> None:
     for other in others:
         if period.overlaps(other):
-            raise conflict("dates_overlap", name=other.name)
+            raise conflict("dates_overlap", item=other.name)
 
 
 def check_terms(starts_on: date, ends_on: date, terms: Iterable[Period]) -> None:
@@ -62,7 +62,7 @@ def check_terms(starts_on: date, ends_on: date, terms: Iterable[Period]) -> None
         elif any(term.name.lower() == other.name.lower() for other in earlier):
             problem = "same_name"
         if problem:
-            raise AppError(422, "invalid", fields={"terms": problem, "name": term.name})
+            raise AppError(422, "invalid", fields={"terms": problem, "item": term.name})
         check_no_overlap(term, earlier)
         earlier.append(term)
 

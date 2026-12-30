@@ -2,7 +2,7 @@
 
 import secrets
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 from uuid import UUID, uuid7
 
@@ -202,8 +202,9 @@ class Org:
 
         The year surrounds today, so assignments have effect. `start` moves it by whole years.
         """
-        place, year0 = self.schools[school], clock.now().year + start
-        first, last = date(year0, 1, 1), date(year0, 12, 31)
+        place = self.schools[school]
+        first = clock.now().date() + timedelta(days=366 * start - 180)
+        last = first + timedelta(days=360)
         teacher = self.person("teacher", school, campus, name="Tara Teacher")
         common = {"organization_id": self.id}
         inside = {**common, "school_id": place.id}
@@ -219,7 +220,7 @@ class Org:
                 **inside, name=f"Year {label}", starts_on=first, ends_on=last, status=status
             )
             year_id = add(year)
-            term = {"starts_on": first, "ends_on": date(year0, 6, 30)}
+            term = {"starts_on": first, "ends_on": first + timedelta(days=200)}
             term_id = add(a.Term(**common, year_id=year_id, name="Term 1", **term))
             board_id = add(a.SchoolBoard(**inside, name=f"Board {label}"))
             class_name = f"Class {label}"

@@ -35,7 +35,7 @@ def test_years_that_share_one_day_overlap():
     others = [Period("2027-28", JUNE, APRIL)]
     rules.check_no_overlap(Period("next", date(2028, 5, 1), date(2029, 4, 30)), others)
     error = refused(rules.check_no_overlap, Period("next", APRIL, date(2029, 4, 30)), others)
-    assert (error.status, error.code, error.fields) == (409, "dates_overlap", {"name": "2027-28"})
+    assert (error.status, error.code, error.fields) == (409, "dates_overlap", {"item": "2027-28"})
 
 
 def test_terms_stay_inside_the_year_and_apart_but_may_leave_gaps():

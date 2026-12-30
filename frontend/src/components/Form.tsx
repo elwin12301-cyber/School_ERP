@@ -35,7 +35,9 @@ export function Form({ onSubmit, error: latest, children, label }: FormProps) {
   const [dismissed, setDismissed] = useState<ApiError | null>(null);
   const error = latest === dismissed ? null : latest;
   const errors: Errors = {};
-  for (const [field, reason] of Object.entries(error?.fields ?? {})) {
+  // `item` names what the problem is about, such as the overlapping year. It is not a field.
+  const { item, ...reasons } = error?.fields ?? {};
+  for (const [field, reason] of Object.entries(reasons)) {
     errors[field] = i18n.exists(`fieldErrors.${reason}`)
       ? t(`fieldErrors.${reason}`)
       : t("fieldErrors.other");
@@ -54,7 +56,12 @@ export function Form({ onSubmit, error: latest, children, label }: FormProps) {
       }}
     >
       <div className="form-body" onInput={() => setDismissed(latest ?? null)}>
-        {error && <Notice kind="error">{errorText(error)}</Notice>}
+        {error && (
+          <Notice kind="error">
+            <p>{errorText(error)}</p>
+            {item && <p>{t("common.about", { item })}</p>}
+          </Notice>
+        )}
         {children}
       </div>
     </AriaForm>
