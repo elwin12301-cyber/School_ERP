@@ -22,7 +22,7 @@ with `erp migrate`.
 
 | Compared before and after | Result |
 |---|---|
-| Rows in all 18 existing data tables | Identical |
+| Rows in all 17 existing data tables | Identical |
 | Permissions of custom roles | Identical |
 | Permissions of standard roles | Only the additions in [permissions.md](../contracts/permissions.md) |
 | Row security | Forced on every customer table |
@@ -58,7 +58,7 @@ This does not predict the speed of a production server or of many schools workin
 
 | Criterion | Status |
 |---|---|
-| SC-001 A school set up in under the target time | Not measured. Needs a person at a school |
+| SC-001 A school set up in under 60 minutes | Not measured. Needs a person at a school |
 | SC-002 Next year prepared in under 10 minutes | The system needs under 1 second. Not timed with a person |
 | SC-003 All attempts outside one's scope refused | Met by the isolation tests |
 | SC-004 95% of screens within 2 seconds | Met on this computer, for the server's part |

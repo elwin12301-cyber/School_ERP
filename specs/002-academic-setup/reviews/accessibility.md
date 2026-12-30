@@ -9,7 +9,7 @@ phone before release.
 
 | Check | Coverage | How |
 |---|---|---|
-| Automated WCAG 2.0-2.2 A and AA rules | 8 screens, 14 dialogs, and 6 further states such as confirmations, previews and a closed year | axe, in light and dark, at desktop and Pixel 7 sizes |
+| Automated WCAG 2.0-2.2 A and AA rules | 8 screens, 14 dialogs, and 7 further states such as confirmations, previews and a closed year | axe, in light and dark, at desktop and Pixel 7 sizes |
 | No sideways scrolling | The same | Normal text, then every text doubled and set right to left |
 | Keyboard only | Creating a year and making it current; adding a board, class, subjects and sections; choosing subjects | Desktop browser, no mouse |
 | Appearance | Main screens and dialogs | Screenshots viewed on desktop and phone, light only |
