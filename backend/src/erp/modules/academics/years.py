@@ -9,6 +9,7 @@ from sqlalchemy import delete, func, select
 from erp.core.errors import conflict, invalid
 from erp.core.request_context import Context
 from erp.modules.academics import rules
+from erp.modules.academics.catalogue import carry_names
 from erp.modules.academics.models import (
     AcademicYear,
     ClassSubject,
@@ -279,6 +280,7 @@ def make_current(ctx: Context, year_id: UUID, version: int, closes: UUID | None)
         )
     old = {"status": year.status}
     _set_status(ctx, year, "current")
+    carry_names(ctx, year.school_id)  # a reopened year may still have earlier names
     record(ctx, "made_current", year, old=old, new={"name": year.name, "status": "current"})
     return describe(ctx, year)
 

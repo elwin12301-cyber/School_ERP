@@ -83,3 +83,36 @@ export const usualYear = (years: AcademicYear[]) =>
 
 /** Whether the setup of a year may still change. */
 export const isOpen = (year: AcademicYear) => year.status !== "closed";
+
+export const useBoards = (school_id: string) =>
+  useAcademic(["boards", school_id], () =>
+    send(api.GET("/schools/{school_id}/boards", { params: { path: { school_id } } })),
+  );
+
+export const useClasses = (school_id: string) =>
+  useAcademic(["classes", school_id], () =>
+    send(api.GET("/schools/{school_id}/classes", { params: { path: { school_id } } })),
+  );
+
+export const useSections = (year_id: string, class_id?: string) =>
+  useAcademic(["sections", year_id, class_id ?? ""], () =>
+    send(
+      api.GET("/academic-years/{year_id}/sections", {
+        params: { path: { year_id }, query: class_id ? { class_id } : {} },
+      }),
+    ),
+  );
+
+type Named = { name: string; board_name: string };
+
+/** Classes of a school with several boards are always shown with their board. */
+export function useClassName(all: Named[]) {
+  const { t } = useTranslation();
+  const several = new Set(all.map((c) => c.board_name)).size > 1;
+  return (item: Named) =>
+    several ? t("academics.classWithBoard", { name: item.name, board: item.board_name }) : item.name;
+}
+
+/** Text typed as "A, B, C". */
+export const listed = (value: string | undefined) =>
+  (value ?? "").split(",").map((v) => v.trim()).filter(Boolean);

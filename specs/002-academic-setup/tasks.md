@@ -93,19 +93,19 @@ that each campus shows only its own sections.
 
 ### Tests for User Story 2
 
-- [ ] T029 [P] [US2] Write tests for one and several boards, the same class name under two boards, the locked board, and adding a second board later, in backend/tests/integration/test_academic_classes.py [2.1, 2.6-2.8, FR-007, FR-009, FR-027, EC]
-- [ ] T030 [P] [US2] Write tests for adding several sections or none, unique names, one unnamed section, "in use" and deactivating, in backend/tests/integration/test_academic_sections.py [2.2, 2.3, 2.5, FR-010, FR-011, FR-021, EC]
-- [ ] T031 [P] [US2] Write tests that renaming a class or board changes planned and current years but not closed or reopened ones, and that Tamil, Hindi and Urdu names are kept, in backend/tests/integration/test_academic_names.py [FR-022, FR-026, R1]
+- [X] T029 [P] [US2] Write tests for one and several boards, the same class name under two boards, the locked board, and adding a second board later, in backend/tests/integration/test_academic_classes.py [2.1, 2.6-2.8, FR-007, FR-009, FR-027, EC]
+- [X] T030 [P] [US2] Write tests for adding several sections or none, unique names, one unnamed section, "in use" and deactivating, in backend/tests/integration/test_academic_sections.py [2.2, 2.3, 2.5, FR-010, FR-011, FR-021, EC]
+- [X] T031 [P] [US2] Write tests that renaming a class or board changes planned and current years but not closed or reopened ones, and that Tamil, Hindi and Urdu names are kept, in backend/tests/integration/test_academic_names.py [FR-022, FR-026, R1]
 
 ### Implementation for User Story 2
 
-- [ ] T032 [P] [US2] Add unofficial board and class names in academics/suggestions.json [FR-008, FR-009, R10]
-- [ ] T033 [US2] Implement boards and classes, with names carried to open years, in academics/catalogue.py [FR-007, FR-009, FR-021, FR-022, FR-027]
-- [ ] T034 [US2] Implement sections, creating the class's row for the year when first needed, in academics/sections.py [FR-006, FR-010, FR-011, FR-021]
-- [ ] T035 [US2] Create `getAcademicSuggestions`, `listBoards`, `createBoard`, `updateBoard`, `deleteBoard`, `listClasses`, `createClasses`, `orderClasses`, `updateClass` and `deleteClass` in academics/routes_catalogue.py [FR-007, FR-009]
-- [ ] T036 [US2] Create `listSections`, `createSections`, `getSection`, `updateSection` and `deleteSection` in academics/routes_sections.py [FR-010]
-- [ ] T037 [US2] Create the classes screen with boards, the suggested list marked as unofficial, ordering without dragging, and deactivating, in frontend/src/features/academics/ClassesPage.tsx [2.1, 2.5-2.8, FR-008]
-- [ ] T038 [US2] Create the class screen with sections by campus and adding several at once in frontend/src/features/academics/ClassPage.tsx and frontend/src/features/academics/SectionForm.tsx [2.2, 2.3]
+- [X] T032 [P] [US2] Add unofficial board and class names in academics/suggestions.json [FR-008, FR-009, R10]
+- [X] T033 [US2] Implement boards and classes, with names carried to open years, in academics/catalogue.py [FR-007, FR-009, FR-021, FR-022, FR-027]
+- [X] T034 [US2] Implement sections, creating the class's row for the year when first needed, in academics/sections.py [FR-006, FR-010, FR-011, FR-021]
+- [X] T035 [US2] Create `getAcademicSuggestions`, `listBoards`, `createBoard`, `updateBoard`, `deleteBoard`, `listClasses`, `createClasses`, `orderClasses`, `updateClass` and `deleteClass` in academics/routes_catalogue.py [FR-007, FR-009]
+- [X] T036 [US2] Create `listSections`, `createSections`, `getSection`, `updateSection` and `deleteSection` in academics/routes_sections.py [FR-010]
+- [X] T037 [US2] Create the classes screen with boards, the suggested list marked as unofficial, ordering without dragging, and deactivating, in frontend/src/features/academics/ClassesPage.tsx [2.1, 2.5-2.8, FR-008]
+- [X] T038 [US2] Create the class screen with sections by campus and adding several at once in frontend/src/features/academics/ClassPage.tsx and frontend/src/features/academics/SectionForm.tsx [2.2, 2.3]
 
 **Checkpoint**: Stories 1 and 2 work. A school can see its classes and sections for the year.
 

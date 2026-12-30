@@ -363,7 +363,7 @@ def academic_bodies(own: Academics, teacher: Person) -> dict[str, Any]:
         "copyAcademicYear": {**dates, "include": []},
         "createBoard": {"name": "Taken over"},
         "updateBoard": {"version": 1, "name": "Taken over"},
-        "createClasses": {"names": ["Taken over"]},
+        "createClasses": {"names": ["Taken over"], "board_id": str(own.board_id)},
         "orderClasses": {"class_ids": many},
         "updateClass": {"version": 1, "name": "Taken over"},
         "createSubjects": {"subjects": [{"name": "Taken over"}]},

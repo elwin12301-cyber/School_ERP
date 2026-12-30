@@ -16,7 +16,16 @@ import {
   SelectField,
   Status,
 } from "../../components";
-import { Loaded, useAcademic, useChosenSchool, usualYear, useYears } from "./data";
+import {
+  Loaded,
+  useAcademic,
+  useChosenSchool,
+  useClasses,
+  useClassName,
+  useSections,
+  usualYear,
+  useYears,
+} from "./data";
 import { YearForm } from "./YearForm";
 
 export function SetupPage() {
@@ -91,6 +100,7 @@ function SchoolSetup({ school, yearId, onYear }: SchoolProps) {
                 )}
                 <YearSummary year={year} more={add} />
                 {manages && year.status !== "closed" && <Steps year={year} />}
+                <YearClasses year={year} manages={manages} />
               </>
             ) : (
               <EmptyState action={add}>{t(manages ? "academics.noYears" : "academics.notSetUp")}</EmptyState>
@@ -137,16 +147,56 @@ function YearSummary({ year, more }: { year: AcademicYear; more: React.ReactNode
   );
 }
 
+function YearClasses({ year, manages }: { year: AcademicYear; manages: boolean }) {
+  const { t } = useTranslation();
+  const classes = useClasses(year.school_id);
+  const sections = useSections(year.id);
+  const nameOf = useClassName(classes.data ?? []);
+  const count = (id: string) => sections.data?.filter((s) => s.class_id === id).length ?? 0;
+  return (
+    <div id="classes">
+      <Section title={t("academics.classesInYear", { year: year.name })}>
+        <Loaded query={classes}>
+          {(list) => {
+            const shown = list.filter((c) => c.status === "active" || count(c.id) > 0);
+            return shown.length ? (
+              <ul className="plain">
+                {shown.map((c) => (
+                  <li key={c.id}>
+                    <Link to={`/academics/years/${year.id}/classes/${c.id}`}>{nameOf(c)}</Link>
+                    <span className="hint">{t("academics.sectionCount", { count: count(c.id) })}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState>{t("academics.noClasses")}</EmptyState>
+            );
+          }}
+        </Loaded>
+        {manages && (
+          <div className="actions">
+            <LinkButton to={`/academics/schools/${year.school_id}/classes`}>{t("academics.manageClasses")}</LinkButton>
+          </div>
+        )}
+      </Section>
+    </div>
+  );
+}
+
 /** What is still missing, in the order that works best. */
 function Steps({ year }: { year: AcademicYear }) {
   const { t } = useTranslation();
   const progress = useAcademic(["progress", year.id], () =>
     send(api.GET("/academic-years/{year_id}/progress", { params: { path: { year_id: year.id } } })),
   );
+  const classes = `/academics/schools/${year.school_id}/classes`;
   return (
     <Loaded query={progress}>
-      {() => {
+      {(p) => {
         const steps: [string, boolean, string][] = [
+          [t("academics.steps.boards"), p.boards > 0, classes],
+          [t("academics.steps.classes"), p.classes > 0, classes],
+          [t("academics.steps.sections"), p.classes > 0 && !p.classes_without_sections, "#classes"],
           [t("academics.steps.current"), year.status !== "planned", `/academics/years/${year.id}`],
         ];
         const left = steps.filter(([, done]) => !done).length;
@@ -156,7 +206,7 @@ function Steps({ year }: { year: AcademicYear }) {
             <ul className="plain">
               {steps.map(([text, done, to]) => (
                 <li key={text}>
-                  <Link to={to}>{text}</Link>
+                  {to.startsWith("#") ? <a href={to}>{text}</a> : <Link to={to}>{text}</Link>}
                   <Status value={done ? "done" : "todo"} />
                 </li>
               ))}

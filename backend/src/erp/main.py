@@ -14,7 +14,7 @@ from erp.core.database import engine
 from erp.core.errors import AppError, messages
 from erp.core.request_context import delete_cookie, new_request_id
 from erp.core.settings import get_settings
-from erp.modules.academics import routes_years
+from erp.modules.academics import routes_catalogue, routes_sections, routes_years
 from erp.modules.access import routes as access_routes
 from erp.modules.audit import routes as audit_routes
 from erp.modules.identity import (
@@ -40,6 +40,8 @@ ROUTERS = (
     audit_routes.router,
     platform_routes.router,
     routes_years.router,
+    routes_catalogue.router,
+    routes_sections.router,
 )
 
 

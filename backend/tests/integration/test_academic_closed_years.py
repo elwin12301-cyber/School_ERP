@@ -92,7 +92,7 @@ def test_every_change_to_a_closed_year_is_refused(app, org):
             assert answer.json()["code"] in ("year_closed", "status_conflict"), operation
             refused += 1
         assert contents(org, year.year_id) == before, operation
-    assert refused >= 4
+    assert refused >= 7
 
 
 def test_a_closed_year_can_be_read(app, org):

@@ -1,0 +1,32 @@
+{
+  "boards": [
+    { "key": "cbse", "name": "CBSE" },
+    { "key": "cisce", "name": "CISCE (ICSE / ISC)" },
+    { "key": "nios", "name": "NIOS" },
+    { "key": "tamil_nadu", "name": "Tamil Nadu State Board" },
+    { "key": "maharashtra", "name": "Maharashtra State Board" },
+    { "key": "karnataka", "name": "Karnataka State Board" },
+    { "key": "kerala", "name": "Kerala State Board" },
+    { "key": "andhra_pradesh", "name": "Andhra Pradesh State Board" },
+    { "key": "telangana", "name": "Telangana State Board" },
+    { "key": "ib", "name": "IB" },
+    { "key": "cambridge", "name": "Cambridge International" }
+  ],
+  "classes": [
+    "Nursery",
+    "LKG",
+    "UKG",
+    "Class 1",
+    "Class 2",
+    "Class 3",
+    "Class 4",
+    "Class 5",
+    "Class 6",
+    "Class 7",
+    "Class 8",
+    "Class 9",
+    "Class 10",
+    "Class 11",
+    "Class 12"
+  ]
+}

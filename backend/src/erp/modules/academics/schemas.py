@@ -4,7 +4,7 @@ from datetime import date
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
 from erp.core.schemas import Input, Name, Output
 
@@ -77,3 +77,105 @@ class ProgressOut(Output):
     classes_without_subjects: int
     sections_without_class_teacher: int | None
     subjects_without_teacher: int | None
+
+
+ActiveStatus = Literal["active", "inactive"]
+Short = Annotated[str, StringConstraints(strip_whitespace=True, max_length=50)]
+
+
+def distinct[T](values: list[T]) -> list[T]:
+    if len(set(values)) != len(values):
+        raise ValueError("listed twice")
+    return values
+
+
+class BoardSuggestion(Output):
+    key: str
+    name: str
+
+
+class SuggestionsOut(Output):
+    boards: list[BoardSuggestion]
+    classes: list[str]
+
+
+class BoardOut(Output):
+    id: UUID
+    school_id: UUID
+    name: str
+    board_key: str | None
+    version: int
+
+
+class BoardCreate(Input):
+    name: Name
+    board_key: str | None = None
+
+
+class BoardUpdate(Input):
+    version: Version
+    name: Name
+
+
+class ClassOut(Output):
+    id: UUID
+    school_id: UUID
+    board_id: UUID
+    board_name: str
+    name: str
+    position: int
+    status: ActiveStatus
+    version: int
+
+
+class ClassesCreate(Input):
+    names: Annotated[list[Name], Field(min_length=1, max_length=50)]
+    board_id: UUID | None = None
+
+
+class ClassUpdate(Input):
+    version: Version
+    name: Name | None = None
+    board_id: UUID | None = None
+    status: ActiveStatus | None = None
+
+
+class ClassOrder(Input):
+    class_ids: Annotated[list[UUID], Field(min_length=1), AfterValidator(distinct)]
+
+
+SectionName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
+Capacity = Annotated[int, Field(ge=1, le=500)]
+
+
+class SectionInput(Input):
+    name: SectionName | None = None
+    capacity: Capacity | None = None
+    medium: Short | None = None
+    room: Short | None = None
+
+
+class SectionsCreate(Input):
+    class_id: UUID
+    campus_id: UUID
+    sections: Annotated[list[SectionInput], Field(min_length=1, max_length=26)]
+
+
+class SectionUpdate(SectionInput):
+    version: Version
+    status: ActiveStatus | None = None
+
+
+class SectionOut(Output):
+    id: UUID
+    year_id: UUID
+    class_id: UUID
+    class_name: str
+    board_name: str
+    campus_id: UUID
+    name: str | None
+    capacity: int | None
+    medium: str | None
+    room: str | None
+    status: ActiveStatus
+    version: int
