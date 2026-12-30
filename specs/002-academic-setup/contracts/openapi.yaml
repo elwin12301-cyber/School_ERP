@@ -1,0 +1,2195 @@
+openapi: 3.1.0
+info:
+  title: 'School ERP API: academic setup'
+  version: 1.0.0
+  description: |
+    The rules of the feature 001 contract apply to every operation here.
+
+    - `x-permission` values and new error codes are in permissions.md.
+    - Saves send the `version` they started from. An old version returns 409 with code `changed`.
+    - Items outside the person's view return 404, the same as missing items.
+    - Lists are not paged, because a school's setup is small.
+servers:
+- url: https://{address}.platform.example.com/api/v1
+  variables:
+    address:
+      default: example-trust
+security:
+- session: []
+paths:
+  /schools/{school_id}/academic-years:
+    get:
+      operationId: listAcademicYears
+      summary: Years, newest first
+      tags:
+      - Years
+      x-permission: academic.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AcademicYear'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createAcademicYear
+      summary: Create a planned year with its terms
+      tags:
+      - Years
+      x-permission: academic.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcademicYearCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicYear'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}:
+    get:
+      operationId: getAcademicYear
+      summary: One year with its terms
+      tags:
+      - Years
+      x-permission: academic.view
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicYear'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateAcademicYear
+      summary: Change name, dates or terms
+      tags:
+      - Years
+      x-permission: academic.manage
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcademicYearUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicYear'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteAcademicYear
+      summary: Delete a planned year and its setup
+      tags:
+      - Years
+      x-permission: academic.manage
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/progress:
+    get:
+      operationId: getYearProgress
+      summary: What is set up and what is missing
+      tags:
+      - Years
+      x-permission: academic.view
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YearProgress'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/make-current:
+    post:
+      operationId: makeYearCurrent
+      summary: Make a planned or reopened year current and close the previous one
+      tags:
+      - Years
+      x-permission: academic.manage
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MakeCurrent'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicYear'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/reopen:
+    post:
+      operationId: reopenAcademicYear
+      summary: Allow corrections to a closed year
+      tags:
+      - Years
+      x-permission: academic.reopen
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicYear'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/close:
+    post:
+      operationId: closeAcademicYear
+      summary: Close a reopened year
+      tags:
+      - Years
+      x-permission: academic.reopen
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicYear'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/copy:
+    post:
+      operationId: copyAcademicYear
+      summary: Create a planned year from this one, or preview it
+      tags:
+      - Years
+      x-permission: academic.manage
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/YearCopy'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YearCopyResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-suggestions:
+    get:
+      operationId: getAcademicSuggestions
+      summary: Common board and class names
+      tags:
+      - Boards, classes and subjects
+      x-permission: academic.view
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Suggestions'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/boards:
+    get:
+      operationId: listBoards
+      summary: Boards the school follows
+      tags:
+      - Boards, classes and subjects
+      x-permission: academic.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Board'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createBoard
+      summary: Add a board
+      tags:
+      - Boards, classes and subjects
+      x-permission: academic.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BoardCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Board'
+        default:
+          $ref: '#/components/responses/Error'
+  /boards/{board_id}:
+    patch:
+      operationId: updateBoard
+      summary: Rename a board
+      tags:
+      - Boards, classes and subjects
+      x-permission: academic.manage
+      parameters:
+      - name: board_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BoardUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Board'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteBoard
+      summary: Remove a board no class uses
+      tags:
+      - Boards, classes and subjects
+      x-permission: academic.manage
+      parameters:
+      - name: board_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/classes:
+    get:
+      operationId: listClasses
+      summary: Classes in order
+      tags:
+      - Boards, classes and subjects
+      x-permission: academic.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SchoolClass'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createClasses
+      summary: Add one or several classes
+      tags:
+      - Boards, classes and subjects
+      x-permission: academic.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassesCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SchoolClass'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/classes/order:
+    put:
+      operationId: orderClasses
+      summary: Set the order of classes
+      tags:
+      - Boards, classes and subjects
+      x-permission: academic.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassOrder'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SchoolClass'
+        default:
+          $ref: '#/components/responses/Error'
+  /classes/{class_id}:
+    patch:
+      operationId: updateClass
+      summary: Rename, change board, deactivate or reactivate
+      tags:
+      - Boards, classes and subjects
+      x-permission: academic.manage
+      parameters:
+      - name: class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchoolClass'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteClass
+      summary: Delete a class nothing uses
+      tags:
+      - Boards, classes and subjects
+      x-permission: academic.manage
+      parameters:
+      - name: class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/subjects:
+    get:
+      operationId: listSubjects
+      summary: Subjects by name
+      tags:
+      - Boards, classes and subjects
+      x-permission: academic.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Subject'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createSubjects
+      summary: Add one or several subjects
+      tags:
+      - Boards, classes and subjects
+      x-permission: academic.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubjectsCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Subject'
+        default:
+          $ref: '#/components/responses/Error'
+  /subjects/{subject_id}:
+    patch:
+      operationId: updateSubject
+      summary: Rename, deactivate or reactivate
+      tags:
+      - Boards, classes and subjects
+      x-permission: academic.manage
+      parameters:
+      - name: subject_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubjectUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subject'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteSubject
+      summary: Delete a subject nothing uses
+      tags:
+      - Boards, classes and subjects
+      x-permission: academic.manage
+      parameters:
+      - name: subject_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/classes:
+    get:
+      operationId: listYearClasses
+      summary: Classes with their subjects and combinations in this year
+      tags:
+      - Classes in a year
+      x-permission: academic.view
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/YearClass'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/classes/{class_id}:
+    get:
+      operationId: getYearClass
+      summary: One class in this year
+      tags:
+      - Classes in a year
+      x-permission: academic.view
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YearClass'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/classes/{class_id}/subjects:
+    put:
+      operationId: setClassSubjects
+      summary: Set the subjects taught, or preview the change
+      tags:
+      - Classes in a year
+      x-permission: academic.manage
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassSubjectsUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassSubjectsResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/classes/{class_id}/subjects/copy:
+    post:
+      operationId: copyClassSubjects
+      summary: Copy subjects to other classes, or preview it
+      tags:
+      - Classes in a year
+      x-permission: academic.manage
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassSubjectsCopy'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassSubjectsResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/classes/{class_id}/combinations:
+    post:
+      operationId: createCombination
+      summary: Add a subject combination
+      tags:
+      - Classes in a year
+      x-permission: academic.manage
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CombinationCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Combination'
+        default:
+          $ref: '#/components/responses/Error'
+  /combinations/{combination_id}:
+    patch:
+      operationId: updateCombination
+      summary: Change a combination
+      tags:
+      - Classes in a year
+      x-permission: academic.manage
+      parameters:
+      - name: combination_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CombinationUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Combination'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteCombination
+      summary: Delete a combination nothing uses
+      tags:
+      - Classes in a year
+      x-permission: academic.manage
+      parameters:
+      - name: combination_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/sections:
+    get:
+      operationId: listSections
+      summary: Sections in scope
+      tags:
+      - Sections
+      x-permission: academic.view
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: campus_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: class_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Section'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createSections
+      summary: Add all the sections or none
+      tags:
+      - Sections
+      x-permission: section.manage
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SectionsCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Section'
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}:
+    get:
+      operationId: getSection
+      summary: One section
+      tags:
+      - Sections
+      x-permission: academic.view
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Section'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateSection
+      summary: Change a section
+      tags:
+      - Sections
+      x-permission: section.manage
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SectionUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Section'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteSection
+      summary: Delete a section nothing uses
+      tags:
+      - Sections
+      x-permission: section.manage
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}/teachers:
+    get:
+      operationId: listSectionTeachers
+      summary: Teachers, history and gaps
+      tags:
+      - Teaching
+      x-permission: teaching.view
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SectionTeachers'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: assignTeacher
+      summary: Assign a class or subject teacher from a date
+      tags:
+      - Teaching
+      x-permission: teaching.assign
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeacherAssign'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherAssignment'
+        default:
+          $ref: '#/components/responses/Error'
+  /teacher-assignments/{assignment_id}/end:
+    post:
+      operationId: endTeacherAssignment
+      summary: End an assignment on a date
+      tags:
+      - Teaching
+      x-permission: teaching.assign
+      parameters:
+      - name: assignment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentEnd'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherAssignment'
+        default:
+          $ref: '#/components/responses/Error'
+  /teacher-assignments/{assignment_id}:
+    delete:
+      operationId: deleteTeacherAssignment
+      summary: Delete an assignment that has not started
+      tags:
+      - Teaching
+      x-permission: teaching.assign
+      parameters:
+      - name: assignment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /campuses/{campus_id}/assignable-staff:
+    get:
+      operationId: listAssignableStaff
+      summary: Active staff whose roles cover the campus, first 50 by name
+      tags:
+      - Teaching
+      x-permission: teaching.assign
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: q
+        in: query
+        schema:
+          type: string
+          maxLength: 100
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StaffChoice'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/teaching:
+    get:
+      operationId: listOwnTeaching
+      summary: The signed-in person's own work in current years
+      tags:
+      - Teaching
+      x-permission: session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OwnTeaching'
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: __Host-session
+  responses:
+    Error:
+      description: Refused
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Term:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+      required:
+      - id
+      - name
+      - starts_on
+      - ends_on
+    TermInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+      required:
+      - name
+      - starts_on
+      - ends_on
+      additionalProperties: false
+    AcademicYear:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        school_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - planned
+          - current
+          - closed
+          - reopened
+        ended:
+          type: boolean
+          description: The last day has passed
+        current_term_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Null between terms
+        terms:
+          type: array
+          items:
+            $ref: '#/components/schemas/Term'
+        version:
+          type: integer
+      required:
+      - id
+      - school_id
+      - name
+      - starts_on
+      - ends_on
+      - status
+      - ended
+      - current_term_id
+      - terms
+      - version
+    AcademicYearCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        terms:
+          type: array
+          items:
+            $ref: '#/components/schemas/TermInput'
+          maxItems: 12
+      required:
+      - name
+      - starts_on
+      - ends_on
+      additionalProperties: false
+    AcademicYearUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        terms:
+          type: array
+          items:
+            $ref: '#/components/schemas/TermInput'
+          maxItems: 12
+          description: Replaces all terms
+      required:
+      - version
+      additionalProperties: false
+    MakeCurrent:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        closes_year_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The current year the person was told will close; null if there was none
+      required:
+      - version
+      - closes_year_id
+      additionalProperties: false
+    ReasonInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required:
+      - reason
+      additionalProperties: false
+    YearProgress:
+      type: object
+      properties:
+        boards:
+          type: integer
+        classes:
+          type: integer
+        subjects:
+          type: integer
+        sections:
+          type: integer
+        classes_without_sections:
+          type: integer
+        classes_without_subjects:
+          type: integer
+        sections_without_class_teacher:
+          type:
+          - integer
+          - 'null'
+          description: Null without teaching.view
+        subjects_without_teacher:
+          type:
+          - integer
+          - 'null'
+      required:
+      - boards
+      - classes
+      - subjects
+      - sections
+      - classes_without_sections
+      - classes_without_subjects
+      - sections_without_class_teacher
+      - subjects_without_teacher
+    YearCopy:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        include:
+          type: array
+          items:
+            type: string
+            enum:
+            - class_subjects
+            - sections
+            - teachers
+          uniqueItems: true
+        terms:
+          type: array
+          items:
+            $ref: '#/components/schemas/TermInput'
+          maxItems: 12
+        preview:
+          type: boolean
+          default: false
+          description: Return the result without saving anything
+      required:
+      - name
+      - starts_on
+      - ends_on
+      - include
+      additionalProperties: false
+    LeftOut:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - class
+          - subject
+          - section
+          - teacher
+        name:
+          type: string
+        reason:
+          type: string
+          enum:
+          - inactive
+          - campus_inactive
+          - staff_not_available
+      required:
+      - kind
+      - name
+      - reason
+    YearCopyResult:
+      type: object
+      properties:
+        year:
+          anyOf:
+          - $ref: '#/components/schemas/AcademicYear'
+          - type: 'null'
+          description: Null for a preview
+        classes:
+          type: integer
+        class_subjects:
+          type: integer
+        combinations:
+          type: integer
+        sections:
+          type: integer
+        teachers:
+          type: integer
+        left_out:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeftOut'
+      required:
+      - year
+      - classes
+      - class_subjects
+      - combinations
+      - sections
+      - teachers
+      - left_out
+    BoardSuggestion:
+      type: object
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+      required:
+      - key
+      - name
+    Suggestions:
+      type: object
+      description: Common names, not official lists
+      properties:
+        boards:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoardSuggestion'
+        classes:
+          type: array
+          items:
+            type: string
+      required:
+      - boards
+      - classes
+    Board:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        school_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        board_key:
+          type:
+          - string
+          - 'null'
+        version:
+          type: integer
+      required:
+      - id
+      - school_id
+      - name
+      - board_key
+      - version
+    BoardCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        board_key:
+          type:
+          - string
+          - 'null'
+      required:
+      - name
+      additionalProperties: false
+    BoardUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - version
+      - name
+      additionalProperties: false
+    SchoolClass:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        school_id:
+          type: string
+          format: uuid
+        board_id:
+          type: string
+          format: uuid
+        board_name:
+          type: string
+        name:
+          type: string
+        position:
+          type: integer
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        version:
+          type: integer
+      required:
+      - id
+      - school_id
+      - board_id
+      - board_name
+      - name
+      - position
+      - status
+      - version
+    ClassesCreate:
+      type: object
+      properties:
+        names:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 200
+          minItems: 1
+          maxItems: 50
+        board_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Required only if the school has several boards
+      required:
+      - names
+      additionalProperties: false
+    ClassUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        board_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+      required:
+      - version
+      additionalProperties: false
+    ClassOrder:
+      type: object
+      properties:
+        class_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+          uniqueItems: true
+          description: Every class of the school, in order
+      required:
+      - class_ids
+      additionalProperties: false
+    Subject:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        school_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        code:
+          type:
+          - string
+          - 'null'
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        version:
+          type: integer
+      required:
+      - id
+      - school_id
+      - name
+      - code
+      - status
+      - version
+    SubjectInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        code:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 20
+      required:
+      - name
+      additionalProperties: false
+    SubjectsCreate:
+      type: object
+      properties:
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubjectInput'
+          minItems: 1
+          maxItems: 50
+      required:
+      - subjects
+      additionalProperties: false
+    SubjectUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        code:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 20
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+      required:
+      - version
+      additionalProperties: false
+    ClassSubject:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        subject_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        code:
+          type:
+          - string
+          - 'null'
+        requirement:
+          type: string
+          enum:
+          - compulsory
+          - optional
+      required:
+      - id
+      - subject_id
+      - name
+      - code
+      - requirement
+    Combination:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        class_subject_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        version:
+          type: integer
+      required:
+      - id
+      - name
+      - status
+      - class_subject_ids
+      - version
+    YearClass:
+      type: object
+      properties:
+        class_id:
+          type: string
+          format: uuid
+        year_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        board_name:
+          type: string
+        position:
+          type: integer
+        section_count:
+          type: integer
+          description: Sections the person may see
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassSubject'
+        combinations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Combination'
+        version:
+          type: integer
+          description: 0 until the class is first used in this year
+      required:
+      - class_id
+      - year_id
+      - name
+      - board_name
+      - position
+      - section_count
+      - subjects
+      - combinations
+      - version
+    ClassSubjectInput:
+      type: object
+      properties:
+        subject_id:
+          type: string
+          format: uuid
+        requirement:
+          type: string
+          enum:
+          - compulsory
+          - optional
+      required:
+      - subject_id
+      - requirement
+      additionalProperties: false
+    ClassSubjectsUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassSubjectInput'
+          maxItems: 100
+        preview:
+          type: boolean
+          default: false
+          description: Return the result without saving anything
+      required:
+      - version
+      - subjects
+      additionalProperties: false
+    ClassSubjectsCopy:
+      type: object
+      properties:
+        class_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+          maxItems: 50
+          uniqueItems: true
+        preview:
+          type: boolean
+          default: false
+          description: Return the result without saving anything
+      required:
+      - class_ids
+      additionalProperties: false
+    ClassSubjectsChange:
+      type: object
+      properties:
+        class_id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        added:
+          type: array
+          items:
+            type: string
+        removed:
+          type: array
+          items:
+            type: string
+        changed:
+          type: array
+          items:
+            type: string
+        affected_teachers:
+          type: array
+          items:
+            $ref: '#/components/schemas/AffectedTeacher'
+      required:
+      - class_id
+      - class_name
+      - added
+      - removed
+      - changed
+      - affected_teachers
+    AffectedTeacher:
+      type: object
+      properties:
+        full_name:
+          type: string
+        section_name:
+          type:
+          - string
+          - 'null'
+        subject_name:
+          type: string
+      required:
+      - full_name
+      - section_name
+      - subject_name
+    ClassSubjectsResult:
+      type: object
+      properties:
+        saved:
+          type: boolean
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassSubjectsChange'
+      required:
+      - saved
+      - changes
+    CombinationCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        class_subject_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+          uniqueItems: true
+      required:
+      - name
+      - class_subject_ids
+      additionalProperties: false
+    CombinationUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        class_subject_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+          uniqueItems: true
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+      required:
+      - version
+      additionalProperties: false
+    Section:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        year_id:
+          type: string
+          format: uuid
+        class_id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        board_name:
+          type: string
+        campus_id:
+          type: string
+          format: uuid
+        name:
+          type:
+          - string
+          - 'null'
+        capacity:
+          type:
+          - integer
+          - 'null'
+        medium:
+          type:
+          - string
+          - 'null'
+        room:
+          type:
+          - string
+          - 'null'
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        version:
+          type: integer
+      required:
+      - id
+      - year_id
+      - class_id
+      - class_name
+      - board_name
+      - campus_id
+      - name
+      - capacity
+      - medium
+      - room
+      - status
+      - version
+    SectionInput:
+      type: object
+      properties:
+        name:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 50
+        capacity:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 500
+        medium:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+        room:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+      additionalProperties: false
+    SectionsCreate:
+      type: object
+      properties:
+        class_id:
+          type: string
+          format: uuid
+        campus_id:
+          type: string
+          format: uuid
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/SectionInput'
+          minItems: 1
+          maxItems: 26
+      required:
+      - class_id
+      - campus_id
+      - sections
+      additionalProperties: false
+    SectionUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 50
+        capacity:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 500
+        medium:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+        room:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+      required:
+      - version
+      additionalProperties: false
+    TeacherAssignment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        section_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        class_subject_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Null for the class teacher
+        subject_name:
+          type:
+          - string
+          - 'null'
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        effective:
+          type: boolean
+          description: Has effect today
+      required:
+      - id
+      - section_id
+      - user_id
+      - full_name
+      - class_subject_id
+      - subject_name
+      - starts_on
+      - ends_on
+      - effective
+    SectionTeachers:
+      type: object
+      properties:
+        assignments:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeacherAssignment'
+        needs_class_teacher:
+          type: boolean
+        subjects_without_teacher:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassSubject'
+      required:
+      - assignments
+      - needs_class_teacher
+      - subjects_without_teacher
+    TeacherAssign:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        starts_on:
+          type: string
+          format: date
+        class_subject_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - user_id
+      - starts_on
+      additionalProperties: false
+    AssignmentEnd:
+      type: object
+      properties:
+        last_day:
+          type: string
+          format: date
+      required:
+      - last_day
+      additionalProperties: false
+    StaffChoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        username:
+          type: string
+      required:
+      - id
+      - full_name
+      - username
+    OwnTeaching:
+      type: object
+      properties:
+        section_id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        section_name:
+          type:
+          - string
+          - 'null'
+        campus_name:
+          type: string
+        school_name:
+          type: string
+        subject_name:
+          type:
+          - string
+          - 'null'
+          description: Null for the class teacher
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type:
+          - string
+          - 'null'
+          format: date
+      required:
+      - section_id
+      - class_name
+      - section_name
+      - campus_name
+      - school_name
+      - subject_name
+      - starts_on
+      - ends_on
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - code
+      - message
+      - request_id
+      - fields
