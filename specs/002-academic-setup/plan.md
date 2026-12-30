@@ -115,7 +115,7 @@ specs/002-academic-setup/
 
 ```text
 backend/
-├── migrations/versions/0007_academics.py
+├── migrations/versions/  # 0007_academics.py, 0008_academic_permissions.py
 ├── src/erp/modules/academics/
 │   ├── models.py          # the 11 tables
 │   ├── rules.py           # pure rules: dates, terms, status changes
