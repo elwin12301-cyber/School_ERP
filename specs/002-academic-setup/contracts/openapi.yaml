@@ -1161,6 +1161,30 @@ components:
       - starts_on
       - ends_on
       additionalProperties: false
+    TermChange:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: An existing term keeps its identity; null adds a term
+      required:
+      - name
+      - starts_on
+      - ends_on
+      additionalProperties: false
     AcademicYear:
       type: object
       properties:
@@ -1253,9 +1277,9 @@ components:
         terms:
           type: array
           items:
-            $ref: '#/components/schemas/TermInput'
+            $ref: '#/components/schemas/TermChange'
           maxItems: 12
-          description: Replaces all terms
+          description: All terms of the year. Terms left out are deleted
       required:
       - version
       additionalProperties: false

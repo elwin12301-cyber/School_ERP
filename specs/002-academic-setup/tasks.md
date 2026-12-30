@@ -24,9 +24,9 @@ have a case in the two isolation tests (T008, T009).
 
 **Purpose**: The existing project accepts a second feature.
 
-- [ ] T001 Make the contract test read the contract files of all features, refuse duplicate operations, and list unbuilt operations explicitly so that the list must shrink to empty, in backend/tests/contract/test_contract.py [R9]
-- [ ] T002 [P] Create the academics package and allow it to use only the published interfaces of access, identity, organizations and audit, with no module using it, in academics/__init__.py and backend/.importlinter [Principle VI]
-- [ ] T003 [P] Generate types from this feature's contract and add them to the web API client in frontend/package.json, frontend/src/api/academics.d.ts and frontend/src/api/client.ts [R9]
+- [X] T001 Make the contract test read the contract files of all features, refuse duplicate operations, and list unbuilt operations explicitly so that the list must shrink to empty, in backend/tests/contract/test_contract.py [R9]
+- [X] T002 [P] Create the academics package and allow it to use only the published interfaces of access, identity, organizations and audit, with no module using it, in academics/__init__.py and backend/.importlinter [Principle VI]
+- [X] T003 [P] Generate types from this feature's contract and add them to the web API client in frontend/package.json, frontend/src/api/academics.d.ts and frontend/src/api/client.ts [R9]
 
 **Checkpoint**: `scripts/check.ps1` passes with all 42 operations listed as unbuilt.
 

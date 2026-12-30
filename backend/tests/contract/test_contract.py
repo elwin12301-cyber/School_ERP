@@ -1,4 +1,4 @@
-"""The running API must match contracts/openapi.yaml exactly."""
+"""The running API must match the contract files of all features exactly."""
 
 import os
 import re
@@ -8,14 +8,58 @@ import pytest
 import yaml
 
 SPECS = Path(os.environ.get("ERP_SPECS", Path(__file__).parents[3] / "specs"))
-FEATURE = SPECS / "001-tenant-identity-access" / "contracts"
+CONTRACTS = sorted(SPECS.glob("*/contracts/openapi.yaml"))
 METHODS = {"get", "post", "put", "patch", "delete"}
+# Operations in a contract that are not built yet. This list may only shrink.
+UNBUILT: set[str] = {
+    "assignTeacher",
+    "closeAcademicYear",
+    "copyAcademicYear",
+    "copyClassSubjects",
+    "createAcademicYear",
+    "createBoard",
+    "createClasses",
+    "createCombination",
+    "createSections",
+    "createSubjects",
+    "deleteAcademicYear",
+    "deleteBoard",
+    "deleteClass",
+    "deleteCombination",
+    "deleteSection",
+    "deleteSubject",
+    "deleteTeacherAssignment",
+    "endTeacherAssignment",
+    "getAcademicSuggestions",
+    "getAcademicYear",
+    "getSection",
+    "getYearClass",
+    "getYearProgress",
+    "listAcademicYears",
+    "listAssignableStaff",
+    "listBoards",
+    "listClasses",
+    "listOwnTeaching",
+    "listSectionTeachers",
+    "listSections",
+    "listSubjects",
+    "listYearClasses",
+    "makeYearCurrent",
+    "orderClasses",
+    "reopenAcademicYear",
+    "setClassSubjects",
+    "updateAcademicYear",
+    "updateBoard",
+    "updateClass",
+    "updateCombination",
+    "updateSection",
+    "updateSubject",
+}
 
 
 @pytest.fixture(scope="module")
 def documents(app):
-    contract = yaml.safe_load((FEATURE / "openapi.yaml").read_text("utf-8"))
-    return contract, app.openapi()
+    return [yaml.safe_load(p.read_text("utf-8")) for p in CONTRACTS], app.openapi()
 
 
 def operations(document, prefix=""):
@@ -25,6 +69,20 @@ def operations(document, prefix=""):
         for method, op in item.items()
         if method in METHODS
     }
+
+
+def wanted_operations(contracts):
+    """Each operation with the contract that describes it. No operation may appear twice."""
+    result, ids = {}, []
+    for contract in contracts:
+        for key, op in operations(contract).items():
+            assert key not in result, f"{key} is in two contracts"
+            ids.append(op["operationId"])
+            if op["operationId"] not in UNBUILT:
+                result[key] = (contract, op)
+    assert len(ids) == len(set(ids))
+    assert set(ids) >= UNBUILT
+    return result
 
 
 def resolve(document, schema):
@@ -59,20 +117,19 @@ def body(document, holder):
 
 
 def test_same_operations_and_permissions(documents):
-    contract, actual = documents
-    wanted, built = operations(contract), operations(actual, "/api/v1")
+    contracts, actual = documents
+    wanted, built = wanted_operations(contracts), operations(actual, "/api/v1")
     assert wanted.keys() == built.keys()
-    assert len(wanted) == 60
-    for key, op in wanted.items():
+    for key, (_, op) in wanted.items():
         assert built[key]["operationId"] == op["operationId"], key
         assert built[key]["x-permission"] == op["x-permission"], key
 
 
 def test_same_requests_and_responses(documents):
-    contract, actual = documents
+    contracts, actual = documents
     built = operations(actual, "/api/v1")
     problems = []
-    for key, op in operations(contract).items():
+    for key, (contract, op) in wanted_operations(contracts).items():
         other = built[key]
         success = next(iter(op["responses"]))
         if success not in other["responses"]:
@@ -95,8 +152,8 @@ def test_same_requests_and_responses(documents):
 
 
 def test_every_permission_is_documented(documents):
-    contract, _ = documents
-    table = (FEATURE / "permissions.md").read_text("utf-8")
-    documented = set(re.findall(r"^\| `([\w.]+)`", table, re.M))
-    used = {op["x-permission"] for op in operations(contract).values()}
+    contracts, _ = documents
+    tables = "\n".join((p.parent / "permissions.md").read_text("utf-8") for p in CONTRACTS)
+    documented = set(re.findall(r"^\| `([a-z]+\.[a-z_]+)`", tables, re.M))
+    used = {op["x-permission"] for c in contracts for op in operations(c).values()}
     assert used - {"public", "partial", "session"} == documented

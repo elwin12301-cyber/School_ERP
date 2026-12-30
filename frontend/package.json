@@ -6,7 +6,7 @@
     "node": ">=26"
   },
   "scripts": {
-    "api": "openapi-typescript ../specs/001-tenant-identity-access/contracts/openapi.yaml -o src/api/schema.d.ts",
+    "api": "openapi-typescript ../specs/001-tenant-identity-access/contracts/openapi.yaml -o src/api/schema.d.ts && openapi-typescript ../specs/002-academic-setup/contracts/openapi.yaml -o src/api/academics.d.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "lint": "eslint . && tsc --noEmit",
