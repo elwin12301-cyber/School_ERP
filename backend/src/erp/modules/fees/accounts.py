@@ -142,6 +142,8 @@ def describe(ctx: Context, seen: Seen, account: Account) -> dict[str, Any]:
     may = {"charge": "fee.charge", "collect": "fee.collect", "ask": "fee.request"}
     return {
         "student_id": seen.student.id,
+        "school_id": account.school_id,
+        "year_id": place.year.id if place and place.school_id == account.school_id else None,
         "full_name": seen.name,
         "class_name": place.class_name if place else None,
         "section_name": place.name if place else None,

@@ -1628,6 +1628,14 @@ components:
         student_id:
           type: string
           format: uuid
+        school_id:
+          type: string
+          format: uuid
+        year_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
         full_name:
           type: string
         class_name:
@@ -1673,6 +1681,8 @@ components:
             - ask
       required:
       - student_id
+      - school_id
+      - year_id
       - full_name
       - class_name
       - section_name

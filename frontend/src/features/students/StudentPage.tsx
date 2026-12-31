@@ -88,13 +88,14 @@ function StudentDetails({ student }: { student: Student }) {
           ]}
         />
       </div>
-      {(changes || (canAnywhere("audit.view") && may("see_personal"))) && (
+      {(changes || canAnywhere("fee.view") || (canAnywhere("audit.view") && may("see_personal"))) && (
         <div className="actions">
           {changes && <Button onPress={() => setAsking("edit")}>{t("students.edit")}</Button>}
           {changes && <Button onPress={() => setAsking("photo")}>{t("students.photo")}</Button>}
           {canAnywhere("audit.view") && may("see_personal") && (
             <LinkButton to={`/activity?about=${student.id}`}>{t("students.history")}</LinkButton>
           )}
+          {canAnywhere("fee.view") && <LinkButton to={`/fees/students/${student.id}`}>{t("fees.title")}</LinkButton>}
           {changes && !student.places.length && (
             <Button kind="quiet" onPress={() => setAsking("delete")}>
               {t("students.delete")}

@@ -113,7 +113,7 @@ specs/005-fees/
 
 ```text
 backend/
-├── migrations/versions/  # 0014_fees.py, 0015_fee_permissions.py
+├── migrations/versions/  # 0014_fees.py, 0015_fee_permissions.py, 0016_fee_indexes.py
 ├── src/erp/modules/fees/
 │   ├── models.py          # the 16 tables
 │   ├── rules.py           # pure rules: money, allocation, late fees, words for amounts
@@ -191,7 +191,7 @@ corrected.
 | Risk | Likelihood | Impact | Response |
 |---|---|---|---|
 | An error in the ledger produces wrong balances | Low | High | One file, random tests against a second calculation, database rights that prevent changes |
-| The overdue list of a large school is too slow | Medium | Medium | Measured at 2.4 seconds. Start with one class, then the steps in R3 |
+| The overdue list of a large school is too slow | Medium | Medium | Solved during the build: 1.3 seconds for the whole school (R3) |
 | Small schools have nobody to approve | Medium | Medium | Explain it at setup, and show who may approve. A principal or second administrator is enough |
 | Schools' fee rules do not fit the plan model | Medium | High | Try it with the fee sheets of two or three schools before the build is finished |
 | Accountants are surprised by MFA | High | Low | Release notes. The setup screens exist |

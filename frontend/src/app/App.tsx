@@ -22,6 +22,15 @@ import { TodayPage } from "../features/attendance/TodayPage";
 import { AuditPage } from "../features/audit/AuditPage";
 import { NotFound } from "../features/errors/NotFound";
 import { Suspended } from "../features/errors/Suspended";
+import { AccountPage as FeeAccountPage } from "../features/fees/AccountPage";
+import { ChargePage } from "../features/fees/ChargePage";
+import { FeeSetup } from "../features/fees/FeeSetup";
+import { FeesPage } from "../features/fees/FeesPage";
+import { MyDay } from "../features/fees/MyDay";
+import { OverduePage } from "../features/fees/OverduePage";
+import { ReceiptPage } from "../features/fees/ReceiptPage";
+import { ReportPage } from "../features/fees/ReportPage";
+import { RequestsPage } from "../features/fees/RequestsPage";
 import { CustomerPage } from "../features/platform/CustomerPage";
 import { CustomersPage } from "../features/platform/CustomersPage";
 import { OnboardPage } from "../features/platform/OnboardPage";
@@ -174,6 +183,15 @@ function SignedIn() {
             element={<Allowed code="attendance.view" page={<MonthPage />} />}
           />
           <Route path="attendance/sections/:id/:on" element={<Allowed code="attendance.view" page={<RegisterPage />} />} />
+          <Route path="fees" element={<Allowed code="fee.view" page={<FeesPage />} />} />
+          <Route path="fees/students/:id" element={<Allowed code="fee.view" page={<FeeAccountPage />} />} />
+          <Route path="fees/receipts/:ids" element={<Allowed code="fee.view" page={<ReceiptPage />} />} />
+          <Route path="fees/setup" element={<Allowed code="fee.view" page={<FeeSetup />} />} />
+          <Route path="fees/charge" element={<Allowed code="fee.charge" page={<ChargePage />} />} />
+          <Route path="fees/requests" element={<Allowed code="fee.view" page={<RequestsPage />} />} />
+          <Route path="fees/overdue" element={<Allowed code="fee.view" page={<OverduePage />} />} />
+          <Route path="fees/my-day" element={<Allowed code="fee.collect" page={<MyDay />} />} />
+          <Route path="fees/reports" element={<Allowed code="fee.view" page={<ReportPage />} />} />
           <Route path="students" element={<Allowed code="student.view" page={<StudentsPage />} />} />
           <Route path="students/new" element={<Allowed code="student.manage" page={<StudentForm />} />} />
           <Route path="students/import" element={<Allowed code="student.import" page={<ImportPage />} />} />

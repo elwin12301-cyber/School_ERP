@@ -26,9 +26,11 @@ Technology choices from features 001 to 004 stand and are not repeated. No new p
 - **Evidence**: Tested on 2026-12-31 with invented data for 5,000 students and five years: 750,000 charges, 300,000
   payments, 75,000 concessions and 735,000 allocations. One student's account took 1 ms. The overdue list of the
   whole school took **2.4 seconds**, above the target of 2 seconds.
-- **Consequence**: The overdue list opens with one class. For the whole school, students whose balance is zero are
-  left out before the charges are examined. If that does not reach 2 seconds in the timing test, the list is
-  prepared by the background worker. This is decided by measurement during the build.
+- **Result of the build**: The background worker was not needed. Students who owe nothing are left out first, and one
+  pass over a covering index replaced three joins. The whole school now takes 1.3 seconds
+  ([validation](reviews/validation.md)).
+- **Found while measuring**: PostgreSQL treats organization and school as unrelated, and therefore chose an index that
+  read all entries of a school to check each payment. Migration 0016 starts that index with the school alone.
 
 ## R4. Two people, two clicks and lost connections (FR-011, SC-004)
 
@@ -88,7 +90,8 @@ Technology choices from features 001 to 004 stand and are not repeated. No new p
 ## R11. Students who move or leave
 
 - **Decision**: An account belongs to a student at one school. Dues go with the student into the next year there. A
-  transfer to another school of the organization starts a new account.
+  transfer to another school of the organization starts a new account. People of the whole organization see the account
+  of the latest school. Staff of the earlier school still see theirs.
 - **Rationale**: Each school keeps its own money and receipts, and feature 003 hides the other school's part.
 
 ## R12. Which permissions require MFA

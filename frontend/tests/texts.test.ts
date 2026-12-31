@@ -23,7 +23,7 @@ test("every text used in the code exists in English", () => {
     // Every quoted string that names a group of texts, wherever it is used.
     const groups = Object.keys(english).join("|");
     for (const [, key = ""] of code.matchAll(new RegExp(`"((?:${groups})\\.[A-Za-z_.-]+)"`, "g"))) {
-      const permission = /^(organization|school|campus|user|role|audit|platform|academic|section|teaching|student|attendance)\.[a-z_]+$/.test(key);
+      const permission = /^(organization|school|campus|user|role|audit|platform|academic|section|teaching|student|attendance|fee)\.[a-z_]+$/.test(key);
       // Permission codes look like text names, but are compared, not shown.
       if (!has(key) && !permission && !file.includes("actions")) missing.push(`${file}: ${key}`);
     }

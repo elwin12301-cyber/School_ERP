@@ -13,6 +13,7 @@ const LINKS = [
   ["platform-activity", "platform.audit"],
   ["students", "student.view"],
   ["attendance", "attendance.view"],
+  ["fees", "fee.view"],
   ["academics", "academic.view"],
   ["staff", "user.view"],
   ["roles", "role.view"],

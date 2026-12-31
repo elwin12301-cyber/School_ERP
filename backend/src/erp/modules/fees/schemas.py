@@ -201,6 +201,8 @@ class Due(Output):
 
 class Account(Output):
     student_id: UUID
+    school_id: UUID
+    year_id: UUID | None
     full_name: str
     class_name: str | None
     section_name: str | None

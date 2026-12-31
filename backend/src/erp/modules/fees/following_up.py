@@ -3,7 +3,8 @@
 from typing import Any
 from uuid import UUID, uuid7
 
-from sqlalchemy import func, select
+from sqlalchemy import case, func, null, select, union_all
+from sqlalchemy.orm import aliased
 
 from erp.adapters import spreadsheet
 from erp.core import clock
@@ -19,47 +20,43 @@ from erp.modules.students import public as students
 
 
 def _overdue(ctx: Context, school_id: UUID, candidates: set[UUID]) -> dict[UUID, tuple[int, Any]]:
-    """Overdue amount and oldest due date of each student, worked out by the database."""
-    now, charge, less = academics.today(ctx), FeeEntry, FeeEntry.__table__.alias("less")
-    back, undone = FeeEntry.__table__.alias("back"), FeeEntry.__table__.alias("undone")
-    conceded = (
-        select(less.c.charge_id, func.sum(-less.c.amount).label("amount"))
-        .where(
-            less.c.kind == "concession",
-            less.c.school_id == school_id,
-            less.c.student_id.in_(candidates),
-            ~select(undone.c.id).where(undone.c.reverses_id == less.c.id).exists(),
-        )
-        .group_by(less.c.charge_id)
-        .subquery()
+    """Overdue amount and oldest due date of each student, worked out by the database.
+
+    One pass adds up everything that belongs to a charge. Joining charges, concessions and
+    payments took two seconds for a large school.
+    """
+    entry, used, undone = FeeEntry, FeeAllocation, aliased(FeeEntry)
+    is_due = entry.kind.in_(ledger.DUES)
+    reversed_ids = select(undone.reverses_id).where(
+        undone.school_id == school_id, undone.reverses_id.is_not(None)
     )
-    used = FeeAllocation
-    paid = (
-        select(used.charge_id, func.sum(used.amount).label("amount"))
-        .where(used.school_id == school_id, used.student_id.in_(candidates))
-        .group_by(used.charge_id)
-        .subquery()
-    )
-    left = (
-        charge.amount - func.coalesce(conceded.c.amount, 0) - func.coalesce(paid.c.amount, 0)
-    ).label("left")
-    rows = (
-        select(charge.student_id, charge.due_on, left)
-        .outerjoin(conceded, conceded.c.charge_id == charge.id)
-        .outerjoin(paid, paid.c.charge_id == charge.id)
-        .where(
-            charge.school_id == school_id,
-            charge.kind.in_(ledger.DUES),
-            charge.student_id.in_(candidates),
-            charge.due_on < now,
-            ~select(back.c.id).where(back.c.reverses_id == charge.id).exists(),
-        )
+    parts = union_all(
+        select(
+            entry.student_id,
+            case((is_due, entry.id), else_=entry.charge_id).label("charge_id"),
+            case((is_due, entry.due_on)).label("due_on"),
+            entry.amount,
+        ).where(
+            entry.school_id == school_id,
+            entry.student_id.in_(candidates),
+            entry.kind.in_((*ledger.DUES, "concession")),
+            entry.id.not_in(reversed_ids),
+        ),
+        select(used.student_id, used.charge_id, null(), -used.amount).where(
+            used.school_id == school_id, used.student_id.in_(candidates)
+        ),
+    ).subquery()
+    due_on, left = func.max(parts.c.due_on), func.sum(parts.c.amount)
+    charges = (
+        select(parts.c.student_id, due_on.label("due_on"), left.label("left"))
+        .group_by(parts.c.student_id, parts.c.charge_id)
+        .having(due_on < academics.today(ctx), left > 0)
         .subquery()
     )
     found = ctx.db.execute(
-        select(rows.c.student_id, func.sum(rows.c.left), func.min(rows.c.due_on))
-        .where(rows.c.left > 0)
-        .group_by(rows.c.student_id)
+        select(charges.c.student_id, func.sum(charges.c.left), func.min(charges.c.due_on)).group_by(
+            charges.c.student_id
+        )
     )
     return {student_id: (int(amount), oldest) for student_id, amount, oldest in found}
 

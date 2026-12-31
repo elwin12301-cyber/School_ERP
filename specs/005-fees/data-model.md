@@ -109,7 +109,7 @@ An approved concession that also applies to later charges: `student_id`, `year_i
 
 ## Which charges a payment settles
 
-Unless staff choose, allocation goes by due date, then instalment, then fee head name. A late fee is settled with the
+Unless staff choose, allocation goes by due date, then in the order of recording. A late fee is settled with the
 charge it belongs to. Money that is left stays on the payment as an advance.
 
 ## Requirement coverage

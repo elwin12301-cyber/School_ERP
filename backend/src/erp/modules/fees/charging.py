@@ -7,6 +7,7 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import delete, select
+from sqlalchemy.orm import aliased
 
 from erp.core import idempotency
 from erp.core.errors import conflict, invalid
@@ -17,7 +18,14 @@ from erp.modules.audit.public import Event, record_all
 from erp.modules.fees import accounts, ledger, setup
 from erp.modules.fees import schemas as s
 from erp.modules.fees.ledger import Account
-from erp.modules.fees.models import ConcessionGrant, FeeAmount, FeeHead, FeeInstalment, OptionalFee
+from erp.modules.fees.models import (
+    ConcessionGrant,
+    FeeAmount,
+    FeeEntry,
+    FeeHead,
+    FeeInstalment,
+    OptionalFee,
+)
 from erp.modules.fees.rules import part
 from erp.modules.students import public as students
 from erp.modules.students.public import Seen
@@ -88,6 +96,29 @@ def _open_charges(account: Account) -> dict[tuple[UUID | None, UUID | None], led
         for d in account.dues
         if d.entry.kind == "charge" and d.entry.instalment_id
     }
+
+
+def _charged(
+    ctx: Context, plan: Plan, student_ids: Collection[UUID]
+) -> dict[UUID, dict[tuple[UUID, UUID], Any]]:
+    """What the students were charged by the plan of this year, without loading whole accounts."""
+    row, undone = FeeEntry, aliased(FeeEntry)
+    reversed_ids = select(undone.reverses_id).where(
+        undone.school_id == plan.year.school_id, undone.reverses_id.is_not(None)
+    )
+    query = select(
+        row.student_id, row.fee_head_id, row.instalment_id, row.class_id, row.amount
+    ).where(
+        row.school_id == plan.year.school_id,
+        row.student_id.in_(student_ids),
+        row.kind == "charge",
+        row.instalment_id.in_(plan.instalments),
+        row.id.not_in(reversed_ids),
+    )
+    result: dict[UUID, dict[tuple[UUID, UUID], Any]] = defaultdict(dict)
+    for found in ctx.db.execute(query):
+        result[found.student_id][(found.fee_head_id, found.instalment_id)] = found
+    return result
 
 
 def _grants(ctx: Context, ids: Collection[UUID]) -> dict[UUID, list[ConcessionGrant]]:
@@ -198,14 +229,10 @@ def mismatches(ctx: Context, campus_id: UUID, year_id: UUID) -> Any:
     plan = Plan(ctx, year)
     found = _class_students(ctx, campus_id, year, None)
     joined, optional = students.joined(ctx, found, school_id), plan.chosen(found)
-    all_accounts = accounts.load(ctx, [seen for seen, _ in found.values()])
+    charged = _charged(ctx, plan, found)
     result = []
     for id_, (seen, section) in found.items():
-        charges = {
-            key: d
-            for key, d in _open_charges(all_accounts[id_]).items()
-            if d.entry.year_id == year_id
-        }
+        charges = charged[id_]
         wanted = plan.wanted(section.class_id, joined.get(id_), optional[id_])
         first = joined.get(id_, date.min)
         due = {
@@ -221,7 +248,7 @@ def mismatches(ctx: Context, campus_id: UUID, year_id: UUID) -> Any:
                     "full_name": seen.name,
                     "class_name": section.label,
                     "kind": kind,
-                    "charged": sum(d.entry.amount for d in charges.values()),
+                    "charged": sum(c.amount for c in charges.values()),
                     "planned": sum(r.amount for r in due.values()),
                 }
             )
@@ -229,9 +256,9 @@ def mismatches(ctx: Context, campus_id: UUID, year_id: UUID) -> Any:
 
 
 def _difference(
-    plan: Plan, section: SectionInfo, charges: dict[Any, ledger.Due], wanted: Wanted
+    plan: Plan, section: SectionInfo, charges: dict[tuple[UUID, UUID], Any], wanted: Wanted
 ) -> str | None:
-    if any(d.entry.class_id != section.class_id for d in charges.values()):
+    if any(c.class_id != section.class_id for c in charges.values()):
         return "other_class"
     extra, missing = charges.keys() - wanted.keys(), wanted.keys() - charges.keys()
     changed = {head for head, _ in extra | missing}
@@ -239,7 +266,7 @@ def _difference(
         return "optional_changed"
     if missing:
         return "not_charged"
-    if extra or any(charges[k].entry.amount != r.amount for k, r in wanted.items()):
+    if extra or any(charges[k].amount != r.amount for k, r in wanted.items()):
         return "plan_changed"
     return None
 

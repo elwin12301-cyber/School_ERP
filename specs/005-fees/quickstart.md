@@ -1,6 +1,6 @@
 # Validation Guide: Fees
 
-**Status**: Not built yet. Use this guide after implementation.
+**Status**: Built. Results are in [reviews/validation.md](reviews/validation.md).
 
 ## Prerequisites and start
 

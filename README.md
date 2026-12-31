@@ -1,6 +1,6 @@
 # School ERP
 
-A multi-tenant ERP for Indian schools. Two features are in place:
+A multi-tenant ERP for Indian schools. Five features are in place:
 
 | Feature | What it offers | Documents |
 |---|---|---|
@@ -8,6 +8,7 @@ A multi-tenant ERP for Indian schools. Two features are in place:
 | 002 Academic setup | Academic years and terms, boards, classes, sections, subjects, subject combinations, teachers, and preparing the next year | [Specification](specs/002-academic-setup/spec.md), [plan](specs/002-academic-setup/plan.md), [API](specs/002-academic-setup/contracts/openapi.yaml), [reviews](specs/002-academic-setup/reviews/) |
 | 003 Student records | Students, guardians, places in classes, search, import from Excel, promotion, leaving and transfer, documents, consents and houses | [Specification](specs/003-student-records/spec.md), [plan](specs/003-student-records/plan.md), [API](specs/003-student-records/contracts/openapi.yaml), [reviews](specs/003-student-records/reviews/) |
 | 004 Student attendance | Marking on a phone, school days, absences, corrections, leave, monthly registers and percentages | [Specification](specs/004-student-attendance/spec.md), [plan](specs/004-student-attendance/plan.md), [API](specs/004-student-attendance/contracts/openapi.yaml), [reviews](specs/004-student-attendance/reviews/) |
+| 005 Fees | Fee plans, charging, collecting with receipts, overdue fees, concessions, corrections, closing the day and reports | [Specification](specs/005-fees/spec.md), [plan](specs/005-fees/plan.md), [API](specs/005-fees/contracts/openapi.yaml), [reviews](specs/005-fees/reviews/) |
 
 Every change follows the [constitution](.specify/memory/constitution.md).
 
@@ -44,6 +45,7 @@ use "Onboard a customer". Invitation emails arrive at <http://localhost:8025>.
 | Time the academic setup screens | `docker compose exec api python -m tests.load.academic_timing` |
 | Time student search and import | `docker compose exec api python -m tests.load.student_timing` |
 | Time attendance | `docker compose exec api python -m tests.load.attendance_timing` |
+| Time fees | `docker compose exec api python -m tests.load.fee_timing` |
 | Create a demonstration school | `npm --prefix e2e run demo` (set `DEMO` for another address) |
 | Create a migration | `docker compose exec api alembic revision -m "what changes"` |
 | Update web API types after a contract change | `npm --prefix frontend run api` |
@@ -102,6 +104,28 @@ Open "Attendance" and set the school days first. Until then, every day counts as
 - The percentage is for information. The system does not decide who may sit an examination. Check your board's
   own rule before relying on it.
 - `erp migrate` gives the new permissions to the standard roles. Custom roles do not change.
+
+## Fees
+
+**Do not record real money yet.** First, an accountant must confirm the receipt, tax questions and how long accounts
+are kept, and a daily backup must have been restored successfully. See "Before production".
+
+Open "Fees", then "Fee setup". Add the kinds of fees, the instalments and the amounts of each class. Then use "Charge a
+class", which shows what will happen before anything is saved.
+
+- **Nothing is ever deleted.** A wrong receipt or charge is cancelled by a second entry, and both stay visible.
+- **A second person must approve** every concession, cancellation and refund. Each school therefore needs an
+  accountant and also a principal or administrator.
+- Parents cannot pay online yet. That comes with the parent portal.
+- Changing a plan never changes what was already charged. "Students to check" lists the differences.
+- Late fees are only suggested. Staff add them, or give a reason for leaving them out.
+- The system does not check tax or the fee limits of your state.
+
+### When updating a system that already has customers
+
+- `erp migrate` gives the new permissions to the standard roles. Custom roles do not change.
+- **Accountants must set up two-step verification at their next sign-in.** So must anyone whose custom role can charge,
+  collect, approve or download fees.
 
 ## Platform administrator accounts
 

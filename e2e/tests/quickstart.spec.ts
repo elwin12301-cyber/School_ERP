@@ -1,4 +1,4 @@
-import { addCustomer, addStaff, call, expect, go, mailLink, mfaCode, PASSWORD, signIn, site, test } from "./support";
+import { addCustomer, addStaff, call, expect, go, mailLink, mfaCode, must, PASSWORD, signIn, site, test } from "./support";
 
 // Scenarios 2 to 4 of specs/001-tenant-identity-access/quickstart.md that no other journey covers.
 
@@ -29,9 +29,9 @@ test("scenario 3: a school administrator cannot reach higher, and the attempts a
   const theirs = await (await browser.newContext()).newPage();
   await theirs.goto(site(customer.slug));
   const token = (await mailLink(staff.email, "invitation")).split("token=")[1];
-  await call(theirs, "POST", "/auth/invitations/accept", { token, new_password: PASSWORD });
-  const { body: setup } = await call(theirs, "POST", "/me/mfa/enrol");
-  await call(theirs, "POST", "/me/mfa/confirm", { code: mfaCode(setup.secret) });
+  await must(theirs, "POST", "/auth/invitations/accept", { token, new_password: PASSWORD });
+  const setup = await must(theirs, "POST", "/me/mfa/enrol");
+  await must(theirs, "POST", "/me/mfa/confirm", { code: mfaCode(setup.secret) });
   const body = { role_id: highest.id, scope_type: "organization" };
   expect((await call(theirs, "POST", `/users/${teacher.id}/assignments`, body)).status).toBe(403);
   const reset = await call(theirs, "POST", `/users/${owner.id}/reset-access`);
@@ -43,7 +43,7 @@ test("scenario 3: a school administrator cannot reach higher, and the attempts a
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByText("Permission needed: role.assign").first()).toBeVisible();
   await expect(page.getByText("Permission needed: user.view").first()).toBeVisible();
-  await expect(page.getByText("Refused").first()).toBeVisible();
+  await expect(page.getByText("Refused", { exact: true }).first()).toBeVisible();
 });
 
 test("scenario 4: an administrator's reset still asks for the code", async ({ page, customer }) => {

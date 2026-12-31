@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
-import { addStaff, addStudents, call, day, expect, mfaCode, must, readySchool, signIn, site, test } from "./support";
+import { addStaff, addStudents, chargeClass, readyFees, call, day, expect, mfaCode, must, readySchool, signIn, site, test } from "./support";
 
 async function checkScreen(page: Page, name: string) {
   await expect(page.getByText("Loading", { exact: true })).toHaveCount(0);
@@ -238,6 +238,7 @@ test("setting up a year and a class with the keyboard alone", async ({ page, cus
   await press("Boards and classes");
   await at("Classes");
   await press("Add board");
+  await expect(page.getByRole("option", { name: "CBSE" })).toBeAttached(); // loaded from the server
   await tabTo("Board");
   await page.keyboard.type("CBSE");
   await press("Add board");
@@ -364,6 +365,51 @@ test("attendance screens", async ({ page, customer }) => {
     ["/attendance", /^Record call/],
     ["/attendance/school-days", "Add holiday or working day"],
     [`/students/${child?.id}`, "Record leave"],
+  ];
+  for (const [path, button] of dialogs) {
+    await page.goto(site(customer.slug) + path);
+    await page.getByRole("button", { name: button }).first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await checkScreen(page, `${path} ${button}`);
+  }
+});
+
+test("fee screens", async ({ page, customer }) => {
+  test.setTimeout(400_000);
+  await signIn(page, customer.slug, customer.admin);
+  await page.goto(`${site(customer.slug)}/fees`);
+  await page.goto(site(customer.slug));
+  const ready = await readySchool(page);
+  const [child] = await addStudents(page, ready.section, ["கவிதா குமார்", "मीरा शर्मा"]);
+  await page.goto(`${site(customer.slug)}/fees/setup`);
+  await checkScreen(page, "empty fee setup");
+  await readyFees(page, ready);
+  await must(page, "POST", `/schools/${ready.school.id}/fee-heads`, { name: "Transport", applies_to: "optional" });
+  await must(page, "POST", `/schools/${ready.school.id}/concession-kinds`, { name: "Scholarship" });
+  await must(page, "POST", `/academic-years/${ready.year.id}/copy`, { name: "Next year", starts_on: day(201), ends_on: day(500), include: [] });
+  await chargeClass(page, ready);
+  const [receipt] = await must(page, "POST", "/fee-payments", {
+    method: "cheque", reference: "12", received_on: day(0), payments: [{ student_id: child?.id, amount: 30_000, balance_seen: 200_000 }],
+  }, { "Idempotency-Key": crypto.randomUUID() });
+  const one = `/fees/students/${child?.id}`;
+  for (const path of ["/fees", "/fees/setup", "/fees/charge", one, `/fees/receipts/${receipt.id}`, "/fees/requests", "/fees/overdue",
+    "/fees/my-day", "/fees/reports"]) {
+    await page.goto(site(customer.slug) + path);
+    await checkScreen(page, path);
+  }
+  const dialogs: [string, string | RegExp][] = [
+    ["/fees/setup", "Add kind of fee"],
+    ["/fees/setup", "Edit instalments"],
+    ["/fees/setup", "Edit Class 8"],
+    ["/fees/setup", "Copy to another year"],
+    ["/fees/setup", "Add kind of concession"],
+    [one, "Collect fees"],
+    [one, "Ask for a concession"],
+    [one, "Add a charge"],
+    [one, "Optional fees"],
+    [one, "Cheque result"],
+    [one, /^Ask to cancel/],
+    [one, "Record a call"],
   ];
   for (const [path, button] of dialogs) {
     await page.goto(site(customer.slug) + path);

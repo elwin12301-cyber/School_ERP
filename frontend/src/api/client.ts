@@ -2,6 +2,7 @@ import createClient from "openapi-fetch";
 
 import type { components as AcademicComponents, paths as AcademicPaths } from "./academics";
 import type { components as AttendanceComponents, paths as AttendancePaths } from "./attendance";
+import type { components as FeeComponents, paths as FeePaths } from "./fees";
 import type { components, paths } from "./schema";
 import type { components as StudentComponents, paths as StudentPaths } from "./students";
 
@@ -60,6 +61,18 @@ export type Leave = Attendance["Leave"];
 export type SchoolDays = Attendance["SchoolDays"];
 export type CalendarDay = Attendance["CalendarDay"];
 export type AttendanceSettings = Attendance["AttendanceSettings"];
+type Fees = FeeComponents["schemas"];
+export type FeeAccount = Fees["Account"];
+export type FeeDue = Fees["Due"];
+export type FeeEntry = Fees["Entry"];
+export type FeeHead = Fees["FeeHead"];
+export type FeePlan = Fees["FeePlan"];
+export type FeeReceipt = Fees["Receipt"];
+export type FeeRequest = Fees["FeeRequest"];
+export type FeeSettings = Fees["FeeSettings"];
+export type ConcessionKind = Fees["ConcessionKind"];
+export type FeeMethod = Fees["Collect"]["method"];
+export type OverdueStudent = Fees["OverdueStudent"];
 export type Step = SignInResult["required_steps"][number];
 
 /** A refused request. `message` is already translated by the server when there is one. */
@@ -74,7 +87,7 @@ export class ApiError extends Error {
   }
 }
 
-export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths>({
+export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths & FeePaths>({
   baseUrl: `${window.location.origin}/api/v1`,
   fetch: (request) => window.fetch(request),
 });

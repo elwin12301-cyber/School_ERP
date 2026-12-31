@@ -91,7 +91,7 @@ legend { font-weight: 600; padding: 0; margin-block-end: 0.35rem; }
 .button.danger { background: var(--margin); border-color: var(--margin); color: var(--on-margin); }
 .button.quiet { border-color: transparent; padding-inline: 0.6rem; }
 .button[data-pending] { cursor: progress; border-style: dashed; }
-.button[data-disabled] { color: var(--muted); border-color: var(--line); cursor: default; }
+.button[data-disabled] { color: var(--muted); background: none; border-color: var(--line); cursor: default; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
 /* Content */
@@ -179,6 +179,33 @@ nav.actions { align-items: end; }
 .wide-table abbr { text-decoration: none; }
 .status.marked::before, .status.reached::before { background: var(--good); border-color: var(--good); }
 .status.notMarked::before, .status.toCall::before, .status.absent::before { border-color: var(--margin); }
+
+/* Fees */
+.amounts { display: grid; justify-items: end; text-align: end; font-variant-numeric: tabular-nums; }
+.plain .actions { align-items: center; }
+.plain .status:is(.overdue, .cancelled, .cleared, .notCleared, .inactive) { margin-inline-start: 0.5rem; }
+.undone { color: var(--muted); }
+.undone .amounts strong { text-decoration: line-through; }
+.receipt { display: grid; gap: 1rem; border: 1px solid var(--line); padding: 1.5rem; max-width: 40rem; }
+.receipt header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; }
+.sums, .sums * { display: revert; }
+.sums { width: 100%; }
+.sums thead { position: static; clip-path: none; height: auto; }
+.sums tr { border-bottom: 1px solid var(--line); padding: 0; }
+.sums th, .sums td { padding: 0.45rem 0; border-bottom: 1px solid var(--line); }
+.sums td::before { content: none; }
+.sums th:last-child, .sums td:last-child { text-align: end; }
+.status.overdue::before, .status.waiting::before, .status.notCleared::before { border-color: var(--margin); }
+.status.approved::before, .status.cleared::before { background: var(--good); border-color: var(--good); }
+
+@media print {
+  :root { color-scheme: light; background: #fff; font-size: 11pt; }
+  .board, .who, .page-header, .toast, .skip { display: none !important; }
+  .shell { display: block; }
+  main, .sheet { padding: 0; border: 0; max-width: none; }
+  .sheet::before { content: none; }
+  .receipt { break-inside: avoid; max-width: none; border-color: #000; }
+}
 
 @media (max-width: 52rem) {
   .shell { display: block; }

@@ -25,6 +25,8 @@ test("blocked after wrong passwords, then back in through the email link", async
   await expect(other.getByRole("alert")).toContainText("Too many failed attempts");
 
   await other.getByRole("link", { name: "Forgot your password?" }).click();
+  // Both pages have a field with this name.
+  await expect(other.getByRole("heading", { name: "Get back into your account" })).toBeVisible();
   await other.getByLabel("Username or email address").fill(staff.username);
   await other.getByRole("button", { name: "Email me a reset link" }).click();
   await expect(other.getByRole("heading", { name: "Check your email" })).toBeVisible();

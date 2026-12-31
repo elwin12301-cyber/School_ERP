@@ -240,7 +240,23 @@ class FeeEntry(Identified, Tenant, Recorded, Base):
             unique=True,
             postgresql_where=text("kind = 'charge' AND instalment_id IS NOT NULL"),
         ),
-        Index("ix_fee_entries_day", "organization_id", "school_id", "on"),
+        # Without the organization: migration 0016 explains why.
+        Index("ix_fee_entries_day", "school_id", "on"),
+        # Balances and overdue lists are read from this index alone.
+        Index(
+            "ix_fee_entries_account",
+            "school_id",
+            "student_id",
+            postgresql_include=[
+                "organization_id",
+                "id",
+                "kind",
+                "amount",
+                "due_on",
+                "charge_id",
+                "reverses_id",
+            ],
+        ),
         Index(
             "ix_fee_entries_charge",
             "organization_id",

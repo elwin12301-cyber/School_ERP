@@ -135,6 +135,7 @@ test("a school adds, places and finds students", async ({ page, browser, custome
     await expect(teacher.page.getByRole("link", { name: "Kavya Kumar" })).toBeVisible();
     await expect(teacher.page.getByRole("button", { name: "Give roll numbers" })).toHaveCount(0);
     await teacher.page.getByRole("link", { name: "Kavya Kumar" }).click();
+    await expect(teacher.page.getByRole("heading", { name: "Kavya Kumar", level: 1 })).toBeVisible();
     await expect(teacher.page.getByText("21 June")).toBeVisible();
     await expect(teacher.page.getByText("+919876543210")).toBeVisible();
     await expect(teacher.page.getByRole("heading", { name: "Documents" })).toHaveCount(0);

@@ -16,23 +16,23 @@ export const mfaCode = (secret: string, steps = 0) =>
 export type Account = { username: string; password: string; secret?: string };
 export type Customer = { slug: string; name: string; admin: Account };
 
-export async function call(page: Page, method: string, path: string, body?: unknown) {
+export async function call(page: Page, method: string, path: string, body?: unknown, extra: Record<string, string> = {}) {
   return page.evaluate(
-    async ([method, path, body]) => {
+    async ([method, path, body, extra]) => {
       const response = await fetch(`/api/v1${path}`, {
         method,
-        headers: body ? { "Content-Type": "application/json" } : {},
+        headers: { ...extra, ...(body ? { "Content-Type": "application/json" } : {}) },
         body: body ? JSON.stringify(body) : undefined,
       });
       const text = await response.text();
       return { status: response.status, body: text ? JSON.parse(text) : null };
     },
-    [method, path, body] as const,
+    [method, path, body, extra] as const,
   );
 }
 
-export async function must(page: Page, method: string, path: string, body?: unknown) {
-  const answer = await call(page, method, path, body);
+export async function must(page: Page, method: string, path: string, body?: unknown, extra?: Record<string, string>) {
+  const answer = await call(page, method, path, body, extra);
   expect(answer.status, `${method} ${path}: ${JSON.stringify(answer.body)}`).toBeLessThan(300);
   return answer.body;
 }
@@ -189,7 +189,7 @@ export async function staffPage(page: Page, slug: string, role: string) {
   const own = await (await page.context().browser()!.newContext()).newPage();
   await own.goto(site(slug));
   await must(own, "POST", "/auth/invitations/accept", { token: link.split("token=")[1], new_password: PASSWORD });
-  if (role === "Principal") await enrol(own);
+  if (["Principal", "Accountant"].includes(role)) await enrol(own);
   return { ...person, page: own };
 }
 
@@ -206,3 +206,19 @@ export async function addStudents(page: Page, section: { id: string; campus_id: 
   }
   return added;
 }
+
+/** Tuition of 1,000 rupees in two instalments for Class 8, set but not charged. The first is overdue. */
+export async function readyFees(page: Page, ready: Awaited<ReturnType<typeof readySchool>>) {
+  const plan = `/academic-years/${ready.year.id}/fee-plan`;
+  const tuition = await must(page, "POST", `/schools/${ready.school.id}/fee-heads`, { name: "Tuition", applies_to: "everyone" });
+  const { instalments, version } = await must(page, "PUT", `${plan}/instalments`, {
+    version: 0, instalments: [{ name: "Term 1", due_on: day(-20) }, { name: "Term 2", due_on: day(60) }],
+  });
+  await must(page, "PUT", `${plan}/classes/${ready.item.id}`, {
+    version, amounts: instalments.map((i: { id: string }) => ({ fee_head_id: tuition.id, instalment_id: i.id, amount: 100_000 })),
+  });
+  return { tuition, instalments };
+}
+
+export const chargeClass = (page: Page, ready: Awaited<ReturnType<typeof readySchool>>) =>
+  must(page, "POST", `/campuses/${ready.section.campus_id}/fee-charges`, { year_id: ready.year.id, class_id: ready.item.id });
