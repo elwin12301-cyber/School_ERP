@@ -1,0 +1,1669 @@
+openapi: 3.1.0
+info:
+  title: 'School ERP API: student attendance'
+  version: 1.0.0
+  description: |
+    The rules of the feature 001 contract apply to every operation here.
+
+    - `x-permission` values, what each lets a person see, and new error codes are in permissions.md.
+    - `attendance.view` alone reaches only the sections whose class teacher the person is today.
+    - Students are shown only to people who may see them in feature 003.
+    - Saves send the `version` they started from. An old version returns 409 with code `changed`.
+    - Items outside the person's view return 404, the same as missing items.
+servers:
+- url: https://{address}.platform.example.com/api/v1
+  variables:
+    address:
+      default: example-trust
+security:
+- session: []
+paths:
+  /me/attendance:
+    get:
+      operationId: listOwnRegisters
+      summary: Sections of the class teacher, and whether today is marked
+      tags:
+      - Registers
+      x-permission: attendance.view
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OwnSection'
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}/attendance/{on}:
+    get:
+      operationId: getRegister
+      summary: The register of a section on a date
+      tags:
+      - Registers
+      x-permission: attendance.view
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: 'on'
+        in: path
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Register'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveRegister
+      summary: Mark the section, or change its marks. After the time limit this also needs attendance.correct
+      tags:
+      - Registers
+      x-permission: attendance.mark
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: 'on'
+        in: path
+        required: true
+        schema:
+          type: string
+          format: date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Register'
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}/attendance/{on}/changes:
+    get:
+      operationId: listRegisterChanges
+      summary: Earlier values, newest first
+      tags:
+      - Registers
+      x-permission: attendance.view
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: 'on'
+        in: path
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MarkChange'
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}/attendance-month:
+    get:
+      operationId: getMonthRegister
+      summary: The register of a month
+      tags:
+      - Registers
+      x-permission: attendance.view
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: month
+        in: query
+        schema:
+          type: string
+          pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
+        required: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonthRegister'
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}/attendance-month/file:
+    get:
+      operationId: downloadMonthRegister
+      summary: The same as a spreadsheet
+      tags:
+      - Registers
+      x-permission: attendance.export
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: month
+        in: query
+        schema:
+          type: string
+          pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
+        required: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/attendance:
+    get:
+      operationId: getStudentAttendance
+      summary: One student in a year
+      tags:
+      - Registers
+      x-permission: attendance.view
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: year_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+        required: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentAttendance'
+        default:
+          $ref: '#/components/responses/Error'
+  /campuses/{campus_id}/attendance:
+    get:
+      operationId: getCampusDay
+      summary: Counts and unmarked sections. Without a date, today
+      tags:
+      - Daily overview
+      x-permission: attendance.view
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: 'on'
+        in: query
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampusDay'
+        default:
+          $ref: '#/components/responses/Error'
+  /campuses/{campus_id}/absences:
+    get:
+      operationId: listAbsences
+      summary: Absent without leave, with contacts. Without a date, today
+      tags:
+      - Daily overview
+      x-permission: attendance.view
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: 'on'
+        in: query
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Absence'
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}/attendance/{on}/contacts:
+    post:
+      operationId: recordAbsenceContact
+      summary: Record the result of contacting a guardian
+      tags:
+      - Daily overview
+      x-permission: attendance.mark
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: 'on'
+        in: path
+        required: true
+        schema:
+          type: string
+          format: date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /campuses/{campus_id}/low-attendance:
+    get:
+      operationId: listLowAttendance
+      summary: Present students below the limit of the school
+      tags:
+      - Daily overview
+      x-permission: attendance.view_all
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: year_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: class_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LowAttendance'
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/leaves:
+    get:
+      operationId: listLeaves
+      summary: Leave of a student, newest first
+      tags:
+      - Leave
+      x-permission: attendance.view
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Leave'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: recordLeave
+      summary: Record leave. Days already marked absent become leave
+      tags:
+      - Leave
+      x-permission: attendance.mark
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Leave'
+        default:
+          $ref: '#/components/responses/Error'
+  /leaves/{leave_id}:
+    patch:
+      operationId: updateLeave
+      summary: Change leave. Marked days outside the new dates become absent
+      tags:
+      - Leave
+      x-permission: attendance.mark
+      parameters:
+      - name: leave_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Leave'
+        default:
+          $ref: '#/components/responses/Error'
+  /leaves/{leave_id}/cancel:
+    post:
+      operationId: cancelLeave
+      summary: Cancel leave. Marked days become absent
+      tags:
+      - Leave
+      x-permission: attendance.mark
+      parameters:
+      - name: leave_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveCancel'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Leave'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/attendance-settings:
+    get:
+      operationId: getAttendanceSettings
+      summary: Time limit and low percentage
+      tags:
+      - School days
+      x-permission: attendance.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceSettings'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateAttendanceSettings
+      summary: Change them
+      tags:
+      - School days
+      x-permission: attendance.settings
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendanceSettingsUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceSettings'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/school-days:
+    get:
+      operationId: getSchoolDays
+      summary: Weekly days off, holidays and extra working days
+      tags:
+      - School days
+      x-permission: attendance.view
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchoolDays'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/weekly-days-off:
+    put:
+      operationId: setWeeklyDaysOff
+      summary: Set the weekly days off
+      tags:
+      - School days
+      x-permission: attendance.settings
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WeeklyOffUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchoolDays'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/calendar-days:
+    post:
+      operationId: addCalendarDay
+      summary: Add a holiday or an extra working day
+      tags:
+      - School days
+      x-permission: attendance.settings
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalendarDayCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarDay'
+        default:
+          $ref: '#/components/responses/Error'
+  /calendar-days/{day_id}:
+    patch:
+      operationId: updateCalendarDay
+      summary: Change a holiday or working day
+      tags:
+      - School days
+      x-permission: attendance.settings
+      parameters:
+      - name: day_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalendarDayUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarDay'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteCalendarDay
+      summary: Delete a holiday or working day
+      tags:
+      - School days
+      x-permission: attendance.settings
+      parameters:
+      - name: day_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: affected_registers
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: __Host-session
+  responses:
+    Error:
+      description: Refused
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    AttendanceSettings:
+      type: object
+      properties:
+        school_id:
+          type: string
+          format: uuid
+        edit_days:
+          type: integer
+          description: Days after the school day on which class teachers may still change a register. 0 is the same
+            day
+        low_percentage:
+          type:
+          - integer
+          - 'null'
+          description: Null when the school lists nobody as low
+        version:
+          type: integer
+          description: 0 until first changed
+      required:
+      - school_id
+      - edit_days
+      - low_percentage
+      - version
+    AttendanceSettingsUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        edit_days:
+          type: integer
+          minimum: 0
+          maximum: 7
+        low_percentage:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 100
+      required:
+      - version
+      additionalProperties: false
+    WeeklyOff:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+          description: 1 is Monday
+        weeks:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+            maximum: 5
+          uniqueItems: true
+          description: Which ones in the month, such as 2 and 4. Empty for every week
+      required:
+      - weekday
+      - weeks
+      additionalProperties: false
+    CalendarDay:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - holiday
+          - working_day
+        name:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        campus_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Null for the whole school
+        class_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Empty for all classes
+        version:
+          type: integer
+      required:
+      - id
+      - kind
+      - name
+      - starts_on
+      - ends_on
+      - campus_id
+      - class_ids
+      - version
+    SchoolDays:
+      type: object
+      properties:
+        year_id:
+          type: string
+          format: uuid
+        weekly_off:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeeklyOff'
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/CalendarDay'
+        version:
+          type: integer
+          description: Of the weekly days off. 0 until first set
+      required:
+      - year_id
+      - weekly_off
+      - days
+      - version
+    WeeklyOffUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        weekly_off:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeeklyOff'
+          maxItems: 7
+        affected_registers:
+          type: integer
+          minimum: 0
+          default: 0
+          description: Marked registers that no longer count, or count again, as the person was told
+      required:
+      - version
+      - weekly_off
+      additionalProperties: false
+    CalendarDayCreate:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - holiday
+          - working_day
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        campus_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        class_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+        affected_registers:
+          type: integer
+          minimum: 0
+          default: 0
+      required:
+      - kind
+      - name
+      - starts_on
+      - ends_on
+      additionalProperties: false
+    CalendarDayUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        campus_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        class_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+        affected_registers:
+          type: integer
+          minimum: 0
+          default: 0
+      required:
+      - version
+      additionalProperties: false
+    Counts:
+      type: object
+      properties:
+        present:
+          type: integer
+        absent:
+          type: integer
+        late:
+          type: integer
+        half_day:
+          type: integer
+        leave:
+          type: integer
+        not_marked:
+          type: integer
+      required:
+      - present
+      - absent
+      - late
+      - half_day
+      - leave
+      - not_marked
+    SectionDay:
+      type: object
+      properties:
+        section_id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        section_name:
+          type:
+          - string
+          - 'null'
+        day:
+          type: string
+          enum:
+          - school_day
+          - weekly_off
+          - holiday
+          - outside_year
+        marked:
+          type: boolean
+        marked_by:
+          type:
+          - string
+          - 'null'
+        marked_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        counts:
+          $ref: '#/components/schemas/Counts'
+        class_teacher:
+          type:
+          - string
+          - 'null'
+          description: Null when nobody is assigned
+      required:
+      - section_id
+      - class_name
+      - section_name
+      - day
+      - marked
+      - marked_by
+      - marked_at
+      - counts
+      - class_teacher
+    CampusDay:
+      type: object
+      properties:
+        campus_id:
+          type: string
+          format: uuid
+        'on':
+          type: string
+          format: date
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/SectionDay'
+      required:
+      - campus_id
+      - 'on'
+      - sections
+    Contact:
+      type: object
+      properties:
+        full_name:
+          type: string
+        relationship:
+          type: string
+        phone:
+          type:
+          - string
+          - 'null'
+      required:
+      - full_name
+      - relationship
+      - phone
+    ContactResult:
+      type: object
+      properties:
+        result:
+          type: string
+          enum:
+          - reached
+          - not_reached
+          - wrong_number
+        kind:
+          type:
+          - string
+          - 'null'
+          enum:
+          - illness
+          - family
+          - travel
+          - religious
+          - other
+        note:
+          type:
+          - string
+          - 'null'
+        by:
+          type: string
+        at:
+          type: string
+          format: date-time
+      required:
+      - result
+      - kind
+      - note
+      - by
+      - at
+    Absence:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        section_id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        section_name:
+          type:
+          - string
+          - 'null'
+        roll_number:
+          type:
+          - integer
+          - 'null'
+        main_contact:
+          anyOf:
+          - $ref: '#/components/schemas/Contact'
+          - type: 'null'
+          description: Null unless the person may see contacts
+        last_result:
+          anyOf:
+          - $ref: '#/components/schemas/ContactResult'
+          - type: 'null'
+      required:
+      - student_id
+      - full_name
+      - section_id
+      - class_name
+      - section_name
+      - roll_number
+      - main_contact
+      - last_result
+    Mark:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        roll_number:
+          type:
+          - integer
+          - 'null'
+        photo:
+          type:
+          - string
+          - 'null'
+        status:
+          type:
+          - string
+          - 'null'
+          enum:
+          - present
+          - absent
+          - late
+          - half_day
+          - leave
+          description: Null when not marked
+        proposed:
+          type: string
+          enum:
+          - present
+          - absent
+          - late
+          - half_day
+          - leave
+          description: 'What the screen starts with: present, or leave'
+        arrived_at:
+          type:
+          - string
+          - 'null'
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM
+        corrected:
+          type: boolean
+      required:
+      - student_id
+      - full_name
+      - roll_number
+      - photo
+      - status
+      - proposed
+      - arrived_at
+      - corrected
+    Register:
+      type: object
+      properties:
+        section_id:
+          type: string
+          format: uuid
+        'on':
+          type: string
+          format: date
+        day:
+          type: string
+          enum:
+          - school_day
+          - weekly_off
+          - holiday
+          - outside_year
+        day_name:
+          type:
+          - string
+          - 'null'
+          description: Name of the holiday or working day
+        marked:
+          type: boolean
+        marked_by:
+          type:
+          - string
+          - 'null'
+        marked_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        marked_later:
+          type: boolean
+          description: First marked after the time limit
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/Mark'
+        can:
+          type: string
+          enum:
+          - nothing
+          - mark
+          - correct
+          description: What the person may do now
+        needs_reason:
+          type: boolean
+        version:
+          type: integer
+          description: 0 until marked
+      required:
+      - section_id
+      - 'on'
+      - day
+      - day_name
+      - marked
+      - marked_by
+      - marked_at
+      - marked_later
+      - students
+      - can
+      - needs_reason
+      - version
+    MarkInput:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - present
+          - absent
+          - late
+          - half_day
+          - leave
+        arrived_at:
+          type:
+          - string
+          - 'null'
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Only for late
+      required:
+      - student_id
+      - status
+      additionalProperties: false
+    RegisterSave:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        marks:
+          type: array
+          items:
+            $ref: '#/components/schemas/MarkInput'
+          minItems: 1
+          maxItems: 500
+        reason:
+          type:
+          - string
+          - 'null'
+          minLength: 3
+          maxLength: 500
+          description: Required after the time limit
+      required:
+      - version
+      - marks
+      additionalProperties: false
+    MarkChange:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        before:
+          type:
+          - string
+          - 'null'
+          enum:
+          - present
+          - absent
+          - late
+          - half_day
+          - leave
+          description: Null when it was not marked
+        after:
+          type: string
+          enum:
+          - present
+          - absent
+          - late
+          - half_day
+          - leave
+        reason:
+          type:
+          - string
+          - 'null'
+        by:
+          type: string
+        at:
+          type: string
+          format: date-time
+      required:
+      - student_id
+      - full_name
+      - before
+      - after
+      - reason
+      - by
+      - at
+    MonthDay:
+      type: object
+      properties:
+        'on':
+          type: string
+          format: date
+        day:
+          type: string
+          enum:
+          - school_day
+          - weekly_off
+          - holiday
+          - outside_year
+        marked:
+          type: boolean
+      required:
+      - 'on'
+      - day
+      - marked
+    MonthRow:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        roll_number:
+          type:
+          - integer
+          - 'null'
+        marks:
+          type: array
+          items:
+            type:
+            - string
+            - 'null'
+            enum:
+            - present
+            - absent
+            - late
+            - half_day
+            - leave
+          description: One for each day of the month, in order. Null when not marked, not a school day or without
+            a place
+        attended:
+          type: number
+        held:
+          type: integer
+        percentage:
+          type:
+          - number
+          - 'null'
+          description: Rounded down to one decimal. Null when no day counts
+      required:
+      - student_id
+      - full_name
+      - roll_number
+      - marks
+      - attended
+      - held
+      - percentage
+    MonthRegister:
+      type: object
+      properties:
+        section_id:
+          type: string
+          format: uuid
+        month:
+          type: string
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/MonthDay'
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/MonthRow'
+      required:
+      - section_id
+      - month
+      - days
+      - students
+    StudentDay:
+      type: object
+      properties:
+        'on':
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - present
+          - absent
+          - late
+          - half_day
+          - leave
+        arrived_at:
+          type:
+          - string
+          - 'null'
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM
+        counts:
+          type: boolean
+          description: False when the day no longer is a school day, or the student had no place
+      required:
+      - 'on'
+      - status
+      - arrived_at
+      - counts
+    StudentAttendance:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        year_id:
+          type: string
+          format: uuid
+        attended:
+          type: number
+        held:
+          type: integer
+        percentage:
+          type:
+          - number
+          - 'null'
+          description: Rounded down to one decimal. Null when no day counts
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentDay'
+      required:
+      - student_id
+      - year_id
+      - attended
+      - held
+      - percentage
+      - days
+    LowStudent:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        section_id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        section_name:
+          type:
+          - string
+          - 'null'
+        attended:
+          type: number
+        held:
+          type: integer
+        percentage:
+          type: number
+      required:
+      - student_id
+      - full_name
+      - section_id
+      - class_name
+      - section_name
+      - attended
+      - held
+      - percentage
+    LowAttendance:
+      type: object
+      properties:
+        limit:
+          type:
+          - integer
+          - 'null'
+          description: Null when the school has not set one
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/LowStudent'
+      required:
+      - limit
+      - students
+    Leave:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        first_day:
+          type: string
+          format: date
+        last_day:
+          type: string
+          format: date
+        kind:
+          type: string
+          enum:
+          - illness
+          - family
+          - travel
+          - religious
+          - other
+        asked_by:
+          type: string
+        note:
+          type:
+          - string
+          - 'null'
+        status:
+          type: string
+          enum:
+          - active
+          - cancelled
+        recorded_by:
+          type: string
+        recorded_at:
+          type: string
+          format: date-time
+        version:
+          type: integer
+      required:
+      - id
+      - student_id
+      - first_day
+      - last_day
+      - kind
+      - asked_by
+      - note
+      - status
+      - recorded_by
+      - recorded_at
+      - version
+    LeaveCreate:
+      type: object
+      properties:
+        first_day:
+          type: string
+          format: date
+        last_day:
+          type: string
+          format: date
+        kind:
+          type: string
+          enum:
+          - illness
+          - family
+          - travel
+          - religious
+          - other
+        asked_by:
+          type: string
+          minLength: 1
+          maxLength: 200
+        note:
+          type:
+          - string
+          - 'null'
+          minLength: 3
+          maxLength: 500
+        reason:
+          type:
+          - string
+          - 'null'
+          minLength: 3
+          maxLength: 500
+          description: Required if marks after the time limit change
+      required:
+      - first_day
+      - last_day
+      - kind
+      - asked_by
+      additionalProperties: false
+    LeaveUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        first_day:
+          type: string
+          format: date
+        last_day:
+          type: string
+          format: date
+        kind:
+          type: string
+          enum:
+          - illness
+          - family
+          - travel
+          - religious
+          - other
+        asked_by:
+          type: string
+          minLength: 1
+          maxLength: 200
+        note:
+          type:
+          - string
+          - 'null'
+          minLength: 3
+          maxLength: 500
+        reason:
+          type:
+          - string
+          - 'null'
+          minLength: 3
+          maxLength: 500
+      required:
+      - version
+      additionalProperties: false
+    LeaveCancel:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        reason:
+          type:
+          - string
+          - 'null'
+          minLength: 3
+          maxLength: 500
+      required:
+      - version
+      additionalProperties: false
+    ContactCreate:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        result:
+          type: string
+          enum:
+          - reached
+          - not_reached
+          - wrong_number
+        kind:
+          type:
+          - string
+          - 'null'
+          enum:
+          - illness
+          - family
+          - travel
+          - religious
+          - other
+        note:
+          type:
+          - string
+          - 'null'
+          minLength: 3
+          maxLength: 500
+      required:
+      - student_id
+      - result
+      additionalProperties: false
+    OwnSection:
+      type: object
+      properties:
+        section_id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        section_name:
+          type:
+          - string
+          - 'null'
+        day:
+          type: string
+          enum:
+          - school_day
+          - weekly_off
+          - holiday
+          - outside_year
+        marked:
+          type: boolean
+      required:
+      - section_id
+      - class_name
+      - section_name
+      - day
+      - marked
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - code
+      - message
+      - request_id
+      - fields

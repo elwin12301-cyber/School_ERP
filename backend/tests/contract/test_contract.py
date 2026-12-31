@@ -10,10 +10,33 @@ import yaml
 SPECS = Path(os.environ.get("ERP_SPECS", Path(__file__).parents[3] / "specs"))
 CONTRACTS = sorted(SPECS.glob("*/contracts/openapi.yaml"))
 METHODS = {"get", "post", "put", "patch", "delete"}
-# These widen what student operations show. No operation asks for them by themselves.
-DETAIL_PERMISSIONS = {"student.view_all", "student.view_contacts"}
+# These widen what other operations show or allow. No operation asks for them by themselves.
+DETAIL_PERMISSIONS = {"student.view_all", "student.view_contacts", "attendance.correct"}
 # Operations in a contract that are not built yet. This list may only shrink.
-UNBUILT: set[str] = set()
+UNBUILT: set[str] = {
+    "listOwnRegisters",
+    "getRegister",
+    "saveRegister",
+    "listRegisterChanges",
+    "getMonthRegister",
+    "downloadMonthRegister",
+    "getStudentAttendance",
+    "getCampusDay",
+    "listAbsences",
+    "recordAbsenceContact",
+    "listLowAttendance",
+    "listLeaves",
+    "recordLeave",
+    "updateLeave",
+    "cancelLeave",
+    "getAttendanceSettings",
+    "updateAttendanceSettings",
+    "getSchoolDays",
+    "setWeeklyDaysOff",
+    "addCalendarDay",
+    "updateCalendarDay",
+    "deleteCalendarDay",
+}
 
 
 @pytest.fixture(scope="module")
