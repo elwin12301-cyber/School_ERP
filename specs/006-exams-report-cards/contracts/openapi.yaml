@@ -1,0 +1,2970 @@
+openapi: 3.1.0
+info:
+  title: 'School ERP API: exams'
+  version: 1.0.0
+  description: |
+    The rules of the feature 001 contract apply to every operation here.
+
+    - `x-permission` values and new error codes are in permissions.md.
+    - Every mark is a whole number of hundredths. 4550 means 45.50 marks.
+    - A period is an exam, a term or a year. `kind` says which one `period_id` names.
+    - Published results never change. A correction issues a new revision.
+    - Saves send the `version` they started from. An old version returns 409 with code `changed`. When marks are saved, this
+      is checked for each student, and only the students concerned are left out.
+    - Items outside the person's view return 404, the same as missing items.
+    - Operations with `preview` do the same work and save nothing.
+servers:
+- url: https://{address}.platform.example.com/api/v1
+  variables:
+    address:
+      default: example-trust
+security:
+- session: []
+paths:
+  /schools/{school_id}/exam-settings:
+    get:
+      operationId: getExamSettings
+      summary: What report cards show, ranks and required remarks
+      tags:
+      - Setup
+      x-permission: exam.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamSettings'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateExamSettings
+      summary: Change them
+      tags:
+      - Setup
+      x-permission: exam.settings
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamSettingsUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamSettings'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/grading-scales:
+    get:
+      operationId: listGradingScales
+      summary: Grading scales
+      tags:
+      - Setup
+      x-permission: exam.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GradingScale'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createGradingScale
+      summary: Add a scale
+      tags:
+      - Setup
+      x-permission: exam.settings
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GradingScaleCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradingScale'
+        default:
+          $ref: '#/components/responses/Error'
+  /grading-scales/{grading_scale_id}:
+    patch:
+      operationId: updateGradingScale
+      summary: Change, or stop using a scale
+      tags:
+      - Setup
+      x-permission: exam.settings
+      parameters:
+      - name: grading_scale_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GradingScaleUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradingScale'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/co-scholastic-areas:
+    get:
+      operationId: listCoScholasticAreas
+      summary: Areas graded without marks
+      tags:
+      - Setup
+      x-permission: exam.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Area'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createCoScholasticArea
+      summary: Add an area
+      tags:
+      - Setup
+      x-permission: exam.settings
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AreaCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Area'
+        default:
+          $ref: '#/components/responses/Error'
+  /co-scholastic-areas/{area_id}:
+    patch:
+      operationId: updateCoScholasticArea
+      summary: Rename, or stop using an area
+      tags:
+      - Setup
+      x-permission: exam.settings
+      parameters:
+      - name: area_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AreaUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Area'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/exams:
+    get:
+      operationId: listExams
+      summary: Exams of a year
+      tags:
+      - Setup
+      x-permission: exam.view
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Exam'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createExam
+      summary: Add an exam
+      tags:
+      - Setup
+      x-permission: exam.settings
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exam'
+        default:
+          $ref: '#/components/responses/Error'
+  /exams/{exam_id}:
+    patch:
+      operationId: updateExam
+      summary: Change an exam
+      tags:
+      - Setup
+      x-permission: exam.settings
+      parameters:
+      - name: exam_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exam'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteExam
+      summary: Delete an exam that has no marks
+      tags:
+      - Setup
+      x-permission: exam.settings
+      parameters:
+      - name: exam_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/assessment-plans/{class_id}:
+    get:
+      operationId: getAssessmentPlan
+      summary: Subjects, parts, marks and weights of a class
+      tags:
+      - Setup
+      x-permission: exam.view
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveAssessmentPlan
+      summary: Save the plan, or preview what a change affects
+      tags:
+      - Setup
+      x-permission: exam.settings
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/assessment-plans/{class_id}/copy:
+    post:
+      operationId: copyAssessmentPlan
+      summary: Copy to other classes or another year, or preview it
+      tags:
+      - Setup
+      x-permission: exam.settings
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanCopy'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanCopyResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /exams/{exam_id}/timetable:
+    get:
+      operationId: getExamTimetable
+      summary: Papers of every class
+      tags:
+      - Timetable
+      x-permission: exam.view
+      parameters:
+      - name: exam_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Timetable'
+        default:
+          $ref: '#/components/responses/Error'
+  /exams/{exam_id}/timetable/{class_id}:
+    put:
+      operationId: saveExamPapers
+      summary: Set the papers of a class
+      tags:
+      - Timetable
+      x-permission: exam.schedule
+      parameters:
+      - name: exam_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PapersSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassPapers'
+        default:
+          $ref: '#/components/responses/Error'
+  /my-mark-sheets:
+    get:
+      operationId: listOwnMarkSheets
+      summary: Sheets of the signed-in teacher
+      tags:
+      - Marks
+      x-permission: mark.enter
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SheetSummary'
+        default:
+          $ref: '#/components/responses/Error'
+  /exams/{exam_id}/sections/{section_id}/subjects/{class_subject_id}/marks:
+    get:
+      operationId: getMarkSheet
+      summary: Students and marks
+      tags:
+      - Marks
+      x-permission: mark.enter
+      parameters:
+      - name: exam_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: class_subject_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarkSheet'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveMarks
+      summary: Save marks. A problem with one student does not stop the others
+      tags:
+      - Marks
+      x-permission: mark.enter
+      parameters:
+      - name: exam_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: class_subject_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarksSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaveResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /exams/{exam_id}/sections/{section_id}/subjects/{class_subject_id}/marks/submit:
+    post:
+      operationId: submitMarkSheet
+      summary: Say that the sheet is complete
+      tags:
+      - Marks
+      x-permission: mark.enter
+      parameters:
+      - name: exam_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: class_subject_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Submit'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarkSheet'
+        default:
+          $ref: '#/components/responses/Error'
+  /exams/{exam_id}/sections/{section_id}/subjects/{class_subject_id}/marks/return:
+    post:
+      operationId: returnMarkSheet
+      summary: Return a sheet to its teacher with a note
+      tags:
+      - Marks
+      x-permission: result.publish
+      parameters:
+      - name: exam_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: class_subject_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Return'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarkSheet'
+        default:
+          $ref: '#/components/responses/Error'
+  /exams/{exam_id}/sections/{section_id}/subjects/{class_subject_id}/marks/changes:
+    get:
+      operationId: listMarkChanges
+      summary: Who entered and changed what
+      tags:
+      - Marks
+      x-permission: result.view
+      parameters:
+      - name: exam_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: class_subject_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Change'
+        default:
+          $ref: '#/components/responses/Error'
+  /exams/{exam_id}/extra-students:
+    post:
+      operationId: addExtraExamStudent
+      summary: Let a student who was not in the section have marks for this exam
+      tags:
+      - Marks
+      x-permission: mark.enter_all
+      parameters:
+      - name: exam_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExtraStudent'
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}/assessments:
+    get:
+      operationId: getAssessments
+      summary: Co-scholastic grades and remarks of a section
+      tags:
+      - Marks
+      x-permission: result.view
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: kind
+        in: query
+        schema:
+          type: string
+          enum:
+          - exam
+          - term
+          - year
+        required: true
+      - name: period_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+        required: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assessments'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveAssessments
+      summary: Save them
+      tags:
+      - Marks
+      x-permission: mark.enter
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssessmentsSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assessments'
+        default:
+          $ref: '#/components/responses/Error'
+  /campuses/{campus_id}/exam-progress:
+    get:
+      operationId: getExamProgress
+      summary: Which sheets are missing
+      tags:
+      - Results
+      x-permission: result.view_all
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: exam_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+        required: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Progress'
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}/result-preview:
+    get:
+      operationId: previewResults
+      summary: Calculated results before publishing, with notices
+      tags:
+      - Results
+      x-permission: result.publish
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: kind
+        in: query
+        schema:
+          type: string
+          enum:
+          - exam
+          - term
+          - year
+        required: true
+      - name: period_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+        required: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preview'
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}/publications:
+    post:
+      operationId: publishResults
+      summary: Publish the results of a section exactly as previewed
+      tags:
+      - Results
+      x-permission: result.publish
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Publish'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Publication'
+        default:
+          $ref: '#/components/responses/Error'
+    get:
+      operationId: listPublications
+      summary: What was published
+      tags:
+      - Results
+      x-permission: result.view
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Publication'
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}/results:
+    get:
+      operationId: getResultSheet
+      summary: Published results with averages
+      tags:
+      - Results
+      x-permission: result.view
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: kind
+        in: query
+        schema:
+          type: string
+          enum:
+          - exam
+          - term
+          - year
+        required: true
+      - name: period_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+        required: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultSheet'
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}/results/file:
+    get:
+      operationId: downloadResultSheet
+      summary: The result sheet as a spreadsheet
+      tags:
+      - Results
+      x-permission: result.export
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: kind
+        in: query
+        schema:
+          type: string
+          enum:
+          - exam
+          - term
+          - year
+        required: true
+      - name: period_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+        required: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}/report-cards:
+    get:
+      operationId: listReportCards
+      summary: Latest report cards of a section, for printing
+      tags:
+      - Results
+      x-permission: result.view
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: kind
+        in: query
+        schema:
+          type: string
+          enum:
+          - exam
+          - term
+          - year
+        required: true
+      - name: period_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+        required: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReportCard'
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/report-cards:
+    get:
+      operationId: listStudentReportCards
+      summary: All report cards of a student
+      tags:
+      - Results
+      x-permission: result.view
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReportCard'
+        default:
+          $ref: '#/components/responses/Error'
+  /report-cards/{report_card_id}:
+    get:
+      operationId: getReportCard
+      summary: One issue of a report card, with its calculation
+      tags:
+      - Results
+      x-permission: result.view
+      parameters:
+      - name: report_card_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCard'
+        default:
+          $ref: '#/components/responses/Error'
+  /report-cards/{report_card_id}/corrections:
+    post:
+      operationId: askCorrection
+      summary: Ask to correct something published
+      tags:
+      - Corrections
+      x-permission: result.correct
+      parameters:
+      - name: report_card_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorrectionCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Correction'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/result-corrections:
+    get:
+      operationId: listCorrections
+      summary: Requests, newest first
+      tags:
+      - Corrections
+      x-permission: result.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - waiting
+          - approved
+          - refused
+          - withdrawn
+      - name: student_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CorrectionPage'
+        default:
+          $ref: '#/components/responses/Error'
+  /result-corrections/{correction_id}/decision:
+    post:
+      operationId: decideCorrection
+      summary: Approve or refuse. Never by the person who asked
+      tags:
+      - Corrections
+      x-permission: result.approve
+      parameters:
+      - name: correction_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Correction'
+        default:
+          $ref: '#/components/responses/Error'
+  /result-corrections/{correction_id}/withdraw:
+    post:
+      operationId: withdrawCorrection
+      summary: Take back your own waiting request
+      tags:
+      - Corrections
+      x-permission: result.correct
+      parameters:
+      - name: correction_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Correction'
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: __Host-session
+  responses:
+    Error:
+      description: Refused
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    CardOptions:
+      type: object
+      properties:
+        marks:
+          type: boolean
+        grades:
+          type: boolean
+        attendance:
+          type: boolean
+        areas:
+          type: boolean
+        remarks:
+          type: boolean
+        ranks:
+          type: boolean
+      required:
+      - marks
+      - grades
+      - attendance
+      - areas
+      - remarks
+      - ranks
+      additionalProperties: false
+    ExamSettings:
+      type: object
+      properties:
+        school_id:
+          type: string
+          format: uuid
+        card:
+          $ref: '#/components/schemas/CardOptions'
+        ranks:
+          type: boolean
+          description: Calculate ranks and show them to staff
+        areas_required:
+          type: boolean
+        remarks_required:
+          type: boolean
+        version:
+          type: integer
+          description: 0 until first saved
+      required:
+      - school_id
+      - card
+      - ranks
+      - areas_required
+      - remarks_required
+      - version
+    ExamSettingsUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        card:
+          $ref: '#/components/schemas/CardOptions'
+        ranks:
+          type: boolean
+        areas_required:
+          type: boolean
+        remarks_required:
+          type: boolean
+      required:
+      - version
+      additionalProperties: false
+    Band:
+      type: object
+      properties:
+        grade:
+          type: string
+          minLength: 1
+          maxLength: 20
+        from_percent:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: The band reaches up to the next higher one
+        description:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 200
+      required:
+      - grade
+      - from_percent
+      - description
+      additionalProperties: false
+    GradingScale:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        school_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kind:
+          type: string
+          enum:
+          - scholastic
+          - co_scholastic
+        bands:
+          type: array
+          items:
+            $ref: '#/components/schemas/Band'
+          description: Highest first. For co-scholastic scales only the order matters
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        in_use:
+          type: boolean
+          description: Published results use it, so its bands cannot change
+        version:
+          type: integer
+      required:
+      - id
+      - school_id
+      - name
+      - kind
+      - bands
+      - status
+      - in_use
+      - version
+    GradingScaleCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        kind:
+          type: string
+          enum:
+          - scholastic
+          - co_scholastic
+        bands:
+          type: array
+          items:
+            $ref: '#/components/schemas/Band'
+          maxItems: 20
+          minItems: 1
+      required:
+      - name
+      - kind
+      - bands
+      additionalProperties: false
+    GradingScaleUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        bands:
+          type: array
+          items:
+            $ref: '#/components/schemas/Band'
+          maxItems: 20
+          minItems: 1
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+      required:
+      - version
+      additionalProperties: false
+    Area:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        school_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        version:
+          type: integer
+      required:
+      - id
+      - school_id
+      - name
+      - status
+      - version
+    AreaCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - name
+      additionalProperties: false
+    AreaUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+      required:
+      - version
+      additionalProperties: false
+    Exam:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        year_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        term_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        position:
+          type: integer
+        published_sections:
+          type: integer
+        version:
+          type: integer
+      required:
+      - id
+      - year_id
+      - name
+      - term_id
+      - starts_on
+      - ends_on
+      - position
+      - published_sections
+      - version
+    ExamCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        term_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - name
+      - starts_on
+      - ends_on
+      additionalProperties: false
+    ExamUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        term_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        position:
+          type: integer
+          minimum: 0
+      required:
+      - version
+      additionalProperties: false
+    Part:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        maximum:
+          type: integer
+          minimum: 1
+          maximum: 100000
+          description: Hundredths of a mark. 4550 means 45.50
+        id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        pass_mark:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 100000
+          description: Hundredths of a mark. 4550 means 45.50
+      required:
+      - name
+      - maximum
+      additionalProperties: false
+    PlanSubject:
+      type: object
+      properties:
+        class_subject_id:
+          type: string
+          format: uuid
+        counted:
+          type: boolean
+          description: False leaves the subject out of the total and of passing
+      required:
+      - class_subject_id
+      - counted
+      additionalProperties: false
+    PlanExam:
+      type: object
+      properties:
+        exam_id:
+          type: string
+          format: uuid
+        weight:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Of the year. 0 for an exam that does not count. The weights of a year add up to 100
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamSubject'
+          maxItems: 60
+      required:
+      - exam_id
+      - weight
+      - subjects
+      additionalProperties: false
+    ExamSubject:
+      type: object
+      properties:
+        class_subject_id:
+          type: string
+          format: uuid
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Part'
+          maxItems: 10
+          minItems: 1
+      required:
+      - class_subject_id
+      - parts
+      additionalProperties: false
+    TermWeight:
+      type: object
+      properties:
+        exam_id:
+          type: string
+          format: uuid
+        term_id:
+          type: string
+          format: uuid
+        percent:
+          type: number
+          description: Of the term, worked out from the weights of the year
+      required:
+      - exam_id
+      - term_id
+      - percent
+    Plan:
+      type: object
+      properties:
+        year_id:
+          type: string
+          format: uuid
+        class_id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        scale_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        area_scale_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        pass_percent:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Percent, at most two decimals
+        decimals:
+          type: integer
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanSubject'
+        exams:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanExam'
+        area_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        term_weights:
+          type: array
+          items:
+            $ref: '#/components/schemas/TermWeight'
+        affected_sheets:
+          type: integer
+          description: Mark sheets with marks that the change touches
+        published:
+          type: boolean
+        version:
+          type: integer
+          description: 0 until first saved
+      required:
+      - year_id
+      - class_id
+      - class_name
+      - scale_id
+      - area_scale_id
+      - pass_percent
+      - decimals
+      - subjects
+      - exams
+      - area_ids
+      - term_weights
+      - affected_sheets
+      - published
+      - version
+    PlanSave:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        scale_id:
+          type: string
+          format: uuid
+        pass_percent:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Percent, at most two decimals
+        decimals:
+          type: integer
+          minimum: 0
+          maximum: 2
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanSubject'
+          maxItems: 60
+          minItems: 1
+        exams:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanExam'
+          maxItems: 30
+          minItems: 1
+        area_scale_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        area_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 30
+          uniqueItems: true
+        affected_seen:
+          type: integer
+          minimum: 0
+          description: 'Required if mark sheets are affected: the number shown to the person'
+        preview:
+          type: boolean
+          default: false
+          description: Return the result without saving anything
+      required:
+      - version
+      - scale_id
+      - pass_percent
+      - decimals
+      - subjects
+      - exams
+      additionalProperties: false
+    PlanCopy:
+      type: object
+      properties:
+        to_year_id:
+          type: string
+          format: uuid
+        to_class_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+          minItems: 1
+          uniqueItems: true
+        preview:
+          type: boolean
+          default: false
+          description: Return the result without saving anything
+      required:
+      - to_year_id
+      - to_class_ids
+      additionalProperties: false
+    PlanCopyResult:
+      type: object
+      properties:
+        saved:
+          type: boolean
+        plans:
+          type: array
+          items:
+            $ref: '#/components/schemas/Plan'
+        left_out:
+          type: array
+          items:
+            type: string
+          description: Names of subjects and exams that the other class or year does not have
+      required:
+      - saved
+      - plans
+      - left_out
+    Paper:
+      type: object
+      properties:
+        class_subject_id:
+          type: string
+          format: uuid
+        'on':
+          type: string
+          format: date
+        starts_at:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        ends_at:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        title:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 200
+          description: Such as Practical
+        room:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 200
+      required:
+      - class_subject_id
+      - 'on'
+      - starts_at
+      - ends_at
+      additionalProperties: false
+    ClassPapers:
+      type: object
+      properties:
+        class_id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        papers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Paper'
+        days_off:
+          type: array
+          items:
+            type: string
+            format: date
+          description: Dates used that are not school days
+        version:
+          type: integer
+          description: 0 until first saved
+      required:
+      - class_id
+      - class_name
+      - papers
+      - days_off
+      - version
+    Timetable:
+      type: object
+      properties:
+        exam_id:
+          type: string
+          format: uuid
+        exam_name:
+          type: string
+        classes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassPapers'
+      required:
+      - exam_id
+      - exam_name
+      - classes
+    PapersSave:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        papers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Paper'
+          maxItems: 100
+      required:
+      - version
+      - papers
+      additionalProperties: false
+    SheetSummary:
+      type: object
+      properties:
+        exam_id:
+          type: string
+          format: uuid
+        exam_name:
+          type: string
+        section_id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        section_name:
+          type:
+          - string
+          - 'null'
+        class_subject_id:
+          type: string
+          format: uuid
+        subject_name:
+          type: string
+        status:
+          type: string
+          enum:
+          - not_started
+          - in_progress
+          - submitted
+        entered:
+          type: integer
+          description: Students with every part
+        students:
+          type: integer
+        teacher:
+          type:
+          - string
+          - 'null'
+        submitted_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        returned:
+          type: boolean
+          description: Returned to the teacher and not yet submitted again
+      required:
+      - exam_id
+      - exam_name
+      - section_id
+      - class_name
+      - section_name
+      - class_subject_id
+      - subject_name
+      - status
+      - entered
+      - students
+      - teacher
+      - submitted_at
+      - returned
+    Mark:
+      type: object
+      properties:
+        part_id:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum:
+          - mark
+          - absent
+          - exempt
+        value:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 100000
+          description: Only with state mark
+      required:
+      - part_id
+      - state
+      additionalProperties: false
+    SheetStudent:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        roll_number:
+          type:
+          - integer
+          - 'null'
+        marks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Mark'
+        version:
+          type: integer
+          description: 0 until marks are saved
+      required:
+      - student_id
+      - full_name
+      - roll_number
+      - marks
+      - version
+    SheetPart:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        maximum:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          description: Hundredths of a mark. 4550 means 45.50
+        pass_mark:
+          type:
+          - integer
+          - 'null'
+      required:
+      - id
+      - name
+      - maximum
+      - pass_mark
+    MarkSheet:
+      type: object
+      properties:
+        summary:
+          $ref: '#/components/schemas/SheetSummary'
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SheetPart'
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/SheetStudent'
+        return_note:
+          type:
+          - string
+          - 'null'
+        can:
+          type: array
+          items:
+            type: string
+            enum:
+            - enter
+            - submit
+            - return
+        version:
+          type: integer
+      required:
+      - summary
+      - parts
+      - students
+      - return_note
+      - can
+      - version
+    StudentMarks:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 0
+          description: As shown. A different one is refused for this student
+        marks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Mark'
+          maxItems: 10
+      required:
+      - student_id
+      - version
+      - marks
+      additionalProperties: false
+    MarksSave:
+      type: object
+      properties:
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentMarks'
+          maxItems: 500
+          minItems: 1
+      required:
+      - students
+      additionalProperties: false
+    SaveProblem:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          enum:
+          - changed
+          - above_maximum
+          - not_listed
+        part_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - student_id
+      - code
+      - part_id
+    SaveResult:
+      type: object
+      properties:
+        sheet:
+          $ref: '#/components/schemas/MarkSheet'
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaveProblem'
+          description: These students were not saved. All others were
+      required:
+      - sheet
+      - problems
+    Submit:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - version
+      additionalProperties: false
+    Return:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        note:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required:
+      - version
+      - note
+      additionalProperties: false
+    Change:
+      type: object
+      properties:
+        at:
+          type: string
+          format: date-time
+        by:
+          type: string
+        student_name:
+          type:
+          - string
+          - 'null'
+        part:
+          type:
+          - string
+          - 'null'
+        old:
+          type:
+          - string
+          - 'null'
+        new:
+          type:
+          - string
+          - 'null'
+        action:
+          type: string
+          enum:
+          - entered
+          - changed
+          - submitted
+          - returned
+          - corrected
+        note:
+          type:
+          - string
+          - 'null'
+      required:
+      - at
+      - by
+      - student_name
+      - part
+      - old
+      - new
+      - action
+      - note
+    ExtraStudent:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        section_id:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required:
+      - student_id
+      - section_id
+      - reason
+      additionalProperties: false
+    AreaGrade:
+      type: object
+      properties:
+        area_id:
+          type: string
+          format: uuid
+        grade:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 20
+      required:
+      - area_id
+      - grade
+      additionalProperties: false
+    StudentAssessment:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        roll_number:
+          type:
+          - integer
+          - 'null'
+        grades:
+          type: array
+          items:
+            $ref: '#/components/schemas/AreaGrade'
+        remark:
+          type:
+          - string
+          - 'null'
+        version:
+          type: integer
+      required:
+      - student_id
+      - full_name
+      - roll_number
+      - grades
+      - remark
+      - version
+    Assessments:
+      type: object
+      properties:
+        section_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - exam
+          - term
+          - year
+        period_id:
+          type: string
+          format: uuid
+        areas:
+          type: array
+          items:
+            $ref: '#/components/schemas/Area'
+        grades:
+          type: array
+          items:
+            type: string
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentAssessment'
+        published:
+          type: boolean
+      required:
+      - section_id
+      - kind
+      - period_id
+      - areas
+      - grades
+      - students
+      - published
+    StudentAssessmentSave:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 0
+        grades:
+          type: array
+          items:
+            $ref: '#/components/schemas/AreaGrade'
+          maxItems: 30
+        remark:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 500
+      required:
+      - student_id
+      - version
+      additionalProperties: false
+    AssessmentsSave:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - exam
+          - term
+          - year
+        period_id:
+          type: string
+          format: uuid
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentAssessmentSave'
+          maxItems: 500
+          minItems: 1
+      required:
+      - kind
+      - period_id
+      - students
+      additionalProperties: false
+    Progress:
+      type: object
+      properties:
+        exam_id:
+          type: string
+          format: uuid
+        sheets:
+          type: array
+          items:
+            $ref: '#/components/schemas/SheetSummary'
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/SectionProgress'
+      required:
+      - exam_id
+      - sheets
+      - sections
+    SectionProgress:
+      type: object
+      properties:
+        section_id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        section_name:
+          type:
+          - string
+          - 'null'
+        submitted:
+          type: integer
+        required:
+          type: integer
+        published_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - section_id
+      - class_name
+      - section_name
+      - submitted
+      - required
+      - published_at
+    PartResult:
+      type: object
+      properties:
+        name:
+          type: string
+        maximum:
+          type: integer
+          description: Hundredths
+        obtained:
+          type:
+          - integer
+          - 'null'
+          description: Hundredths. Null if absent or exempt
+        state:
+          type: string
+          enum:
+          - mark
+          - absent
+          - exempt
+      required:
+      - name
+      - maximum
+      - obtained
+      - state
+    ExamResult:
+      type: object
+      properties:
+        exam_name:
+          type: string
+        weight:
+          type: number
+          description: As used, after leaving out exams that do not apply
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartResult'
+        percent:
+          type:
+          - number
+          - 'null'
+      required:
+      - exam_name
+      - weight
+      - parts
+      - percent
+    SubjectResult:
+      type: object
+      properties:
+        class_subject_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        counted:
+          type: boolean
+        exams:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamResult'
+        percent:
+          type:
+          - number
+          - 'null'
+        grade:
+          type:
+          - string
+          - 'null'
+        passed:
+          type:
+          - boolean
+          - 'null'
+      required:
+      - class_subject_id
+      - name
+      - counted
+      - exams
+      - percent
+      - grade
+      - passed
+    AreaResult:
+      type: object
+      properties:
+        name:
+          type: string
+        grade:
+          type:
+          - string
+          - 'null'
+      required:
+      - name
+      - grade
+    Attendance:
+      type: object
+      properties:
+        attended:
+          type: number
+        held:
+          type: integer
+        percent:
+          type:
+          - number
+          - 'null'
+        until:
+          type: string
+          format: date
+      required:
+      - attended
+      - held
+      - percent
+      - until
+    ResultContent:
+      type: object
+      properties:
+        school_name:
+          type: string
+        campus_name:
+          type: string
+        year_name:
+          type: string
+        period_name:
+          type: string
+        full_name:
+          type: string
+        admission_number:
+          type: string
+        class_name:
+          type: string
+        section_name:
+          type:
+          - string
+          - 'null'
+        roll_number:
+          type:
+          - integer
+          - 'null'
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubjectResult'
+        percent:
+          type:
+          - number
+          - 'null'
+        grade:
+          type:
+          - string
+          - 'null'
+        passed:
+          type:
+          - boolean
+          - 'null'
+          description: Null if there is nothing to judge
+        rank:
+          type:
+          - integer
+          - 'null'
+          description: Null unless the school uses ranks
+        attendance:
+          anyOf:
+          - $ref: '#/components/schemas/Attendance'
+          - type: 'null'
+        areas:
+          type: array
+          items:
+            $ref: '#/components/schemas/AreaResult'
+        remark:
+          type:
+          - string
+          - 'null'
+        left_out:
+          type: array
+          items:
+            type: string
+          description: Exams before the student joined, or fully exempt
+      required:
+      - school_name
+      - campus_name
+      - year_name
+      - period_name
+      - full_name
+      - admission_number
+      - class_name
+      - section_name
+      - roll_number
+      - subjects
+      - percent
+      - grade
+      - passed
+      - rank
+      - attendance
+      - areas
+      - remark
+      - left_out
+    PreviewStudent:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        content:
+          $ref: '#/components/schemas/ResultContent'
+        notices:
+          type: array
+          items:
+            type: string
+            enum:
+            - not_passed
+            - absent
+            - exempt
+            - unusual
+            - area_missing
+            - remark_missing
+            - nothing_to_calculate
+      required:
+      - student_id
+      - content
+      - notices
+    Preview:
+      type: object
+      properties:
+        section_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - exam
+          - term
+          - year
+        period_id:
+          type: string
+          format: uuid
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreviewStudent'
+        missing:
+          type: array
+          items:
+            $ref: '#/components/schemas/SheetSummary'
+          description: Not empty means that publishing is refused
+        required_missing:
+          type: integer
+          description: Required areas and remarks that are missing
+        digest:
+          type: string
+          description: Send it back to publish exactly what was shown
+      required:
+      - section_id
+      - kind
+      - period_id
+      - students
+      - missing
+      - required_missing
+      - digest
+    Publish:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - exam
+          - term
+          - year
+        period_id:
+          type: string
+          format: uuid
+        digest:
+          type: string
+      required:
+      - kind
+      - period_id
+      - digest
+      additionalProperties: false
+    Publication:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        section_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - exam
+          - term
+          - year
+        period_id:
+          type: string
+          format: uuid
+        period_name:
+          type: string
+        students:
+          type: integer
+        by:
+          type: string
+        at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - section_id
+      - kind
+      - period_id
+      - period_name
+      - students
+      - by
+      - at
+    ReportCard:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        publication_id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          description: 1 is the first issue
+        latest:
+          type: boolean
+        issued_at:
+          type: string
+          format: date-time
+        content:
+          $ref: '#/components/schemas/ResultContent'
+        card:
+          $ref: '#/components/schemas/CardOptions'
+        open_correction:
+          type: boolean
+      required:
+      - id
+      - student_id
+      - publication_id
+      - revision
+      - latest
+      - issued_at
+      - content
+      - card
+      - open_correction
+    SheetSubject:
+      type: object
+      properties:
+        class_subject_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        average:
+          type:
+          - number
+          - 'null'
+        highest:
+          type:
+          - number
+          - 'null'
+        lowest:
+          type:
+          - number
+          - 'null'
+        passed:
+          type: integer
+        grades:
+          type: object
+          additionalProperties:
+            type: integer
+      required:
+      - class_subject_id
+      - name
+      - average
+      - highest
+      - lowest
+      - passed
+      - grades
+    ResultSheet:
+      type: object
+      properties:
+        publication:
+          $ref: '#/components/schemas/Publication'
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/SheetSubject'
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportCard'
+          description: Only the subjects that the person may see
+      required:
+      - publication
+      - subjects
+      - students
+    CorrectionCreate:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - mark
+          - area_grade
+          - remark
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+        part_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        state:
+          type: string
+          enum:
+          - mark
+          - absent
+          - exempt
+        value:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 100000
+          description: Hundredths of a mark. 4550 means 45.50
+        area_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        grade:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 20
+        remark:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 500
+      required:
+      - kind
+      - reason
+      additionalProperties: false
+    Correction:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        class_name:
+          type: string
+        subject:
+          type:
+          - string
+          - 'null'
+        what:
+          type: string
+        old:
+          type:
+          - string
+          - 'null'
+        new:
+          type:
+          - string
+          - 'null'
+        reason:
+          type: string
+        status:
+          type: string
+          enum:
+          - waiting
+          - approved
+          - refused
+          - withdrawn
+        asked_by:
+          type: string
+        asked_at:
+          type: string
+          format: date-time
+        decided_by:
+          type:
+          - string
+          - 'null'
+        decided_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        note:
+          type:
+          - string
+          - 'null'
+        cards:
+          type: integer
+          description: Report cards that would be issued again
+        may_decide:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - id
+      - student_id
+      - full_name
+      - class_name
+      - subject
+      - what
+      - old
+      - new
+      - reason
+      - status
+      - asked_by
+      - asked_at
+      - decided_by
+      - decided_at
+      - note
+      - cards
+      - may_decide
+      - version
+    CorrectionPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Correction'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - items
+      - next_cursor
+    Decision:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        approve:
+          type: boolean
+        note:
+          type:
+          - string
+          - 'null'
+          minLength: 3
+          maxLength: 500
+          description: Required to refuse
+      required:
+      - version
+      - approve
+      additionalProperties: false
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - code
+      - message
+      - request_id
+      - fields
