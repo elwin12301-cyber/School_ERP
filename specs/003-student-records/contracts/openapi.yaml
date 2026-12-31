@@ -1,0 +1,3575 @@
+openapi: 3.1.0
+info:
+  title: 'School ERP API: student records'
+  version: 1.0.0
+  description: |
+    The rules of the feature 001 contract apply to every operation here.
+
+    - `x-permission` values, what each lets a person see, and new error codes are in permissions.md.
+    - `student.view` alone reaches only the students whom the person teaches.
+    - Fields that the person may not see are null or empty. `can` tells which.
+    - Saves send the `version` they started from. An old version returns 409 with code `changed`.
+    - Items outside the person's view return 404, the same as missing items.
+    - Operations with `preview` do the same work and save nothing.
+servers:
+- url: https://{address}.platform.example.com/api/v1
+  variables:
+    address:
+      default: example-trust
+security:
+- session: []
+paths:
+  /students/search:
+    post:
+      operationId: searchStudents
+      summary: Find students, by name. A POST keeps names and phone numbers out of addresses and logs
+      tags:
+      - Students
+      x-permission: student.view
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentSearch'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentPage'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/students/check-duplicates:
+    post:
+      operationId: checkDuplicates
+      summary: Look for a student with the same name and date of birth
+      tags:
+      - Students
+      x-permission: student.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DuplicateCheck'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DuplicateResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/students:
+    post:
+      operationId: createStudent
+      summary: Add a student with guardians
+      tags:
+      - Students
+      x-permission: student.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}:
+    get:
+      operationId: getStudent
+      summary: What the person may see of one student
+      tags:
+      - Students
+      x-permission: student.view
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateStudent
+      summary: Change details of a student
+      tags:
+      - Students
+      x-permission: student.manage
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteStudent
+      summary: Delete a student who never had a place
+      tags:
+      - Students
+      x-permission: student.manage
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/restricted:
+    get:
+      operationId: getRestrictedDetails
+      summary: Restricted details. The viewing is recorded
+      tags:
+      - Students
+      x-permission: student.view_restricted
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Restricted'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: setRestrictedDetails
+      summary: Change restricted details. Also needs student.view_restricted
+      tags:
+      - Students
+      x-permission: student.manage
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestrictedUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Restricted'
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/photo:
+    get:
+      operationId: getStudentPhoto
+      summary: The photograph
+      tags:
+      - Students
+      x-permission: student.view
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: setStudentPhoto
+      summary: Add or replace the photograph
+      tags:
+      - Students
+      x-permission: student.manage
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhotoUpload'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoState'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteStudentPhoto
+      summary: Remove the photograph
+      tags:
+      - Students
+      x-permission: student.manage
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /guardians/search:
+    post:
+      operationId: searchGuardians
+      summary: Find a guardian of another child, first 20
+      tags:
+      - Guardians
+      x-permission: student.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuardianSearch'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GuardianMatch'
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/guardians:
+    post:
+      operationId: addGuardian
+      summary: Add a new or existing guardian to a student
+      tags:
+      - Guardians
+      x-permission: student.manage
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuardianLinkInput'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuardianLink'
+        default:
+          $ref: '#/components/responses/Error'
+  /guardians/{guardian_id}:
+    patch:
+      operationId: updateGuardian
+      summary: Change a guardian, for all their children
+      tags:
+      - Guardians
+      x-permission: student.manage
+      parameters:
+      - name: guardian_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuardianUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guardian'
+        default:
+          $ref: '#/components/responses/Error'
+  /guardian-links/{link_id}:
+    patch:
+      operationId: updateGuardianLink
+      summary: Change the relationship or contact role
+      tags:
+      - Guardians
+      x-permission: student.manage
+      parameters:
+      - name: link_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuardianLinkUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuardianLink'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: removeGuardian
+      summary: Remove a guardian from a student
+      tags:
+      - Guardians
+      x-permission: student.manage
+      parameters:
+      - name: link_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/next-admission-number:
+    get:
+      operationId: getNextAdmissionNumber
+      summary: The number that would be given now
+      tags:
+      - Admissions
+      x-permission: student.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NextNumber'
+        default:
+          $ref: '#/components/responses/Error'
+  /admissions/{admission_id}:
+    patch:
+      operationId: updateAdmission
+      summary: Change number, joining date, campus or house
+      tags:
+      - Admissions
+      x-permission: student.manage
+      parameters:
+      - name: admission_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdmissionUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admission'
+        default:
+          $ref: '#/components/responses/Error'
+  /admissions/{admission_id}/leaving:
+    post:
+      operationId: recordLeaving
+      summary: Record the last day and reason
+      tags:
+      - Admissions
+      x-permission: student.enrol
+      parameters:
+      - name: admission_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Leaving'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admission'
+        default:
+          $ref: '#/components/responses/Error'
+  /admissions/{admission_id}/leaving/cancel:
+    post:
+      operationId: cancelLeaving
+      summary: Undo a leaving recorded by mistake
+      tags:
+      - Admissions
+      x-permission: student.enrol
+      parameters:
+      - name: admission_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeavingCancel'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admission'
+        default:
+          $ref: '#/components/responses/Error'
+  /admissions/{admission_id}/transfer-certificate:
+    put:
+      operationId: setTransferCertificate
+      summary: Record the certificate that the school issued
+      tags:
+      - Admissions
+      x-permission: student.enrol
+      parameters:
+      - name: admission_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferCertificateInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admission'
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/admissions:
+    post:
+      operationId: readmitStudent
+      summary: A former student returns
+      tags:
+      - Admissions
+      x-permission: student.enrol
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Readmission'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/transfer:
+    post:
+      operationId: transferStudent
+      summary: Move to another school of the organization
+      tags:
+      - Admissions
+      x-permission: student.enrol
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchoolTransfer'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}/students:
+    get:
+      operationId: listSectionStudents
+      summary: The list of a section on a date
+      tags:
+      - Places in classes
+      x-permission: student.view
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: 'on'
+        in: query
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SectionList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: enrolStudents
+      summary: Give several students a place, all or none
+      tags:
+      - Places in classes
+      x-permission: student.enrol
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Enrol'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SectionList'
+        default:
+          $ref: '#/components/responses/Error'
+  /enrolments/{enrolment_id}/move:
+    post:
+      operationId: moveStudent
+      summary: Move to another section of the year from a date
+      tags:
+      - Places in classes
+      x-permission: student.enrol
+      parameters:
+      - name: enrolment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Move'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Place'
+        default:
+          $ref: '#/components/responses/Error'
+  /enrolments/{enrolment_id}:
+    patch:
+      operationId: updatePlace
+      summary: Change the roll number or first day
+      tags:
+      - Places in classes
+      x-permission: student.enrol
+      parameters:
+      - name: enrolment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlaceUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Place'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: removePlace
+      summary: Remove a place that starts today or later
+      tags:
+      - Places in classes
+      x-permission: student.enrol
+      parameters:
+      - name: enrolment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}/roll-numbers:
+    post:
+      operationId: giveRollNumbers
+      summary: Number the present students of a section, or preview it
+      tags:
+      - Places in classes
+      x-permission: student.enrol
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RollNumbers'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RollNumber'
+        default:
+          $ref: '#/components/responses/Error'
+  /enrolments/{enrolment_id}/choices:
+    get:
+      operationId: getChoices
+      summary: Subjects chosen and offered
+      tags:
+      - Places in classes
+      x-permission: student.view_personal
+      parameters:
+      - name: enrolment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Choices'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: setChoices
+      summary: Record the combination and optional subjects
+      tags:
+      - Places in classes
+      x-permission: student.enrol
+      parameters:
+      - name: enrolment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChoicesUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Choices'
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}/promotion:
+    get:
+      operationId: getPromotionPlan
+      summary: Proposals for the next year
+      tags:
+      - Places in classes
+      x-permission: student.enrol
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: to_year_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+        required: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PromotionPlan'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: promoteStudents
+      summary: Save the decisions for a section, or preview them
+      tags:
+      - Places in classes
+      x-permission: student.enrol
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Promotion'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PromotionResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /campuses/{campus_id}/student-imports/template:
+    get:
+      operationId: getImportTemplate
+      summary: The file to fill in
+      tags:
+      - Import and download
+      x-permission: student.import
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /campuses/{campus_id}/student-imports:
+    get:
+      operationId: listImports
+      summary: Recent imports, newest first
+      tags:
+      - Import and download
+      x-permission: student.import
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Import'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: startImport
+      summary: Upload a file and check it in the background
+      tags:
+      - Import and download
+      x-permission: student.import
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImportUpload'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Import'
+        default:
+          $ref: '#/components/responses/Error'
+  /student-imports/{import_id}:
+    get:
+      operationId: getImport
+      summary: Progress, problems and proposed matches
+      tags:
+      - Import and download
+      x-permission: student.import
+      parameters:
+      - name: import_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Import'
+        default:
+          $ref: '#/components/responses/Error'
+  /student-imports/{import_id}/confirm:
+    post:
+      operationId: confirmImport
+      summary: Save everything in the file, in the background
+      tags:
+      - Import and download
+      x-permission: student.import
+      parameters:
+      - name: import_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportConfirm'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Import'
+        default:
+          $ref: '#/components/responses/Error'
+  /student-imports/{import_id}/cancel:
+    post:
+      operationId: cancelImport
+      summary: Give up an import and delete its file
+      tags:
+      - Import and download
+      x-permission: student.import
+      parameters:
+      - name: import_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /students/export:
+    post:
+      operationId: exportStudents
+      summary: Download a list, up to 10,000 students. Needs a recent confirmation of identity
+      tags:
+      - Import and download
+      x-permission: student.export
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Export'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/documents:
+    get:
+      operationId: listDocuments
+      summary: Documents of a student
+      tags:
+      - Documents and consents
+      x-permission: student.view_restricted
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Document'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addDocument
+      summary: Scan and store a document. Also needs student.view_restricted
+      tags:
+      - Documents and consents
+      x-permission: student.manage
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentUpload'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        default:
+          $ref: '#/components/responses/Error'
+  /student-documents/{document_id}/file:
+    get:
+      operationId: downloadDocument
+      summary: The file. The viewing is recorded
+      tags:
+      - Documents and consents
+      x-permission: student.view_restricted
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /student-documents/{document_id}:
+    delete:
+      operationId: deleteDocument
+      summary: Delete a document. Also needs student.view_restricted
+      tags:
+      - Documents and consents
+      x-permission: student.manage
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/consents:
+    get:
+      operationId: listConsents
+      summary: Privacy notice and consents, present state and history
+      tags:
+      - Documents and consents
+      x-permission: student.view_personal
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consents'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: recordConsent
+      summary: Record a notice received, or a consent given or withdrawn
+      tags:
+      - Documents and consents
+      x-permission: student.manage
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consents'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/consent-purposes:
+    get:
+      operationId: listConsentPurposes
+      summary: Purposes defined by the school
+      tags:
+      - Documents and consents
+      x-permission: student.view_personal
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConsentPurpose'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createConsentPurpose
+      summary: Add a purpose
+      tags:
+      - Documents and consents
+      x-permission: student.settings
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentPurposeCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentPurpose'
+        default:
+          $ref: '#/components/responses/Error'
+  /consent-purposes/{purpose_id}:
+    patch:
+      operationId: updateConsentPurpose
+      summary: Change a purpose, or stop using it
+      tags:
+      - Documents and consents
+      x-permission: student.settings
+      parameters:
+      - name: purpose_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentPurposeUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentPurpose'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/student-settings:
+    get:
+      operationId: getStudentSettings
+      summary: Number pattern and details for government reporting
+      tags:
+      - Student settings and houses
+      x-permission: student.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentSettings'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateStudentSettings
+      summary: Change them
+      tags:
+      - Student settings and houses
+      x-permission: student.settings
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentSettingsUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentSettings'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/houses:
+    get:
+      operationId: listHouses
+      summary: Houses by name
+      tags:
+      - Student settings and houses
+      x-permission: student.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/House'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createHouse
+      summary: Add a house
+      tags:
+      - Student settings and houses
+      x-permission: student.settings
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HouseCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/House'
+        default:
+          $ref: '#/components/responses/Error'
+  /houses/{house_id}:
+    patch:
+      operationId: updateHouse
+      summary: Rename, deactivate or reactivate
+      tags:
+      - Student settings and houses
+      x-permission: student.settings
+      parameters:
+      - name: house_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HouseUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/House'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteHouse
+      summary: Delete a house nobody was in
+      tags:
+      - Student settings and houses
+      x-permission: student.settings
+      parameters:
+      - name: house_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}/houses:
+    post:
+      operationId: shareOutHouses
+      summary: Share the students of a section between the houses, or preview it
+      tags:
+      - Student settings and houses
+      x-permission: student.manage
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HouseShare'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HouseShareResult'
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: __Host-session
+  responses:
+    Error:
+      description: Refused
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Person:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+      required:
+      - id
+      - full_name
+    Place:
+      type: object
+      description: 'An enrolment: one place in one section between two dates'
+      properties:
+        id:
+          type: string
+          format: uuid
+        admission_id:
+          type: string
+          format: uuid
+        year_id:
+          type: string
+          format: uuid
+        year_name:
+          type: string
+        section_id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        section_name:
+          type:
+          - string
+          - 'null'
+        campus_id:
+          type: string
+          format: uuid
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        roll_number:
+          type:
+          - integer
+          - 'null'
+        version:
+          type: integer
+      required:
+      - id
+      - admission_id
+      - year_id
+      - year_name
+      - section_id
+      - class_name
+      - section_name
+      - campus_id
+      - starts_on
+      - ends_on
+      - roll_number
+      - version
+    MainContact:
+      type: object
+      properties:
+        full_name:
+          type: string
+        relationship:
+          type: string
+          enum:
+          - mother
+          - father
+          - grandparent
+          - sibling
+          - relative
+          - legal_guardian
+          - other
+        phone:
+          type:
+          - string
+          - 'null'
+      required:
+      - full_name
+      - relationship
+      - phone
+    StudentSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        photo:
+          type:
+          - string
+          - 'null'
+          description: Changes when the photograph does. Null without one
+        status:
+          type: string
+          enum:
+          - upcoming
+          - present
+          - former
+        school_id:
+          type: string
+          format: uuid
+        campus_id:
+          type: string
+          format: uuid
+        admission_number:
+          type: string
+        place:
+          anyOf:
+          - $ref: '#/components/schemas/Place'
+          - type: 'null'
+        house_name:
+          type:
+          - string
+          - 'null'
+        birthday:
+          type:
+          - string
+          - 'null'
+          description: Month and day as MM-DD. Null unless the person may see it
+        main_contact:
+          anyOf:
+          - $ref: '#/components/schemas/MainContact'
+          - type: 'null'
+          description: Null unless the person may see contacts
+        incomplete:
+          type: boolean
+          description: No guardian has a phone number. Always false for people who may not see contacts
+      required:
+      - id
+      - full_name
+      - photo
+      - status
+      - school_id
+      - campus_id
+      - admission_number
+      - place
+      - house_name
+      - birthday
+      - main_contact
+      - incomplete
+    StudentPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentSummary'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - items
+      - next_cursor
+    StudentSearch:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 2
+          maxLength: 100
+          description: Part of a name, an admission number or, for those who may see contacts, a guardian name or
+            phone number
+        school_id:
+          type: string
+          format: uuid
+        campus_id:
+          type: string
+          format: uuid
+        year_id:
+          type: string
+          format: uuid
+        class_id:
+          type: string
+          format: uuid
+        section_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - upcoming
+          - present
+          - former
+        without_place:
+          type: boolean
+          description: Only students with no place in the year given by year_id
+        incomplete:
+          type: boolean
+        cursor:
+          type: string
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      additionalProperties: false
+    Personal:
+      type: object
+      properties:
+        born_on:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum:
+          - female
+          - male
+          - other
+          - not_stated
+        mother_tongue:
+          type:
+          - string
+          - 'null'
+        nationality:
+          type:
+          - string
+          - 'null'
+        previous_school:
+          type:
+          - string
+          - 'null'
+      required:
+      - born_on
+      - gender
+      - mother_tongue
+      - nationality
+      - previous_school
+    Guardian:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        phone:
+          type:
+          - string
+          - 'null'
+        other_phone:
+          type:
+          - string
+          - 'null'
+        email:
+          type:
+          - string
+          - 'null'
+        address:
+          type:
+          - string
+          - 'null'
+        occupation:
+          type:
+          - string
+          - 'null'
+        language:
+          type:
+          - string
+          - 'null'
+        version:
+          type: integer
+      required:
+      - id
+      - full_name
+      - phone
+      - other_phone
+      - email
+      - address
+      - occupation
+      - language
+      - version
+    GuardianLink:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        guardian:
+          $ref: '#/components/schemas/Guardian'
+        relationship:
+          type: string
+          enum:
+          - mother
+          - father
+          - grandparent
+          - sibling
+          - relative
+          - legal_guardian
+          - other
+        is_main:
+          type: boolean
+        is_emergency:
+          type: boolean
+        shared_with:
+          type: integer
+          description: How many other students have this guardian
+        version:
+          type: integer
+      required:
+      - id
+      - guardian
+      - relationship
+      - is_main
+      - is_emergency
+      - shared_with
+      - version
+    Contacts:
+      type: object
+      properties:
+        address:
+          type:
+          - string
+          - 'null'
+        guardians:
+          type: array
+          items:
+            $ref: '#/components/schemas/GuardianLink'
+      required:
+      - address
+      - guardians
+    Admission:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        school_id:
+          type: string
+          format: uuid
+        school_name:
+          type: string
+        campus_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        number:
+          type:
+          - string
+          - 'null'
+        joined_on:
+          type: string
+          format: date
+        last_day:
+          type:
+          - string
+          - 'null'
+          format: date
+        status:
+          type: string
+          enum:
+          - upcoming
+          - present
+          - former
+        house_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        leaving_reason:
+          type:
+          - string
+          - 'null'
+          enum:
+          - completed
+          - other_school
+          - moved_away
+          - other
+        leaving_note:
+          type:
+          - string
+          - 'null'
+        certificate:
+          anyOf:
+          - $ref: '#/components/schemas/TransferCertificate'
+          - type: 'null'
+        other_school:
+          type: boolean
+          description: An admission at a school the person has no access to. Only its school and dates are filled
+            in
+        version:
+          type: integer
+      required:
+      - id
+      - school_id
+      - school_name
+      - campus_id
+      - number
+      - joined_on
+      - last_day
+      - status
+      - house_id
+      - leaving_reason
+      - leaving_note
+      - certificate
+      - other_school
+      - version
+    TransferCertificate:
+      type: object
+      properties:
+        number:
+          type: string
+        issued_on:
+          type: string
+          format: date
+        document_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Null without a copy, or for people who may not see documents
+      required:
+      - number
+      - issued_on
+      - document_id
+    Student:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        photo:
+          type:
+          - string
+          - 'null'
+        status:
+          type: string
+          enum:
+          - upcoming
+          - present
+          - former
+        birthday:
+          type:
+          - string
+          - 'null'
+        place:
+          anyOf:
+          - $ref: '#/components/schemas/Place'
+          - type: 'null'
+        admission_number:
+          type: string
+        personal:
+          anyOf:
+          - $ref: '#/components/schemas/Personal'
+          - type: 'null'
+          description: Null unless the person may see personal details
+        contacts:
+          anyOf:
+          - $ref: '#/components/schemas/Contacts'
+          - type: 'null'
+          description: Null unless the person may see contacts
+        admissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Admission'
+          description: Empty unless the person may see personal details
+        places:
+          type: array
+          items:
+            $ref: '#/components/schemas/Place'
+          description: Every place at schools in scope. Empty unless the person may see personal details
+        earlier_only:
+          type: boolean
+          description: The student has since joined another school. The details are those kept on leaving, and cannot
+            be changed
+        can:
+          type: array
+          items:
+            type: string
+            enum:
+            - see_personal
+            - see_contacts
+            - see_restricted
+            - change
+            - enrol
+          description: What the person may do with this student
+        version:
+          type: integer
+      required:
+      - id
+      - full_name
+      - photo
+      - status
+      - birthday
+      - place
+      - admission_number
+      - personal
+      - contacts
+      - admissions
+      - places
+      - earlier_only
+      - can
+      - version
+    GuardianInput:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        phone:
+          type: string
+          minLength: 6
+          maxLength: 20
+          description: An Indian mobile or landline number, or one starting with + and a country code
+        other_phone:
+          type:
+          - string
+          - 'null'
+          minLength: 6
+          maxLength: 20
+          description: An Indian mobile or landline number, or one starting with + and a country code
+        email:
+          type:
+          - string
+          - 'null'
+          format: email
+          maxLength: 254
+        address:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 500
+        occupation:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 100
+        language:
+          type:
+          - string
+          - 'null'
+          enum:
+          - en
+          - ta
+          - hi
+          - te
+          - kn
+          - ml
+          - mr
+          - bn
+          - gu
+          - pa
+          - ur
+      required:
+      - full_name
+      - phone
+      additionalProperties: false
+    GuardianLinkInput:
+      type: object
+      properties:
+        relationship:
+          type: string
+          enum:
+          - mother
+          - father
+          - grandparent
+          - sibling
+          - relative
+          - legal_guardian
+          - other
+        guardian_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: An existing guardian. Exactly one of guardian_id and guardian is given
+        guardian:
+          anyOf:
+          - $ref: '#/components/schemas/GuardianInput'
+          - type: 'null'
+        is_main:
+          type: boolean
+        is_emergency:
+          type: boolean
+      required:
+      - relationship
+      additionalProperties: false
+    GuardianUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        phone:
+          type: string
+          minLength: 6
+          maxLength: 20
+          description: An Indian mobile or landline number, or one starting with + and a country code
+        other_phone:
+          type:
+          - string
+          - 'null'
+          minLength: 6
+          maxLength: 20
+          description: An Indian mobile or landline number, or one starting with + and a country code
+        email:
+          type:
+          - string
+          - 'null'
+          format: email
+          maxLength: 254
+        address:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 500
+        occupation:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 100
+        language:
+          type:
+          - string
+          - 'null'
+          enum:
+          - en
+          - ta
+          - hi
+          - te
+          - kn
+          - ml
+          - mr
+          - bn
+          - gu
+          - pa
+          - ur
+      required:
+      - version
+      additionalProperties: false
+    GuardianLinkUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        relationship:
+          type: string
+          enum:
+          - mother
+          - father
+          - grandparent
+          - sibling
+          - relative
+          - legal_guardian
+          - other
+        is_main:
+          type: boolean
+          description: Only true is accepted. The earlier main contact stops being it
+        is_emergency:
+          type: boolean
+      required:
+      - version
+      additionalProperties: false
+    GuardianSearch:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 3
+          maxLength: 100
+        school_id:
+          type: string
+          format: uuid
+      required:
+      - text
+      additionalProperties: false
+    GuardianMatch:
+      type: object
+      properties:
+        guardian:
+          $ref: '#/components/schemas/Guardian'
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/Person'
+          description: Children in the scope of the person asking
+      required:
+      - guardian
+      - students
+    StudentCreate:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        born_on:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum:
+          - female
+          - male
+          - other
+          - not_stated
+        joined_on:
+          type: string
+          format: date
+        campus_id:
+          type: string
+          format: uuid
+        guardians:
+          type: array
+          items:
+            $ref: '#/components/schemas/GuardianLinkInput'
+          minItems: 1
+          maxItems: 6
+        admission_number:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 30
+          description: Null takes the next number
+        address:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 500
+        mother_tongue:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 50
+        nationality:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 50
+        previous_school:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 200
+        section_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Also gives a place from the joining date. Needs student.enrol
+        confirm_duplicate:
+          type: boolean
+          default: false
+          description: The person was warned of a possible duplicate
+      required:
+      - full_name
+      - born_on
+      - gender
+      - joined_on
+      - campus_id
+      - guardians
+      additionalProperties: false
+    StudentUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        born_on:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum:
+          - female
+          - male
+          - other
+          - not_stated
+        address:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 500
+        mother_tongue:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 50
+        nationality:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 50
+        previous_school:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 200
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+          description: Required to change the name, date of birth or gender
+      required:
+      - version
+      additionalProperties: false
+    DuplicateCheck:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        born_on:
+          type: string
+          format: date
+      required:
+      - full_name
+      - born_on
+      additionalProperties: false
+    DuplicateResult:
+      type: object
+      properties:
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentSummary'
+          description: Matches the person may see
+        others:
+          type: boolean
+          description: A match exists that the person may not see. Nothing more is told
+      required:
+      - students
+      - others
+    Restricted:
+      type: object
+      properties:
+        contact_note:
+          type:
+          - string
+          - 'null'
+          description: Who must not contact or collect the child
+        pen:
+          type:
+          - string
+          - 'null'
+        apaar_id:
+          type:
+          - string
+          - 'null'
+        social_category:
+          type:
+          - string
+          - 'null'
+        offered:
+          type: array
+          items:
+            type: string
+            enum:
+            - pen
+            - apaar_id
+            - social_category
+          description: Details this school has turned on. The others are always null
+        version:
+          type: integer
+          description: 0 until something is recorded
+      required:
+      - contact_note
+      - pen
+      - apaar_id
+      - social_category
+      - offered
+      - version
+    RestrictedUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        contact_note:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 1000
+        pen:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 20
+        apaar_id:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 20
+        social_category:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 50
+      required:
+      - version
+      additionalProperties: false
+    PhotoUpload:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: PNG, JPEG or WebP, up to 5 MB
+      required:
+      - file
+    PhotoState:
+      type: object
+      properties:
+        photo:
+          type: string
+      required:
+      - photo
+    NextNumber:
+      type: object
+      properties:
+        number:
+          type: string
+      required:
+      - number
+    AdmissionUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        number:
+          type: string
+          minLength: 1
+          maxLength: 30
+        joined_on:
+          type: string
+          format: date
+        campus_id:
+          type: string
+          format: uuid
+          description: Only while the student has no place today
+        house_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+          description: Required to change the number
+      required:
+      - version
+      additionalProperties: false
+    Leaving:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        last_day:
+          type: string
+          format: date
+        reason:
+          type: string
+          enum:
+          - completed
+          - other_school
+          - moved_away
+          - other
+        note:
+          type:
+          - string
+          - 'null'
+          minLength: 3
+          maxLength: 500
+      required:
+      - version
+      - last_day
+      - reason
+      additionalProperties: false
+    LeavingCancel:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required:
+      - version
+      - reason
+      additionalProperties: false
+    TransferCertificateInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        number:
+          type: string
+          minLength: 1
+          maxLength: 30
+        issued_on:
+          type: string
+          format: date
+        document_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+          description: Required to change a recorded certificate
+      required:
+      - version
+      - number
+      - issued_on
+      additionalProperties: false
+    Readmission:
+      type: object
+      properties:
+        campus_id:
+          type: string
+          format: uuid
+        joined_on:
+          type: string
+          format: date
+        admission_number:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 30
+      required:
+      - campus_id
+      - joined_on
+      additionalProperties: false
+    SchoolTransfer:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          description: Of the present admission
+        last_day:
+          type: string
+          format: date
+        campus_id:
+          type: string
+          format: uuid
+          description: A campus of another school of the organization
+        joined_on:
+          type: string
+          format: date
+        admission_number:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 30
+        note:
+          type:
+          - string
+          - 'null'
+          minLength: 3
+          maxLength: 500
+      required:
+      - version
+      - last_day
+      - campus_id
+      - joined_on
+      additionalProperties: false
+    SectionList:
+      type: object
+      properties:
+        section_id:
+          type: string
+          format: uuid
+        'on':
+          type: string
+          format: date
+        capacity:
+          type:
+          - integer
+          - 'null'
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentSummary'
+        needs_choices:
+          type: integer
+          description: Students whose optional subjects are not recorded, though the class has some
+      required:
+      - section_id
+      - 'on'
+      - capacity
+      - students
+      - needs_choices
+    Enrol:
+      type: object
+      properties:
+        student_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+          minItems: 1
+          maxItems: 200
+        starts_on:
+          type: string
+          format: date
+        over_capacity:
+          type: boolean
+          default: false
+          description: The person was warned that the section is full
+      required:
+      - student_ids
+      - starts_on
+      additionalProperties: false
+    Move:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        section_id:
+          type: string
+          format: uuid
+        starts_on:
+          type: string
+          format: date
+        over_capacity:
+          type: boolean
+          default: false
+      required:
+      - version
+      - section_id
+      - starts_on
+      additionalProperties: false
+    PlaceUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        roll_number:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 9999
+        starts_on:
+          type: string
+          format: date
+      required:
+      - version
+      additionalProperties: false
+    RollNumbers:
+      type: object
+      properties:
+        order:
+          type: string
+          enum:
+          - name
+          - admission_number
+        preview:
+          type: boolean
+          default: false
+          description: Return the result without saving anything
+      required:
+      - order
+      additionalProperties: false
+    RollNumber:
+      type: object
+      properties:
+        enrolment_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        roll_number:
+          type: integer
+        before:
+          type:
+          - integer
+          - 'null'
+      required:
+      - enrolment_id
+      - full_name
+      - roll_number
+      - before
+    Choices:
+      type: object
+      properties:
+        enrolment_id:
+          type: string
+          format: uuid
+        combination_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        class_subject_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Optional subjects chosen besides the combination
+        subjects:
+          type: array
+          items:
+            type: string
+          description: Every subject the student takes
+        offered:
+          $ref: '#/components/schemas/ChoicesOffered'
+        version:
+          type: integer
+          description: 0 until a choice is recorded
+      required:
+      - enrolment_id
+      - combination_id
+      - class_subject_ids
+      - subjects
+      - offered
+      - version
+    ChoicesOffered:
+      type: object
+      properties:
+        combinations:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedItem'
+        optional_subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedItem'
+      required:
+      - combinations
+      - optional_subjects
+    NamedItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    ChoicesUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        class_subject_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+        combination_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - version
+      - class_subject_ids
+      additionalProperties: false
+    PromotionPlan:
+      type: object
+      properties:
+        section_id:
+          type: string
+          format: uuid
+        to_year_id:
+          type: string
+          format: uuid
+        last_class:
+          type: boolean
+          description: No later class of the same board exists
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/PromotionProposal'
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/PromotionSection'
+          description: Sections of the next year that the person may use
+      required:
+      - section_id
+      - to_year_id
+      - last_class
+      - students
+      - sections
+    PromotionProposal:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        enrolment_id:
+          type: string
+          format: uuid
+        decision:
+          type:
+          - string
+          - 'null'
+          enum:
+          - promote
+          - repeat
+          - not_continue
+          description: Null when already decided
+        section_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        decided:
+          anyOf:
+          - $ref: '#/components/schemas/Place'
+          - type: 'null'
+          description: The place already given in the next year
+        leaves_on:
+          type:
+          - string
+          - 'null'
+          format: date
+      required:
+      - student_id
+      - full_name
+      - enrolment_id
+      - decision
+      - section_id
+      - decided
+      - leaves_on
+    PromotionSection:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        section_name:
+          type:
+          - string
+          - 'null'
+        campus_id:
+          type: string
+          format: uuid
+        is_next_class:
+          type: boolean
+        is_same_class:
+          type: boolean
+        capacity:
+          type:
+          - integer
+          - 'null'
+        students:
+          type: integer
+          description: Already placed
+      required:
+      - id
+      - class_name
+      - section_name
+      - campus_id
+      - is_next_class
+      - is_same_class
+      - capacity
+      - students
+    PromotionDecision:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        decision:
+          type: string
+          enum:
+          - promote
+          - repeat
+          - not_continue
+        section_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Required unless the student does not continue
+        leaving_reason:
+          type:
+          - string
+          - 'null'
+          enum:
+          - completed
+          - other_school
+          - moved_away
+          - other
+          description: Required when the student does not continue
+      required:
+      - student_id
+      - decision
+      additionalProperties: false
+    Promotion:
+      type: object
+      properties:
+        to_year_id:
+          type: string
+          format: uuid
+        decisions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PromotionDecision'
+          minItems: 1
+          maxItems: 500
+        preview:
+          type: boolean
+          default: false
+          description: Return the result without saving anything
+      required:
+      - to_year_id
+      - decisions
+      additionalProperties: false
+    PromotionProblem:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+      required:
+      - student_id
+      - code
+    PromotionResult:
+      type: object
+      properties:
+        saved:
+          type: boolean
+        promoted:
+          type: integer
+        repeated:
+          type: integer
+        not_continuing:
+          type: integer
+        undecided:
+          type: integer
+        full_sections:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Sections that go over their capacity
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/PromotionProblem'
+      required:
+      - saved
+      - promoted
+      - repeated
+      - not_continuing
+      - undecided
+      - full_sections
+      - problems
+    ImportUpload:
+      type: object
+      properties:
+        year_id:
+          type: string
+          format: uuid
+        file:
+          type: string
+          format: binary
+          description: An .xlsx file up to 10 MB
+      required:
+      - year_id
+      - file
+    Import:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        campus_id:
+          type: string
+          format: uuid
+        year_id:
+          type: string
+          format: uuid
+        file_name:
+          type: string
+        status:
+          type: string
+          enum:
+          - checking
+          - problems
+          - ready
+          - saving
+          - saved
+          - cancelled
+          - expired
+          - failed
+        rows:
+          type:
+          - integer
+          - 'null'
+        students:
+          type:
+          - integer
+          - 'null'
+        guardians:
+          type:
+          - integer
+          - 'null'
+        places:
+          type:
+          - integer
+          - 'null'
+        problem_count:
+          type:
+          - integer
+          - 'null'
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportProblem'
+          description: The first 500
+        left_out:
+          type: array
+          items:
+            type: integer
+          description: Rows of students who already exist
+        shared_guardians:
+          type: array
+          items:
+            $ref: '#/components/schemas/SharedGuardian'
+        started_by:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        version:
+          type: integer
+      required:
+      - id
+      - campus_id
+      - year_id
+      - file_name
+      - status
+      - rows
+      - students
+      - guardians
+      - places
+      - problem_count
+      - problems
+      - left_out
+      - shared_guardians
+      - started_by
+      - created_at
+      - version
+    ImportProblem:
+      type: object
+      properties:
+        row:
+          type: integer
+          description: 0 for a problem with the whole file
+        column:
+          type:
+          - string
+          - 'null'
+        code:
+          type: string
+      required:
+      - row
+      - column
+      - code
+    SharedGuardian:
+      type: object
+      properties:
+        key:
+          type: string
+        full_name:
+          type: string
+        phone:
+          type: string
+        rows:
+          type: array
+          items:
+            type: integer
+        existing:
+          type: boolean
+          description: The guardian is already recorded
+      required:
+      - key
+      - full_name
+      - phone
+      - rows
+      - existing
+    ImportConfirm:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        separate:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+          description: Keys of proposed matches that are different people
+      required:
+      - version
+      - separate
+      additionalProperties: false
+    Export:
+      type: object
+      properties:
+        filter:
+          $ref: '#/components/schemas/StudentSearch'
+        columns:
+          type: array
+          items:
+            type: string
+            enum:
+            - admission_number
+            - class
+            - section
+            - roll_number
+            - status
+            - joined_on
+            - house
+            - born_on
+            - gender
+            - mother_tongue
+            - nationality
+            - previous_school
+            - address
+            - guardians
+            - pen
+            - apaar_id
+            - social_category
+          minItems: 1
+          uniqueItems: true
+      required:
+      - filter
+      - columns
+      additionalProperties: false
+    Document:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        admission_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        media_type:
+          type: string
+          enum:
+          - application/pdf
+          - image/jpeg
+        size:
+          type: integer
+        added_by:
+          type: string
+        added_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - admission_id
+      - name
+      - media_type
+      - size
+      - added_by
+      - added_at
+    DocumentUpload:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        file:
+          type: string
+          format: binary
+          description: PDF, PNG, JPEG or WebP, up to 10 MB
+      required:
+      - name
+      - file
+    ConsentPurpose:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        school_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        version:
+          type: integer
+      required:
+      - id
+      - school_id
+      - name
+      - description
+      - status
+      - version
+    ConsentPurposeCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          minLength: 1
+          maxLength: 1000
+      required:
+      - name
+      - description
+      additionalProperties: false
+    ConsentPurposeUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+      required:
+      - version
+      additionalProperties: false
+    ConsentRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        purpose_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Null for the privacy notice
+        purpose_name:
+          type:
+          - string
+          - 'null'
+        state:
+          type: string
+          enum:
+          - received
+          - given
+          - withdrawn
+        guardian_name:
+          type: string
+        'on':
+          type: string
+          format: date
+        method:
+          type: string
+          enum:
+          - paper
+          - in_person
+          - email
+          - phone
+        recorded_by:
+          type: string
+        recorded_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - purpose_id
+      - purpose_name
+      - state
+      - guardian_name
+      - 'on'
+      - method
+      - recorded_by
+      - recorded_at
+    ConsentState:
+      type: object
+      properties:
+        purpose_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        name:
+          type:
+          - string
+          - 'null'
+        state:
+          type:
+          - string
+          - 'null'
+          enum:
+          - received
+          - given
+          - withdrawn
+          description: Null when nothing is recorded
+      required:
+      - purpose_id
+      - name
+      - state
+    Consents:
+      type: object
+      properties:
+        present:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentState'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentRecord'
+      required:
+      - present
+      - history
+    ConsentCreate:
+      type: object
+      properties:
+        guardian_id:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum:
+          - received
+          - given
+          - withdrawn
+        'on':
+          type: string
+          format: date
+        method:
+          type: string
+          enum:
+          - paper
+          - in_person
+          - email
+          - phone
+        purpose_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Null for the privacy notice
+      required:
+      - guardian_id
+      - state
+      - 'on'
+      - method
+      additionalProperties: false
+    StudentSettings:
+      type: object
+      properties:
+        school_id:
+          type: string
+          format: uuid
+        number_prefix:
+          type: string
+          description: May contain {year}, the year of joining
+        number_digits:
+          type: integer
+        next_number:
+          type: integer
+        pen:
+          type: boolean
+        apaar_id:
+          type: boolean
+        social_category:
+          type: boolean
+        version:
+          type: integer
+          description: 0 until first changed
+      required:
+      - school_id
+      - number_prefix
+      - number_digits
+      - next_number
+      - pen
+      - apaar_id
+      - social_category
+      - version
+    StudentSettingsUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        number_prefix:
+          type: string
+          maxLength: 20
+        number_digits:
+          type: integer
+          minimum: 1
+          maximum: 8
+        next_number:
+          type: integer
+          minimum: 1
+          maximum: 99999999
+        pen:
+          type: boolean
+        apaar_id:
+          type: boolean
+        social_category:
+          type: boolean
+      required:
+      - version
+      additionalProperties: false
+    House:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        school_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        students:
+          type:
+          - integer
+          - 'null'
+          description: Present students. Null without student.view_all for the school
+        version:
+          type: integer
+      required:
+      - id
+      - school_id
+      - name
+      - status
+      - students
+      - version
+    HouseCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+      - name
+      additionalProperties: false
+    HouseUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+      required:
+      - version
+      additionalProperties: false
+    HouseShare:
+      type: object
+      properties:
+        preview:
+          type: boolean
+          default: false
+          description: Return the result without saving anything
+        keep_existing:
+          type: boolean
+          default: true
+          description: Leave students who already have a house
+      additionalProperties: false
+    HouseShareResult:
+      type: object
+      properties:
+        saved:
+          type: boolean
+        houses:
+          type: array
+          items:
+            $ref: '#/components/schemas/HouseCount'
+      required:
+      - saved
+      - houses
+    HouseCount:
+      type: object
+      properties:
+        house_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        students:
+          type: integer
+      required:
+      - house_id
+      - name
+      - students
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - code
+      - message
+      - request_id
+      - fields
