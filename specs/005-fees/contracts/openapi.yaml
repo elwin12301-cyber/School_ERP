@@ -1,0 +1,2466 @@
+openapi: 3.1.0
+info:
+  title: 'School ERP API: fees'
+  version: 1.0.0
+  description: |
+    The rules of the feature 001 contract apply to every operation here.
+
+    - `x-permission` values and new error codes are in permissions.md.
+    - Every amount is a whole number of paise. 125000 means 1,250.00 rupees.
+    - Nothing in an account can be changed or deleted. Corrections are new entries.
+    - Operations that record money need an `Idempotency-Key`. The same key again returns the first result.
+    - Saves of setup send the `version` they started from. An old version returns 409 with code `changed`.
+    - Items outside the person's view return 404, the same as missing items.
+    - Operations with `preview` do the same work and save nothing.
+servers:
+- url: https://{address}.platform.example.com/api/v1
+  variables:
+    address:
+      default: example-trust
+security:
+- session: []
+paths:
+  /schools/{school_id}/fee-settings:
+    get:
+      operationId: getFeeSettings
+      summary: Receipts, returned cheques and late fees
+      tags:
+      - Setup
+      x-permission: fee.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeSettings'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateFeeSettings
+      summary: Change them
+      tags:
+      - Setup
+      x-permission: fee.settings
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeSettingsUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeSettings'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/fee-heads:
+    get:
+      operationId: listFeeHeads
+      summary: Kinds of fees
+      tags:
+      - Setup
+      x-permission: fee.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FeeHead'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createFeeHead
+      summary: Add a kind of fee
+      tags:
+      - Setup
+      x-permission: fee.settings
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeHeadCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeHead'
+        default:
+          $ref: '#/components/responses/Error'
+  /fee-heads/{fee_head_id}:
+    patch:
+      operationId: updateFeeHead
+      summary: Rename, or stop using it
+      tags:
+      - Setup
+      x-permission: fee.settings
+      parameters:
+      - name: fee_head_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeHeadUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeHead'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/fee-plan:
+    get:
+      operationId: getFeePlan
+      summary: Instalments and amounts of each class
+      tags:
+      - Setup
+      x-permission: fee.view
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeePlan'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/fee-plan/instalments:
+    put:
+      operationId: setInstalments
+      summary: Set the instalments and due dates
+      tags:
+      - Setup
+      x-permission: fee.settings
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InstalmentsUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeePlan'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/fee-plan/classes/{class_id}:
+    put:
+      operationId: setClassPlan
+      summary: Set the amounts of a class
+      tags:
+      - Setup
+      x-permission: fee.settings
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassPlanUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeePlan'
+        default:
+          $ref: '#/components/responses/Error'
+  /academic-years/{year_id}/fee-plan/copy:
+    post:
+      operationId: copyFeePlan
+      summary: Copy to another year with changed amounts, or preview it
+      tags:
+      - Setup
+      x-permission: fee.settings
+      parameters:
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanCopy'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeePlan'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/concession-kinds:
+    get:
+      operationId: listConcessionKinds
+      summary: Reasons for reductions
+      tags:
+      - Setup
+      x-permission: fee.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConcessionKind'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createConcessionKind
+      summary: Add a reason
+      tags:
+      - Setup
+      x-permission: fee.settings
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConcessionKindCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConcessionKind'
+        default:
+          $ref: '#/components/responses/Error'
+  /concession-kinds/{concession_kind_id}:
+    patch:
+      operationId: updateConcessionKind
+      summary: Rename, or stop using it
+      tags:
+      - Setup
+      x-permission: fee.settings
+      parameters:
+      - name: concession_kind_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConcessionKindUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConcessionKind'
+        default:
+          $ref: '#/components/responses/Error'
+  /campuses/{campus_id}/fee-charges:
+    post:
+      operationId: applyFeePlan
+      summary: Charge a class, or preview it. Nobody is charged twice
+      tags:
+      - Charges
+      x-permission: fee.charge
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplyPlan'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplyResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /campuses/{campus_id}/fee-mismatches:
+    get:
+      operationId: listFeeMismatches
+      summary: Students whose charges do not match the plan
+      tags:
+      - Charges
+      x-permission: fee.view
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: year_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+        required: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Mismatch'
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/optional-fees:
+    put:
+      operationId: setOptionalFees
+      summary: Choose optional fees of a student for a year
+      tags:
+      - Charges
+      x-permission: fee.charge
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OptionalFeesUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/fee-charges:
+    post:
+      operationId: addSingleCharge
+      summary: Add one charge, such as for a lost book
+      tags:
+      - Charges
+      x-permission: fee.charge
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SingleCharge'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/fees:
+    get:
+      operationId: getFeeAccount
+      summary: Dues, entries and balance of a student
+      tags:
+      - Accounts
+      x-permission: fee.view
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        default:
+          $ref: '#/components/responses/Error'
+  /fee-payments:
+    post:
+      operationId: collectFees
+      summary: Record money received for one or several students of a school, with a receipt for each
+      tags:
+      - Accounts
+      x-permission: fee.collect
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Collect'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Receipt'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+  /students/{student_id}/fee-advance:
+    post:
+      operationId: useAdvance
+      summary: Use an advance for dues
+      tags:
+      - Accounts
+      x-permission: fee.collect
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UseAdvance'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        default:
+          $ref: '#/components/responses/Error'
+  /fee-receipts/{receipt_id}:
+    get:
+      operationId: getReceipt
+      summary: One receipt
+      tags:
+      - Accounts
+      x-permission: fee.view
+      parameters:
+      - name: receipt_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        default:
+          $ref: '#/components/responses/Error'
+  /fee-receipts/{receipt_id}/print:
+    post:
+      operationId: printReceipt
+      summary: Count a printing. Every one after the first is a copy
+      tags:
+      - Accounts
+      x-permission: fee.view
+      parameters:
+      - name: receipt_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        default:
+          $ref: '#/components/responses/Error'
+  /fee-entries/{entry_id}/cheque:
+    post:
+      operationId: recordChequeResult
+      summary: A cheque was cleared, or returned by the bank
+      tags:
+      - Accounts
+      x-permission: fee.collect
+      parameters:
+      - name: entry_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChequeResult'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/fee-requests:
+    post:
+      operationId: askFeeRequest
+      summary: Ask for a concession, reversal or refund
+      tags:
+      - Requests
+      x-permission: fee.request
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeRequest'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/fee-requests:
+    get:
+      operationId: listFeeRequests
+      summary: Requests, newest first
+      tags:
+      - Requests
+      x-permission: fee.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - waiting
+          - approved
+          - refused
+          - withdrawn
+      - name: student_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestPage'
+        default:
+          $ref: '#/components/responses/Error'
+  /fee-requests/{fee_request_id}/decision:
+    post:
+      operationId: decideFeeRequest
+      summary: Approve or refuse. Never by the person who asked
+      tags:
+      - Requests
+      x-permission: fee.approve
+      parameters:
+      - name: fee_request_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeRequest'
+        default:
+          $ref: '#/components/responses/Error'
+  /fee-requests/{fee_request_id}/withdraw:
+    post:
+      operationId: withdrawFeeRequest
+      summary: Take back your own waiting request
+      tags:
+      - Requests
+      x-permission: fee.request
+      parameters:
+      - name: fee_request_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeRequest'
+        default:
+          $ref: '#/components/responses/Error'
+  /campuses/{campus_id}/overdue-fees:
+    get:
+      operationId: listOverdueFees
+      summary: Students with overdue dues
+      tags:
+      - Following up
+      x-permission: fee.view
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: class_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Overdue'
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/fee-follow-ups:
+    get:
+      operationId: listFollowUps
+      summary: Calls about dues
+      tags:
+      - Following up
+      x-permission: fee.view
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FollowUp'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addFollowUp
+      summary: Record a call and a promised date
+      tags:
+      - Following up
+      x-permission: fee.collect
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FollowUpCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FollowUp'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/my-fee-day:
+    get:
+      operationId: getOwnFeeDay
+      summary: What the signed-in person collected on a day
+      tags:
+      - Day and reports
+      x-permission: fee.collect
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: 'on'
+        in: query
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnDay'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/my-fee-day/close:
+    post:
+      operationId: closeOwnFeeDay
+      summary: Close the day with the counted cash
+      tags:
+      - Day and reports
+      x-permission: fee.collect
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloseDay'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnDay'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/fee-report:
+    get:
+      operationId: getFeeReport
+      summary: Collections of a period
+      tags:
+      - Day and reports
+      x-permission: fee.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+        required: true
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
+        required: true
+      - name: group
+        in: query
+        schema:
+          type: string
+          enum:
+          - day
+          - method
+          - fee_head
+          - class
+          - collector
+        required: true
+      - name: campus_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/fee-report/file:
+    get:
+      operationId: downloadFeeReport
+      summary: The receipts and totals of a period as a spreadsheet
+      tags:
+      - Day and reports
+      x-permission: fee.export
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+        required: true
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
+        required: true
+      - name: campus_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /campuses/{campus_id}/overdue-fees/file:
+    get:
+      operationId: downloadOverdueFees
+      summary: The overdue list as a spreadsheet
+      tags:
+      - Day and reports
+      x-permission: fee.export
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: class_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: __Host-session
+  responses:
+    Error:
+      description: Refused
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    LateRule:
+      type: object
+      properties:
+        days_of_grace:
+          type: integer
+          minimum: 0
+          maximum: 90
+        per:
+          type: string
+          enum:
+          - once
+          - day
+        amount:
+          type: integer
+          minimum: 1
+          maximum: 10000000000
+          description: Paise
+        maximum:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          description: Paise. Null for no maximum
+      required:
+      - days_of_grace
+      - per
+      - amount
+      - maximum
+      additionalProperties: false
+    FeeSettings:
+      type: object
+      properties:
+        school_id:
+          type: string
+          format: uuid
+        receipt_prefix:
+          type: string
+        next_receipt:
+          type: string
+        cheque_return_charge:
+          type:
+          - integer
+          - 'null'
+          description: Paise. Null for none
+        late_rule:
+          anyOf:
+          - $ref: '#/components/schemas/LateRule'
+          - type: 'null'
+          description: Null when the school charges no late fees
+        version:
+          type: integer
+      required:
+      - school_id
+      - receipt_prefix
+      - next_receipt
+      - cheque_return_charge
+      - late_rule
+      - version
+    FeeSettingsUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        receipt_prefix:
+          type: string
+          maxLength: 20
+          description: Can change only before the first receipt of a series
+        cheque_return_charge:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+        late_rule:
+          anyOf:
+          - $ref: '#/components/schemas/LateRule'
+          - type: 'null'
+      required:
+      - version
+      additionalProperties: false
+    FeeHead:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        school_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        applies_to:
+          type: string
+          enum:
+          - everyone
+          - new_students
+          - optional
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        version:
+          type: integer
+      required:
+      - id
+      - school_id
+      - name
+      - applies_to
+      - status
+      - version
+    FeeHeadCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        applies_to:
+          type: string
+          enum:
+          - everyone
+          - new_students
+          - optional
+      required:
+      - name
+      - applies_to
+      additionalProperties: false
+    FeeHeadUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+      required:
+      - version
+      additionalProperties: false
+    Instalment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        due_on:
+          type: string
+          format: date
+      required:
+      - id
+      - name
+      - due_on
+    InstalmentInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        due_on:
+          type: string
+          format: date
+        id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - name
+      - due_on
+      additionalProperties: false
+    PlanAmount:
+      type: object
+      properties:
+        fee_head_id:
+          type: string
+          format: uuid
+        instalment_id:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          minimum: 1
+          maximum: 10000000000
+          description: Paise
+      required:
+      - fee_head_id
+      - instalment_id
+      - amount
+      additionalProperties: false
+    ClassPlan:
+      type: object
+      properties:
+        class_id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        amounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanAmount'
+        total:
+          type: integer
+          description: Paise
+        charged_students:
+          type: integer
+      required:
+      - class_id
+      - class_name
+      - amounts
+      - total
+      - charged_students
+    FeePlan:
+      type: object
+      properties:
+        year_id:
+          type: string
+          format: uuid
+        instalments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Instalment'
+        classes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassPlan'
+        version:
+          type: integer
+          description: 0 until first saved
+      required:
+      - year_id
+      - instalments
+      - classes
+      - version
+    InstalmentsUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        instalments:
+          type: array
+          items:
+            $ref: '#/components/schemas/InstalmentInput'
+          minItems: 1
+          maxItems: 24
+      required:
+      - version
+      - instalments
+      additionalProperties: false
+    ClassPlanUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        amounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanAmount'
+          maxItems: 500
+      required:
+      - version
+      - amounts
+      additionalProperties: false
+    PlanCopy:
+      type: object
+      properties:
+        to_year_id:
+          type: string
+          format: uuid
+        increase_percent:
+          type: number
+          minimum: -50
+          maximum: 100
+        round_to:
+          type: integer
+          minimum: 1
+          description: Paise, such as 1000 for whole tens of rupees
+        preview:
+          type: boolean
+          default: false
+          description: Return the result without saving anything
+      required:
+      - to_year_id
+      - increase_percent
+      - round_to
+      additionalProperties: false
+    ApplyPlan:
+      type: object
+      properties:
+        year_id:
+          type: string
+          format: uuid
+        class_id:
+          type: string
+          format: uuid
+        student_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+          maxItems: 500
+          description: All students of the class if left out
+        instalment_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+          description: All instalments if left out
+        preview:
+          type: boolean
+          default: false
+          description: Return the result without saving anything
+      required:
+      - year_id
+      - class_id
+      additionalProperties: false
+    ApplyResult:
+      type: object
+      properties:
+        saved:
+          type: boolean
+        students:
+          type: integer
+        charges:
+          type: integer
+        total:
+          type: integer
+          description: Paise
+        already_charged:
+          type: integer
+      required:
+      - saved
+      - students
+      - charges
+      - total
+      - already_charged
+    Mismatch:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        class_name:
+          type: string
+        kind:
+          type: string
+          enum:
+          - not_charged
+          - other_class
+          - optional_changed
+          - plan_changed
+        charged:
+          type: integer
+          description: Paise
+        planned:
+          type: integer
+          description: Paise
+      required:
+      - student_id
+      - full_name
+      - class_name
+      - kind
+      - charged
+      - planned
+    OptionalFee:
+      type: object
+      properties:
+        fee_head_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        chosen:
+          type: boolean
+      required:
+      - fee_head_id
+      - name
+      - chosen
+    OptionalFeesUpdate:
+      type: object
+      properties:
+        year_id:
+          type: string
+          format: uuid
+        fee_head_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+      required:
+      - year_id
+      - fee_head_ids
+      additionalProperties: false
+    SingleCharge:
+      type: object
+      properties:
+        fee_head_id:
+          type: string
+          format: uuid
+        year_id:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          minimum: 1
+          maximum: 10000000000
+          description: Paise
+        due_on:
+          type: string
+          format: date
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required:
+      - fee_head_id
+      - year_id
+      - amount
+      - due_on
+      - reason
+      additionalProperties: false
+    Entry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - charge
+          - concession
+          - late_fee
+          - payment
+          - refund
+          - reversal
+        'on':
+          type: string
+          format: date
+        amount:
+          type: integer
+          description: Paise. Positive is owed by the family, negative is in their favour
+        balance:
+          type: integer
+          description: After this entry
+        fee_head:
+          type:
+          - string
+          - 'null'
+        instalment:
+          type:
+          - string
+          - 'null'
+        due_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        method:
+          type:
+          - string
+          - 'null'
+          enum:
+          - cash
+          - cheque
+          - upi
+          - card_machine
+          - bank_transfer
+        reference:
+          type:
+          - string
+          - 'null'
+        receipt_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        receipt_number:
+          type:
+          - string
+          - 'null'
+        reversed:
+          type: boolean
+        cleared:
+          type:
+          - boolean
+          - 'null'
+          description: Only for cheques
+        reason:
+          type:
+          - string
+          - 'null'
+        by:
+          type: string
+        at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - kind
+      - 'on'
+      - amount
+      - balance
+      - fee_head
+      - instalment
+      - due_on
+      - method
+      - reference
+      - receipt_id
+      - receipt_number
+      - reversed
+      - cleared
+      - reason
+      - by
+      - at
+    Due:
+      type: object
+      properties:
+        charge_id:
+          type: string
+          format: uuid
+        fee_head:
+          type: string
+        instalment:
+          type:
+          - string
+          - 'null'
+        year_name:
+          type: string
+        due_on:
+          type: string
+          format: date
+        amount:
+          type: integer
+          description: Paise
+        concession:
+          type: integer
+          description: Paise
+        paid:
+          type: integer
+          description: Paise
+        left:
+          type: integer
+          description: Paise
+        overdue:
+          type: boolean
+        late_fee:
+          type: integer
+          description: Suggested by the rule of the school. 0 for none
+      required:
+      - charge_id
+      - fee_head
+      - instalment
+      - year_name
+      - due_on
+      - amount
+      - concession
+      - paid
+      - left
+      - overdue
+      - late_fee
+    Account:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        class_name:
+          type:
+          - string
+          - 'null'
+        section_name:
+          type:
+          - string
+          - 'null'
+        admission_number:
+          type: string
+        balance:
+          type: integer
+          description: Paise
+        overdue:
+          type: integer
+          description: Paise
+        advance:
+          type: integer
+          description: Paise
+        dues:
+          type: array
+          items:
+            $ref: '#/components/schemas/Due'
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entry'
+        optional_fees:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionalFee'
+        waiting_requests:
+          type: integer
+        can:
+          type: array
+          items:
+            type: string
+            enum:
+            - charge
+            - collect
+            - ask
+      required:
+      - student_id
+      - full_name
+      - class_name
+      - section_name
+      - admission_number
+      - balance
+      - overdue
+      - advance
+      - dues
+      - entries
+      - optional_fees
+      - waiting_requests
+      - can
+    Allocation:
+      type: object
+      properties:
+        charge_id:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          minimum: 1
+          maximum: 10000000000
+          description: Paise
+      required:
+      - charge_id
+      - amount
+      additionalProperties: false
+    StudentPayment:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          minimum: 1
+          maximum: 10000000000
+          description: Paise
+        balance_seen:
+          type: integer
+          description: The balance on the screen. A different one returns 409
+        allocations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Allocation'
+          maxItems: 200
+          description: Oldest dues first if left out
+        late_fees:
+          type: array
+          items:
+            $ref: '#/components/schemas/Allocation'
+          maxItems: 200
+        late_fee_left_out:
+          type:
+          - string
+          - 'null'
+          minLength: 3
+          maxLength: 500
+          description: Required when a suggested late fee is left out
+      required:
+      - student_id
+      - amount
+      - balance_seen
+      additionalProperties: false
+    Collect:
+      type: object
+      properties:
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentPayment'
+          minItems: 1
+          maxItems: 10
+        method:
+          type: string
+          enum:
+          - cash
+          - cheque
+          - upi
+          - card_machine
+          - bank_transfer
+        received_on:
+          type: string
+          format: date
+        reference:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 60
+          description: Cheque, transfer or slip number. Required for every method except cash
+        instrument_date:
+          type:
+          - string
+          - 'null'
+          format: date
+          description: Date on a cheque
+        bank:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 60
+        payer:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 200
+      required:
+      - payments
+      - method
+      - received_on
+      additionalProperties: false
+    ReceiptLine:
+      type: object
+      properties:
+        fee_head:
+          type: string
+        instalment:
+          type:
+          - string
+          - 'null'
+        amount:
+          type: integer
+          description: Paise
+      required:
+      - fee_head
+      - instalment
+      - amount
+    Receipt:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        school_name:
+          type: string
+        student_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        admission_number:
+          type: string
+        class_name:
+          type:
+          - string
+          - 'null'
+        section_name:
+          type:
+          - string
+          - 'null'
+        received_on:
+          type: string
+          format: date
+        method:
+          type: string
+          enum:
+          - cash
+          - cheque
+          - upi
+          - card_machine
+          - bank_transfer
+        reference:
+          type:
+          - string
+          - 'null'
+        payer:
+          type:
+          - string
+          - 'null'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceiptLine'
+        advance:
+          type: integer
+          description: Paise
+        amount:
+          type: integer
+          description: Paise
+        amount_in_words:
+          type: string
+        balance_after:
+          type: integer
+          description: Paise
+        collected_by:
+          type: string
+        cancelled:
+          type: boolean
+        cancel_reason:
+          type:
+          - string
+          - 'null'
+        copies:
+          type: integer
+          description: How often it was printed
+      required:
+      - id
+      - number
+      - school_name
+      - student_id
+      - full_name
+      - admission_number
+      - class_name
+      - section_name
+      - received_on
+      - method
+      - reference
+      - payer
+      - lines
+      - advance
+      - amount
+      - amount_in_words
+      - balance_after
+      - collected_by
+      - cancelled
+      - cancel_reason
+      - copies
+    UseAdvance:
+      type: object
+      properties:
+        amount:
+          type: integer
+          minimum: 1
+          maximum: 10000000000
+          description: Paise
+        allocations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Allocation'
+      required:
+      - amount
+      additionalProperties: false
+    ChequeResult:
+      type: object
+      properties:
+        result:
+          type: string
+          enum:
+          - cleared
+          - returned
+        'on':
+          type: string
+          format: date
+        charge_return:
+          type: boolean
+          default: false
+          description: Add the charge of the school for a returned cheque
+        note:
+          type:
+          - string
+          - 'null'
+          minLength: 3
+          maxLength: 500
+      required:
+      - result
+      - 'on'
+      additionalProperties: false
+    ConcessionKind:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        school_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        version:
+          type: integer
+      required:
+      - id
+      - school_id
+      - name
+      - status
+      - version
+    ConcessionKindCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - name
+      additionalProperties: false
+    ConcessionKindUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+      required:
+      - version
+      additionalProperties: false
+    RequestCreate:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - concession
+          - reversal
+          - refund
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+        concession_kind_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        charge_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+          maxItems: 200
+          description: For a concession on charges
+        percent:
+          type:
+          - number
+          - 'null'
+          minimum: 0.01
+          maximum: 100
+        amount:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 10000000000
+          description: For a fixed concession on each charge, or a refund
+        later_charges:
+          type: boolean
+          default: false
+          description: The concession also applies to later charges of the same fee heads this year
+        until:
+          type:
+          - string
+          - 'null'
+          format: date
+        entry_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The payment or charge to reverse
+        method:
+          type:
+          - string
+          - 'null'
+          enum:
+          - cash
+          - cheque
+          - upi
+          - card_machine
+          - bank_transfer
+        reference:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 60
+      required:
+      - kind
+      - reason
+      additionalProperties: false
+    FeeRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        class_name:
+          type:
+          - string
+          - 'null'
+        kind:
+          type: string
+          enum:
+          - concession
+          - reversal
+          - refund
+        status:
+          type: string
+          enum:
+          - waiting
+          - approved
+          - refused
+          - withdrawn
+        amount:
+          type: integer
+          description: Its effect in paise, as things are now
+        summary:
+          type: string
+        reason:
+          type: string
+        asked_by:
+          type: string
+        asked_at:
+          type: string
+          format: date-time
+        decided_by:
+          type:
+          - string
+          - 'null'
+        decided_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        decision_note:
+          type:
+          - string
+          - 'null'
+        may_decide:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - id
+      - student_id
+      - full_name
+      - class_name
+      - kind
+      - status
+      - amount
+      - summary
+      - reason
+      - asked_by
+      - asked_at
+      - decided_by
+      - decided_at
+      - decision_note
+      - may_decide
+      - version
+    RequestPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeeRequest'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - items
+      - next_cursor
+    Decision:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        approve:
+          type: boolean
+        note:
+          type:
+          - string
+          - 'null'
+          minLength: 3
+          maxLength: 500
+          description: Required to refuse
+      required:
+      - version
+      - approve
+      additionalProperties: false
+    Contact:
+      type: object
+      properties:
+        full_name:
+          type: string
+        relationship:
+          type: string
+        phone:
+          type:
+          - string
+          - 'null'
+      required:
+      - full_name
+      - relationship
+      - phone
+    OverdueStudent:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        class_name:
+          type:
+          - string
+          - 'null'
+        section_name:
+          type:
+          - string
+          - 'null'
+        overdue:
+          type: integer
+          description: Paise
+        balance:
+          type: integer
+          description: Paise
+        oldest_due_on:
+          type: string
+          format: date
+        main_contact:
+          anyOf:
+          - $ref: '#/components/schemas/Contact'
+          - type: 'null'
+          description: Null unless the person may see contacts
+        last_note:
+          type:
+          - string
+          - 'null'
+        promised_on:
+          type:
+          - string
+          - 'null'
+          format: date
+      required:
+      - student_id
+      - full_name
+      - class_name
+      - section_name
+      - overdue
+      - balance
+      - oldest_due_on
+      - main_contact
+      - last_note
+      - promised_on
+    Overdue:
+      type: object
+      properties:
+        'on':
+          type: string
+          format: date
+        total:
+          type: integer
+          description: Paise
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/OverdueStudent'
+      required:
+      - 'on'
+      - total
+      - students
+    FollowUp:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        result:
+          type: string
+          enum:
+          - reached
+          - not_reached
+          - wrong_number
+        note:
+          type:
+          - string
+          - 'null'
+        promised_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        by:
+          type: string
+        at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - result
+      - note
+      - promised_on
+      - by
+      - at
+    FollowUpCreate:
+      type: object
+      properties:
+        result:
+          type: string
+          enum:
+          - reached
+          - not_reached
+          - wrong_number
+        note:
+          type:
+          - string
+          - 'null'
+          minLength: 3
+          maxLength: 500
+        promised_on:
+          type:
+          - string
+          - 'null'
+          format: date
+      required:
+      - result
+      additionalProperties: false
+    MethodTotal:
+      type: object
+      properties:
+        method:
+          type: string
+          enum:
+          - cash
+          - cheque
+          - upi
+          - card_machine
+          - bank_transfer
+        receipts:
+          type: integer
+        amount:
+          type: integer
+          description: Paise
+      required:
+      - method
+      - receipts
+      - amount
+    OwnDay:
+      type: object
+      properties:
+        'on':
+          type: string
+          format: date
+        closed:
+          type: boolean
+        totals:
+          type: array
+          items:
+            $ref: '#/components/schemas/MethodTotal'
+        cancelled:
+          type: integer
+        refunds:
+          type: integer
+          description: Paise
+        expected_cash:
+          type: integer
+          description: Paise
+        counted_cash:
+          type:
+          - integer
+          - 'null'
+        difference:
+          type:
+          - integer
+          - 'null'
+        note:
+          type:
+          - string
+          - 'null'
+      required:
+      - 'on'
+      - closed
+      - totals
+      - cancelled
+      - refunds
+      - expected_cash
+      - counted_cash
+      - difference
+      - note
+    CloseDay:
+      type: object
+      properties:
+        'on':
+          type: string
+          format: date
+        counted_cash:
+          type: integer
+          minimum: 0
+        expected_cash:
+          type: integer
+          description: As shown on the screen
+        note:
+          type:
+          - string
+          - 'null'
+          minLength: 3
+          maxLength: 500
+          description: Required for a difference
+      required:
+      - 'on'
+      - counted_cash
+      - expected_cash
+      additionalProperties: false
+    ReportRow:
+      type: object
+      properties:
+        label:
+          type: string
+        receipts:
+          type: integer
+        amount:
+          type: integer
+          description: Paise
+      required:
+      - label
+      - receipts
+      - amount
+    Report:
+      type: object
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        group:
+          type: string
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportRow'
+        collected:
+          type: integer
+          description: Paise
+        returned:
+          type: integer
+          description: Paise
+        concessions:
+          type: integer
+          description: Paise
+        late_fees_left_out:
+          type: integer
+          description: Paise
+        net:
+          type: integer
+          description: Paise
+      required:
+      - from
+      - to
+      - group
+      - rows
+      - collected
+      - returned
+      - concessions
+      - late_fees_left_out
+      - net
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - code
+      - message
+      - request_id
+      - fields

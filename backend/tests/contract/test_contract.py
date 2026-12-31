@@ -13,7 +13,42 @@ METHODS = {"get", "post", "put", "patch", "delete"}
 # These widen what other operations show or allow. No operation asks for them by themselves.
 DETAIL_PERMISSIONS = {"student.view_all", "student.view_contacts", "attendance.correct"}
 # Operations in a contract that are not built yet. This list may only shrink.
-UNBUILT: set[str] = set()
+UNBUILT: set[str] = {
+    "getFeeSettings",
+    "updateFeeSettings",
+    "listFeeHeads",
+    "createFeeHead",
+    "updateFeeHead",
+    "getFeePlan",
+    "setInstalments",
+    "setClassPlan",
+    "copyFeePlan",
+    "listConcessionKinds",
+    "createConcessionKind",
+    "updateConcessionKind",
+    "applyFeePlan",
+    "listFeeMismatches",
+    "setOptionalFees",
+    "addSingleCharge",
+    "getFeeAccount",
+    "collectFees",
+    "useAdvance",
+    "getReceipt",
+    "printReceipt",
+    "recordChequeResult",
+    "askFeeRequest",
+    "listFeeRequests",
+    "decideFeeRequest",
+    "withdrawFeeRequest",
+    "listOverdueFees",
+    "listFollowUps",
+    "addFollowUp",
+    "getOwnFeeDay",
+    "closeOwnFeeDay",
+    "getFeeReport",
+    "downloadFeeReport",
+    "downloadOverdueFees",
+}
 
 
 @pytest.fixture(scope="module")
