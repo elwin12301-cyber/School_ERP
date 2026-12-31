@@ -13,6 +13,7 @@ source_modules =
     erp.modules.academics
     erp.modules.students
     erp.modules.attendance
+    erp.modules.fees
 forbidden_modules =
     erp.modules.access.models
     erp.modules.access.service
@@ -31,6 +32,7 @@ source_modules =
     erp.modules.academics
     erp.modules.students
     erp.modules.attendance
+    erp.modules.fees
 forbidden_modules =
     erp.modules.identity.models
     erp.modules.identity.accounts
@@ -53,6 +55,7 @@ source_modules =
     erp.modules.academics
     erp.modules.students
     erp.modules.attendance
+    erp.modules.fees
 forbidden_modules =
     erp.modules.organizations.models
     erp.modules.organizations.service
@@ -70,6 +73,7 @@ source_modules =
     erp.modules.academics
     erp.modules.students
     erp.modules.attendance
+    erp.modules.fees
 forbidden_modules =
     erp.modules.audit.models
     erp.modules.audit.service
@@ -88,7 +92,7 @@ forbidden_modules =
     erp.modules.platform_admin
 
 [importlinter:contract:academics]
-name = Only student records and attendance may use academics
+name = Earlier modules do not use academics
 type = forbidden
 source_modules =
     erp.core.tenancy
@@ -107,6 +111,7 @@ allow_indirect_imports = True
 source_modules =
     erp.modules.students
     erp.modules.attendance
+    erp.modules.fees
 forbidden_modules =
     erp.modules.academics.catalogue
     erp.modules.academics.class_setup
@@ -121,7 +126,7 @@ forbidden_modules =
     erp.modules.academics.years
 
 [importlinter:contract:students]
-name = Only attendance may use student records
+name = Only attendance and fees may use student records
 type = forbidden
 source_modules =
     erp.core.tenancy
@@ -135,11 +140,12 @@ forbidden_modules =
     erp.modules.students
 
 [importlinter:contract:students-public]
-name = Attendance uses only the public part of student records
+name = Other modules use only the public part of student records
 type = forbidden
 allow_indirect_imports = True
 source_modules =
     erp.modules.attendance
+    erp.modules.fees
 forbidden_modules =
     erp.modules.students.admissions
     erp.modules.students.choices
@@ -178,3 +184,28 @@ source_modules =
     erp.modules.students
 forbidden_modules =
     erp.modules.attendance
+
+[importlinter:contract:fees]
+name = Nothing depends on fees yet
+type = forbidden
+source_modules =
+    erp.core.tenancy
+    erp.modules.organizations
+    erp.modules.access
+    erp.modules.identity
+    erp.modules.audit
+    erp.modules.platform_admin
+    erp.modules.academics
+    erp.modules.students
+    erp.modules.attendance
+forbidden_modules =
+    erp.modules.fees
+
+[importlinter:contract:fees-attendance]
+name = Fees do not use attendance
+type = forbidden
+source_modules =
+    erp.modules.fees
+forbidden_modules =
+    erp.modules.attendance
+

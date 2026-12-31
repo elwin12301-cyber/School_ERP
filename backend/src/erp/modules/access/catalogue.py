@@ -39,10 +39,18 @@ CUSTOMER_PERMISSIONS = (
     "attendance.correct",
     "attendance.settings",
     "attendance.export",
+    "fee.view",
+    "fee.settings",
+    "fee.charge",
+    "fee.collect",
+    "fee.request",
+    "fee.approve",
+    "fee.export",
 )
 
 STUDENT_PERMISSIONS = tuple(c for c in CUSTOMER_PERMISSIONS if c.startswith("student."))
 ATTENDANCE_PERMISSIONS = tuple(c for c in CUSTOMER_PERMISSIONS if c.startswith("attendance."))
+FEE_PERMISSIONS = tuple(c for c in CUSTOMER_PERMISSIONS if c.startswith("fee."))
 
 STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
     ORGANIZATION_ADMINISTRATOR: ("Organization administrator", CUSTOMER_PERMISSIONS),
@@ -65,6 +73,7 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "teaching.assign",
             *STUDENT_PERMISSIONS,
             *ATTENDANCE_PERMISSIONS,
+            *FEE_PERMISSIONS,
         ),
     ),
     "principal": (
@@ -81,6 +90,10 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "student.view_contacts",
             "student.view_restricted",
             *(c for c in ATTENDANCE_PERMISSIONS if c != "attendance.settings"),
+            "fee.view",
+            "fee.request",
+            "fee.approve",
+            "fee.export",
         ),
     ),
     "teacher": (
@@ -95,6 +108,11 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "student.view",
             "student.view_all",
             "student.view_contacts",
+            "fee.view",
+            "fee.charge",
+            "fee.collect",
+            "fee.request",
+            "fee.export",
         ),
     ),
     "transport_staff": ("Transport staff", ("school.view", "academic.view")),

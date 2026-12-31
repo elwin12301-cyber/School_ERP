@@ -28,6 +28,10 @@ STUDENTS = {
 ATTENDANCE = {
     f"attendance.{name}" for name in ("view", "view_all", "mark", "correct", "settings", "export")
 }
+FEES = {
+    f"fee.{name}"
+    for name in ("view", "settings", "charge", "collect", "request", "approve", "export")
+}
 NEW = {
     "academic.view",
     "academic.manage",
@@ -46,6 +50,7 @@ def migrations(monkeypatch):
         "0008_academic_permissions",
         "0010_student_permissions",
         "0013_attendance_permissions",
+        "0015_fee_permissions",
     ):
         path = ROOT / "migrations" / "versions" / f"{name}.py"
         spec = importlib.util.spec_from_file_location(name, path)
@@ -78,12 +83,14 @@ def test_standard_roles_grow_and_custom_roles_do_not(world, migrations):
         for table, column in (("role_permissions", "permission_code"), ("permissions", "code")):
             db.execute(
                 text(f"DELETE FROM {table} WHERE {column} = ANY(:c)"),
-                {"c": list(NEW | STUDENTS | ATTENDANCE)},
+                {"c": list(NEW | STUDENTS | ATTENDANCE | FEES)},
             )
         for table in ("roles", "role_permissions"):
             db.execute(text(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY"))
         before = codes(db, org.id)
-        assert not any((NEW | STUDENTS | ATTENDANCE) & granted for granted in before.values())
+        assert not any(
+            (NEW | STUDENTS | ATTENDANCE | FEES) & granted for granted in before.values()
+        )
 
         with Operations.context(MigrationContext.configure(db)):
             for migration in migrations:
@@ -151,6 +158,18 @@ def test_the_attendance_permissions_match_the_contract():
     assert held.pop("school_administrator") == ATTENDANCE
     assert held.pop("principal") == ATTENDANCE - {"attendance.settings"}
     assert held.pop("teacher") == {"attendance.view", "attendance.mark"}
+    assert not any(held.values())
+
+
+def test_the_fee_permissions_match_the_contract():
+    path = Path(get_specs()) / "005-fees" / "contracts" / "permissions.md"
+    documented = set(re.findall(r"^\| `([a-z]+\.[a-z_]+)`", path.read_text("utf-8"), re.M))
+    assert documented == FEES
+    held = {key: FEES & set(granted) for key, (_, granted) in STANDARD_ROLES.items()}
+    assert held.pop("organization_administrator") == held.pop("school_administrator") == FEES
+    sees = {"fee.view", "fee.request", "fee.export"}
+    assert held.pop("principal") == sees | {"fee.approve"}
+    assert held.pop("accountant") == sees | {"fee.charge", "fee.collect"}
     assert not any(held.values())
 
 

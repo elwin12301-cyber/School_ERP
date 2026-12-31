@@ -11,6 +11,7 @@ from sqlalchemy import or_, select
 from erp.core.errors import conflict, not_found
 from erp.core.request_context import Context
 from erp.modules.academics import rules
+from erp.modules.academics.class_setup import offered
 from erp.modules.academics.models import (
     AcademicYear,
     ClassSubject,
@@ -37,6 +38,7 @@ __all__ = [
     "change_year",
     "class_ids",
     "class_teachers",
+    "classes_of",
     "combinations_with",
     "find_year",
     "lock",
@@ -250,6 +252,12 @@ def class_teachers(
         for section, user in rows
         if user in able[places[section]]
     }
+
+
+def classes_of(ctx: Context, year: YearInfo) -> list[tuple[UUID, str]]:
+    """Classes that a year offers, in order, with the names they have in it."""
+    row = ctx.db.get_one(AcademicYear, year.id)
+    return [(c.class_id, c.class_name) for c, _ in offered(ctx, row)]
 
 
 def class_ids(ctx: Context, school_id: UUID) -> set[UUID]:

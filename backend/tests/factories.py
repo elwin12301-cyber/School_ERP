@@ -16,6 +16,7 @@ from erp.modules.academics import models as a
 from erp.modules.access import public as access
 from erp.modules.access.models import Role, RolePermission
 from erp.modules.attendance import models as at
+from erp.modules.fees import models as fe
 from erp.modules.identity import accounts, cleanup, mail, mfa, passwords, sessions
 from erp.modules.identity.models import Session, TotpCredential, User
 from erp.modules.organizations import public as organizations
@@ -383,6 +384,73 @@ class Org:
             child.ids |= {"register_id": register.id, "leave_id": leave.id, "day_id": holiday.id}
         return child
 
+    def fees(self, child: Records) -> Records:
+        """A fee plan, and an account with a charge, a cheque, its receipt and a request."""
+        setup, by = child.setup, child.setup.teacher.id
+        common = {"organization_id": self.id}
+        inside = {**common, "school_id": setup.school_id}
+        year = {**inside, "year_id": setup.year_id}
+        person = {**inside, "student_id": child.student}
+        label, today = secrets.token_hex(4), clock.now().date()
+        with tenant_transaction(self.id) as db:
+
+            def add(row: Any) -> UUID:
+                db.add(row)
+                db.flush()
+                return getattr(row, "id", None)  # type: ignore[return-value]
+
+            head = add(fe.FeeHead(**inside, name=f"Private fee {label}", applies_to="everyone"))
+            part = add(fe.FeeInstalment(**year, name="Term 1", due_on=setup.first))
+            if db.get(fe.FeePlan, setup.year_id) is None:
+                add(fe.FeePlan(**common, year_id=setup.year_id))
+            priced = {"fee_head_id": head, "instalment_id": part, "class_id": setup.class_id}
+            add(fe.FeeAmount(**year, **priced, amount=123_400))
+            kind = add(fe.ConcessionKind(**inside, name=f"Kind {label}"))
+            entry = {**person, "campus_id": setup.campus_id, "on": today, "recorded_by": by}
+            charge = add(
+                fe.FeeEntry(
+                    **entry, **priced, year_id=setup.year_id, kind="charge", amount=123_400,
+                    due_on=setup.first,
+                )
+            )  # fmt: skip
+            money = {"method": "cheque", "reference": "Private cheque", "received_on": today}
+            payment = add(
+                fe.FeeEntry(**entry, **money, kind="payment", amount=-50_000, collector_id=by)
+            )
+            used = {"payment_id": payment, "charge_id": charge, "amount": 50_000}
+            add(fe.FeeAllocation(**person, **used, recorded_by=by))
+            content = {
+                "school_name": "School", "full_name": "Private Child", "admission_number": "1",
+                "class_name": None, "section_name": None, "lines": [], "advance": 0,
+                "amount": 50_000, "balance_after": 73_400, "collected_by": "X",
+            }  # fmt: skip
+            position = db.scalar(text("SELECT count(*) + 1 FROM receipts WHERE school_id = :s"),
+                                 {"s": setup.school_id})  # fmt: skip
+            receipt = add(
+                fe.Receipt(
+                    **person, payment_id=payment, batch_id=uuid7(), position=position,
+                    number=f"{position:06}", content=content, recorded_by=by,
+                )
+            )  # fmt: skip
+            if db.get(fe.FeeSettings, setup.school_id) is None:
+                add(fe.FeeSettings(**inside, receipt_prefix="", next_receipt=1000))
+            request = add(
+                fe.FeeRequest(
+                    **person, campus_id=setup.campus_id, kind="reversal", entry_id=payment,
+                    details={"worth": 50_000}, reason="Private reason", asked_by=by,
+                )
+            )  # fmt: skip
+        child.ids |= {
+            "fee_head_id": head,
+            "instalment_id": part,
+            "concession_kind_id": kind,
+            "charge_id": charge,
+            "entry_id": payment,
+            "receipt_id": receipt,
+            "fee_request_id": request,
+        }
+        return child
+
     def events(self, action: str | None = None) -> list[Any]:
         with tenant_transaction(self.id) as db:
             rows = db.execute(text("SELECT * FROM audit_events ORDER BY occurred_at, id")).all()
@@ -571,11 +639,47 @@ def attendance_bodies(own: Records) -> dict[str, Any]:
     }
 
 
+def fee_bodies(own: Records) -> dict[str, Any]:
+    """A valid body for every fee operation that takes one, using the caller's own items."""
+    v, today, year = {"version": 1}, str(clock.now().date()), str(own.setup.year_id)
+    head = {"fee_head_id": str(own.fee_head)}
+    single = {**head, "year_id": year, "amount": 100, "due_on": today, "reason": "taking over"}
+    student = {"student_id": str(own.student), "amount": 100, "balance_seen": 73_400}
+    amount = {**head, "instalment_id": str(own.instalment), "amount": 1}
+    return {
+        "updateFeeSettings": {**v, "cheque_return_charge": 1},
+        "createFeeHead": {"name": "Taken over", "applies_to": "optional"},
+        "updateFeeHead": {**v, "name": "Taken over"},
+        "setInstalments": {**v, "instalments": [{"name": "X", "due_on": today}]},
+        "setClassPlan": {**v, "amounts": [amount]},
+        "copyFeePlan": {"to_year_id": year, "increase_percent": 1, "round_to": 100},
+        "createConcessionKind": {"name": "Taken over"},
+        "updateConcessionKind": {**v, "name": "Taken over"},
+        "applyFeePlan": {"year_id": year, "class_id": str(own.setup.class_id)},
+        "setOptionalFees": {"year_id": year, "fee_head_ids": []},
+        "addSingleCharge": single,
+        "collectFees": {"payments": [student], "method": "cash", "received_on": today},
+        "useAdvance": {"amount": 1},
+        "recordChequeResult": {"result": "cleared", "on": today},
+        "askFeeRequest": {"kind": "refund", "amount": 1, "method": "cash", "reason": "taking over"},
+        "decideFeeRequest": {**v, "approve": True},
+        "addFollowUp": {"result": "reached"},
+        "closeOwnFeeDay": {"on": today, "counted_cash": 0, "expected_cash": 0},
+    }
+
+
+KEY = {"Idempotency-Key": "an-identifier-for-tests"}
+
+
 def attendance_query(operation: str, own: Academics) -> str:
     """The part of an address that an operation cannot do without."""
     if operation in ("getMonthRegister", "downloadMonthRegister"):
         return f"?month={own.first:%Y-%m}"
     if operation in ("getStudentAttendance", "listLowAttendance"):
+        return f"?year_id={own.year_id}"
+    if operation in ("getFeeReport", "downloadFeeReport"):
+        return f"?from={own.first}&to={own.first}&group=day"
+    if operation == "listFeeMismatches":
         return f"?year_id={own.year_id}"
     return f"?to_year_id={own.year_id}" if operation == "getPromotionPlan" else ""
 
@@ -611,6 +715,7 @@ def onboarding(slug: str, **changes: Any) -> dict[str, Any]:
 
 
 __all__ = [
+    "KEY",
     "NEW_PASSWORD",
     "PASSWORD",
     "World",
@@ -619,6 +724,7 @@ __all__ = [
     "attendance_bodies",
     "attendance_query",
     "code",
+    "fee_bodies",
     "onboarding",
     "set_organization",
     "student_bodies",

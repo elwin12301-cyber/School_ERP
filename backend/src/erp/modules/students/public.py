@@ -12,12 +12,13 @@ from uuid import UUID
 from sqlalchemy import ColumnElement, and_, exists, select
 
 from erp.core.request_context import Context
+from erp.modules.academics import public as academics
 from erp.modules.academics.public import SectionInfo
 from erp.modules.access import public as access
 from erp.modules.students import describe, rules, visibility
 from erp.modules.students.files import SPREADSHEET, download
 from erp.modules.students.models import Admission, Enrolment, Student
-from erp.modules.students.visibility import Seen, change, record, see
+from erp.modules.students.visibility import Seen, change, many, record, see
 
 __all__ = [
     "SPREADSHEET",
@@ -25,10 +26,15 @@ __all__ = [
     "Seen",
     "Stay",
     "change",
+    "contacts_of",
     "download",
     "had_place",
+    "joined",
+    "lock",
     "main_contacts",
+    "many",
     "people_of",
+    "place_of",
     "present_students",
     "record",
     "see",
@@ -140,3 +146,47 @@ def present_students(
         s.student.id: (Person(s.student.id, s.name, None, s.contacts), section_id)
         for s, (_, _, section_id) in zip(seen, rows, strict=True)
     }
+
+
+def joined(ctx: Context, student_ids: Collection[UUID], school_id: UUID) -> dict[UUID, date]:
+    """The first day of the latest stay at a school."""
+    rows = ctx.db.execute(
+        select(Admission.student_id, Admission.joined_on).where(
+            Admission.student_id.in_(student_ids),
+            Admission.school_id == school_id,
+            Admission.latest_in_school,
+        )
+    )
+    return {student_id: on for student_id, on in rows}
+
+
+def lock(ctx: Context, student_ids: Collection[UUID]) -> None:
+    """Changes to these students wait for each other, always in the same order."""
+    ctx.db.flush()
+    query = select(Student.id).where(Student.id.in_(student_ids)).order_by(Student.id)
+    ctx.db.execute(query.with_for_update())
+    ctx.db.expire_all()
+
+
+def place_of(ctx: Context, found: Collection[Seen]) -> dict[UUID, SectionInfo]:
+    """The section of each student today, or the next one, or the last one of a former student."""
+    now = academics.today(ctx)
+    stays = {s.admission.id: s.student.id for s in found}
+    rows = ctx.db.execute(
+        select(Enrolment.admission_id, Enrolment.section_id, Enrolment.ends_on)
+        .where(Enrolment.admission_id.in_(stays))
+        .order_by(Enrolment.starts_on)
+    ).all()
+    chosen: dict[UUID, tuple[UUID, date]] = {}
+    for admission_id, section_id, ends_on in rows:
+        # The first place that has not ended, or else the last one of all.
+        if admission_id not in chosen or chosen[admission_id][1] < now:
+            chosen[admission_id] = (section_id, ends_on)
+    sections = academics.sections(ctx, {section for section, _ in chosen.values()})
+    return {stays[a]: sections[section] for a, (section, _) in chosen.items()}
+
+
+def contacts_of(ctx: Context, found: Collection[Seen]) -> dict[UUID, dict[str, Any]]:
+    """Main contacts of students whose contacts the person may see."""
+    contacts, _ = describe.main_contacts(ctx, [s.student.id for s in found if s.contacts])
+    return contacts

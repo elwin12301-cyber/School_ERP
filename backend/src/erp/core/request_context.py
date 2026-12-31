@@ -79,6 +79,12 @@ UNIQUE_CODES = {
     "ex_enrolments_roll": "roll_number_taken",
     "uq_registers_day": "changed",
     "ex_leaves_dates": "leave_overlaps",
+    "uq_fee_heads_name": "name_taken",
+    "uq_concession_kinds_name": "name_taken",
+    "uq_fee_entries_charge": "balance_changed",
+    "uq_fee_entries_reverses": "already_decided",
+    "uq_day_closings_day": "day_closed",
+    "pk_cheque_results": "already_decided",
 }
 
 

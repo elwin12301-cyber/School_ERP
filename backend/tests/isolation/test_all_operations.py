@@ -8,14 +8,17 @@ from uuid import uuid7
 import pytest
 
 from erp.modules.attendance.models import TABLES as ATTENDANCE_TABLES
+from erp.modules.fees.models import TABLES as FEE_TABLES
 from erp.modules.students.models import TABLES as STUDENT_TABLES
 from tests.factories import (
+    KEY,
     NEW_PASSWORD,
     PASSWORD,
     academic_bodies,
     academic_ids,
     attendance_bodies,
     attendance_query,
+    fee_bodies,
     onboarding,
     student_bodies,
     student_files,
@@ -81,6 +84,8 @@ SEARCHES = {
     "searchGuardians": {"text": "Parent"},
     "exportStudents": {"filter": {"text": "Private"}, "columns": ["admission_number"]},
 }
+# A payment names its students inside the request.
+PAYMENTS = {"collectFees"}
 FOREIGN_TOKENS = {"resetPassword", "acceptInvitation", "verifyEmail", "completeGoogle"}
 
 BODIES = {
@@ -116,9 +121,9 @@ def test_every_operation(app, world, pair):
     victim = b.person("teacher", 0, name="Private Victim")
     assignment = victim.browser.get("/me").json()["assignments"][0]["id"]
     theirs = b.academics()
-    record = b.attendance(b.student(theirs))
+    record = b.fees(b.attendance(b.student(theirs)))
     mine = a.academics()
-    own = a.student(mine, "Own Child")
+    own = a.fees(a.student(mine, "Own Child"))
     foreign = {
         **academic_ids(theirs),
         **record.ids,
@@ -137,6 +142,7 @@ def test_every_operation(app, world, pair):
         **academic_bodies(mine, attacker),
         **student_bodies(own),
         **attendance_bodies(own),
+        **fee_bodies(own),
         "assignRole": {"role_id": str(a.role("teacher")), "scope_type": "organization"},
     }
     forms = student_files(own)
@@ -154,6 +160,14 @@ def test_every_operation(app, world, pair):
             assert answer.status_code == 200, (operation, answer.text)
             assert b"Private" not in answer.content and str(record.student) not in answer.text
             report[operation] = "own data only"
+            continue
+        if operation in PAYMENTS:
+            body = bodies[operation]
+            wanted = {**body["payments"][0], "student_id": str(record.student)}
+            sent = {**body, "payments": [wanted]}
+            answer = attacker.browser.post(path, json=sent, headers=KEY)
+            assert answer.status_code == 404, answer.text
+            report[operation] = "404, same as missing"
             continue
         if operation in OWN_ONLY or operation in FOREIGN_TOKENS:
             assert "{" not in path, f"{operation} takes an identifier and needs a real case"
@@ -176,8 +190,12 @@ def test_every_operation(app, world, pair):
             foreign["assignment_id"] = theirs.assignment_id
         sent = forms.get(operation) or {"json": json}
         wanted = attendance_query(operation, theirs)
-        real = attacker.browser.request(method, path.format(**foreign) + wanted, **sent)
-        invented = attacker.browser.request(method, path.format(**missing) + wanted, **sent)
+        real = attacker.browser.request(
+            method, path.format(**foreign) + wanted, headers=KEY, **sent
+        )
+        invented = attacker.browser.request(
+            method, path.format(**missing) + wanted, headers=KEY, **sent
+        )
         assert real.status_code in (403, 404), (operation, real.status_code, real.text)
         same = lambda r: (r.status_code, {**r.json(), "request_id": ""})  # noqa: E731
         assert same(real) == same(invented), operation
@@ -206,6 +224,7 @@ def state(org):
                 *ACADEMIC_TABLES,
                 *STUDENT_TABLES,
                 *ATTENDANCE_TABLES,
+                *FEE_TABLES,
             )
         }
 

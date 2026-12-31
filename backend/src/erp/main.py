@@ -19,6 +19,10 @@ from erp.modules.access import routes as access_routes
 from erp.modules.attendance import registration as attendance_registration  # noqa: F401
 from erp.modules.attendance import routes_overview, routes_registers, routes_school_days
 from erp.modules.audit import routes as audit_routes
+from erp.modules.fees import registration as fee_registration  # noqa: F401
+from erp.modules.fees import routes_accounts as fee_accounts
+from erp.modules.fees import routes_reports as fee_reports
+from erp.modules.fees import routes_setup as fee_setup
 from erp.modules.identity import (
     routes_account,
     routes_google,
@@ -64,6 +68,9 @@ ROUTERS = (
     routes_school_days.router,
     routes_registers.router,
     routes_overview.router,
+    fee_setup.router,
+    fee_accounts.router,
+    fee_reports.router,
 )
 
 

@@ -3,6 +3,7 @@
 from uuid import uuid7
 
 import pytest
+from psycopg.types.json import Jsonb
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
@@ -16,6 +17,7 @@ def org(world):
 
 def insert(db, table, **values):
     values = {"id": uuid7(), **values}
+    values = {k: Jsonb(v) if isinstance(v, dict) else v for k, v in values.items()}
     names = ", ".join(f'"{n}"' for n in values)
     marks = ", ".join(f":{n}" for n in values)
     db.execute(text(f"INSERT INTO {table} ({names}) VALUES ({marks})"), values)

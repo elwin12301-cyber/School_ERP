@@ -60,6 +60,20 @@ _CALENDAR = {
     "classes",
     "registers",
 }
+_FEE = {
+    "amount",
+    "balance",
+    "charges",
+    "receipt",
+    "method",
+    "kind",
+    "reason",
+    "note",
+    "year",
+    "late_left_out",
+    "late_reason",
+    "summary",
+}
 _RESTRICTED = {"contact_note", "pen", "apaar_id", "social_category"}
 
 # Every action, with the only fields that may be stored for it. Anything else is dropped, so a
@@ -194,6 +208,27 @@ FIELDS: dict[str, set[str]] = {
     "calendar_day.created": _CALENDAR,
     "calendar_day.updated": _CALENDAR,
     "calendar_day.deleted": _CALENDAR,
+    "fee_settings.updated": {"receipt_prefix", "cheque_return_charge", "late_rule"},
+    "fee_head.created": {"name", "applies_to", "status"},
+    "fee_head.updated": {"name", "status"},
+    "fee_plan.updated": {"year", "class", "instalments", "total"},
+    "fee_plan.copied": {"year", "from", "increase_percent", "classes"},
+    "concession_kind.created": {"name", "status"},
+    "concession_kind.updated": {"name", "status"},
+    "fee.charged": _FEE,
+    "fee.optional_changed": {"year", "fee_heads"},
+    "fee.collected": _FEE,
+    "fee.advance_used": _FEE,
+    "fee.cheque_cleared": _FEE,
+    "fee.cheque_returned": _FEE,
+    "fee.requested": _FEE,
+    "fee.approved": _FEE,
+    "fee.refused": _FEE,
+    "fee.withdrawn": _FEE,
+    "fee.receipt_printed": {"receipt", "copies"},
+    "fee.follow_up": {"result", "note", "promised_on"},
+    "fee_day.closed": {"on", "expected_cash", "counted_cash", "note"},
+    "fee_list.downloaded": {"from", "to", "rows", "kind", "class"},
     "access.denied": {"permission", "operation", "role", "scope_type", "reason"},
     "isolation.address_mismatch": {"operation"},
     "isolation.origin_mismatch": {"operation"},
@@ -216,6 +251,11 @@ _READ = {
     "attendance": "attendance.view_all",
     "absence": "attendance.view_all",
     "leave": "attendance.view_all",
+    "fee": "fee.view",
+    "fee_day": "fee.view",
+    "fee_plan": "fee.view",
+    "fee_settings": "fee.view",
+    "fee_list": "fee.view",
 }
 _READ_FIELDS = {"person": "student.view_all", "address": "student.view_contacts"}
 
