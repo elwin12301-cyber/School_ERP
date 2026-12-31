@@ -47,6 +47,7 @@ use "Onboard a customer". Invitation emails arrive at <http://localhost:8025>.
 | Time attendance | `docker compose exec api python -m tests.load.attendance_timing` |
 | Time fees | `docker compose exec api python -m tests.load.fee_timing` |
 | Create a demonstration school | `npm --prefix e2e run demo` (set `DEMO` for another address) |
+| Fill in the login of demonstration schools | set `ERP_DEMO_SLUGS`, `ERP_DEMO_USERNAME` and `ERP_DEMO_PASSWORD` in `.env`, then `docker compose up -d api` |
 | Create a migration | `docker compose exec api alembic revision -m "what changes"` |
 | Update web API types after a contract change | `npm --prefix frontend run api` |
 | Read server logs | `docker compose logs -f api worker` |

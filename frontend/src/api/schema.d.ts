@@ -889,6 +889,12 @@ export interface components {
             logo_url: string | null;
             default_language: string;
             google_enabled: boolean;
+            /** @description The login of a demonstration customer. Always null outside development. */
+            demo: components["schemas"]["DemoLogin"] | null;
+        };
+        DemoLogin: {
+            username: string;
+            password: string;
         };
         /**
          * @example {

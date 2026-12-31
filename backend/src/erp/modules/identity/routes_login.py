@@ -6,6 +6,7 @@ from fastapi import status
 from erp.adapters import google as google_adapter
 from erp.core.errors import AppError
 from erp.core.request_context import Ctx, allow, secure_router
+from erp.core.settings import get_settings
 from erp.modules.access import public as access
 from erp.modules.identity import google, invitations, mfa, passwords, sessions, sign_in
 from erp.modules.identity import schemas as s
@@ -17,11 +18,13 @@ router = secure_router("Login")
 @router.get("/auth/context", operation_id="getSignInContext", openapi_extra=allow("public"))
 def get_sign_in_context(ctx: Ctx) -> s.SignInContext:
     organization = ctx.organization
+    demo = get_settings().demo_login(organization.slug)
     return s.SignInContext(
         name=organization.name,
         logo_url="/api/v1/organization/logo" if organization.logo_file_key else None,
         default_language=organization.default_language,
         google_enabled=organization.google_enabled and google_adapter.configured(),
+        demo=s.DemoLogin(username=demo[0], password=demo[1]) if demo else None,
     )
 
 

@@ -171,7 +171,9 @@
     "action": "Sign in",
     "forgot": "Forgot your password?",
     "useAnother": "Sign out and use another account",
-    "addressAdvice": "Before typing a password, check that the address above is your school’s."
+    "about": "Students, attendance and fees in one place",
+    "text": "Use the account that you were given.",
+    "addressAdvice": "You are at <b>{{address}}</b>. Check that this address is right before you type a password."
   },
   "password": {
     "new": "New password",

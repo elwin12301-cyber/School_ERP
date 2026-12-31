@@ -25,11 +25,17 @@ Code = Annotated[str, StringConstraints(min_length=6, max_length=32)]
 Token = Annotated[str, StringConstraints(max_length=200)]
 
 
+class DemoLogin(Output):
+    username: str
+    password: str
+
+
 class SignInContext(Output):
     name: str
     logo_url: str | None
     default_language: str
     google_enabled: bool
+    demo: DemoLogin | None  # always null outside development
 
 
 class SignIn(Input):

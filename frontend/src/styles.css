@@ -55,12 +55,30 @@ main { padding: 0.5rem 2rem 4rem; min-width: 0; }
 .page-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 1rem; }
 .section { display: grid; gap: 1rem; padding-block-start: 1.5rem; border-top: 1px solid var(--line); }
 
-/* Sign-in: the same sheet, alone on the board */
-.entry { min-height: 100dvh; background: var(--board); display: grid; justify-items: center; align-content: center; gap: 1rem; padding: 1.5rem 1rem; }
-.entry .sheet { width: min(29rem, 100%); }
-.entry .brand { font-size: 1.05rem; font-weight: 600; }
-.entry .address { color: var(--muted); font-size: 0.95rem; font-weight: 400; }
-.entry > p { color: var(--chalk); max-width: 29rem; }
+/* Sign-in: the school on the left, the form on the right */
+.entry { min-height: 100dvh; padding: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(26rem, 1fr); background: var(--sheet); }
+.entry-school { background: var(--board); color: var(--chalk); display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; overflow: hidden; }
+.entry-brand { display: flex; align-items: center; gap: 1.25rem; padding: 3rem 3.5rem 0; }
+.entry-brand > div { min-width: 0; }
+.entry-brand img { max-width: 7rem; max-height: 5rem; background: #fff; padding: 0.5rem; border-radius: 6px; }
+.crest { flex: none; display: grid; place-items: center; width: 4.5rem; height: 5.25rem; padding-block-end: 0.6rem; background: var(--chalk); color: var(--board); font-size: 1.7rem; font-weight: 700; font-stretch: 85%; clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%); }
+.entry-name { font-size: clamp(1.6rem, 2.6vw, 2.5rem); font-weight: 650; font-stretch: 88%; line-height: 1.1; text-wrap: balance; }
+.entry-brand p { margin-block-start: 0.4rem; color: #b9d0c7; font-size: 1.1rem; }
+.school { display: block; width: 100%; flex: 1; min-height: 0; max-height: 72vh; }
+.entry-form { display: grid; align-items: center; justify-items: center; padding: 3rem 2.5rem; }
+.entry-column { width: min(25rem, 100%); display: grid; gap: 1.5rem; }
+.entry h1 { font-size: 2.2rem; }
+.entry-lead { color: var(--muted); margin-block-start: -1rem; }
+.entry .form { gap: 1.25rem; max-width: none; }
+.entry input { min-height: 3.1rem; padding-inline: 0.85rem; border-radius: 6px; }
+.entry .control { position: relative; }
+.entry .control:has(.button) input { padding-inline-end: 5rem; }
+.entry .control .button { position: absolute; inset-inline-end: 0.3rem; min-height: 2.5rem; }
+.entry .button { border-radius: 6px; }
+.entry .button.primary { width: 100%; min-height: 3.1rem; font-size: 1.1rem; }
+.entry-forgot { margin-block-start: -0.6rem; text-align: end; }
+.entry-address { color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--line); padding-block-start: 1.25rem; }
+.entry-address strong { color: var(--text); font-weight: 600; }
 
 /* Forms */
 .form { display: grid; gap: 1.1rem; max-width: 34rem; }
@@ -220,8 +238,16 @@ nav.actions { align-items: end; }
   main { padding: 0 0 3rem; }
   .sheet { padding: 1.25rem 1rem; padding-inline-start: 1.9rem; border-inline: 0; }
   .sheet::before { inset-inline-start: 0.7rem; }
-  .entry .sheet { border: 0; }
-  h1 { font-size: 1.6rem; }
+  .entry { grid-template: auto 1fr / 1fr; }
+  .entry-school { gap: 0.75rem; }
+  .entry-brand { padding: 1.25rem 1.25rem 0; gap: 1rem; }
+  .entry-brand p { display: none; }
+  .entry-name { font-size: 1.35rem; }
+  .crest { width: 3rem; height: 3.5rem; font-size: 1.15rem; padding-block-end: 0.4rem; }
+  .school { flex: none; height: 8.5rem; overflow: visible; }
+  .flag { display: none; }
+  .entry-form { align-items: start; padding: 2rem 1.25rem; }
+  h1, .entry h1 { font-size: 1.6rem; }
   .details > div { grid-template-columns: 1fr; gap: 0; }
   table, tbody, tr, td { display: block; }
   thead { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; }

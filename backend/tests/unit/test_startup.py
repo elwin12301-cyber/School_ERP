@@ -12,6 +12,13 @@ from erp.core import jobs
 from erp.core.settings import EXAMPLE_KEY, Settings
 
 
+@pytest.fixture(autouse=True)
+def no_demo_login(monkeypatch):
+    """A developer may have set one on this computer."""
+    for name in ("SLUGS", "USERNAME", "PASSWORD"):
+        monkeypatch.delenv(f"ERP_DEMO_{name}", raising=False)
+
+
 def test_production_refuses_example_settings_without_printing_them(monkeypatch):
     monkeypatch.setenv("ERP_ENVIRONMENT", "production")
     monkeypatch.setenv("ERP_ENCRYPTION_KEYS", EXAMPLE_KEY)
@@ -55,6 +62,35 @@ def test_production_refuses_email_without_encryption(monkeypatch):
         Settings()
     monkeypatch.setenv("ERP_SMTP_TLS", "true")
     assert Settings().smtp_tls
+
+
+def test_only_named_customers_in_development_get_a_demo_login(monkeypatch):
+    for name, value in {
+        "ENVIRONMENT": "development",
+        "DEMO_SLUGS": "demo, demo2",
+        "DEMO_USERNAME": "demo.admin",
+        "DEMO_PASSWORD": "shown-on-purpose",
+    }.items():
+        monkeypatch.setenv(f"ERP_{name}", value)
+    assert Settings().demo_login("demo2") == ("demo.admin", "shown-on-purpose")
+    assert Settings().demo_login("real-school") is None
+    monkeypatch.setenv("ERP_ENVIRONMENT", "test")
+    assert Settings().demo_login("demo") is None
+
+
+def test_production_refuses_a_demo_login(monkeypatch):
+    for name, value in {
+        "ENVIRONMENT": "production",
+        "ENCRYPTION_KEYS": "A" * 43 + "=",
+        "COOKIE_SECURE": "true",
+        "PUBLIC_SCHEME": "https",
+        "SMTP_TLS": "true",
+        "DEMO_PASSWORD": "shown-on-purpose",
+    }.items():
+        monkeypatch.setenv(f"ERP_{name}", value)
+    with pytest.raises(ValidationError, match="ERP_DEMO_") as caught:
+        Settings()
+    assert "shown-on-purpose" not in str(caught.value)
 
 
 def test_the_mail_server_certificate_is_checked(monkeypatch):

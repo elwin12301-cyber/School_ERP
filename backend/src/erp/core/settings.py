@@ -54,6 +54,11 @@ class Settings(BaseSettings):
     upload_dir: Path
     pwned_passwords_enabled: bool = True
 
+    # Fills in the sign-in page of demonstration customers. Anyone who opens the page can read it.
+    demo_slugs: str = ""  # comma-separated
+    demo_username: str = ""
+    demo_password: SecretStr = SecretStr("")
+
     session_history_days: int = 365
     log_level: str = "INFO"
 
@@ -63,6 +68,8 @@ class Settings(BaseSettings):
         for key in keys:
             Fernet(key)
         if self.environment == "production":
+            if self.demo_slugs or self.demo_username or self.demo_password.get_secret_value():
+                raise ValueError("production refuses ERP_DEMO_ settings")
             if EXAMPLE_KEY in keys:
                 raise ValueError("ERP_ENCRYPTION_KEYS still has the public example value")
             if not self.cookie_secure or self.public_scheme != "https":
@@ -73,6 +80,14 @@ class Settings(BaseSettings):
 
     def fernet_keys(self) -> list[str]:
         return [k.strip() for k in self.encryption_keys.get_secret_value().split(",") if k.strip()]
+
+    def demo_login(self, slug: str) -> tuple[str, str] | None:
+        """The login to fill in, only for the named customers and only in development."""
+        password = self.demo_password.get_secret_value()
+        named = slug in [s.strip() for s in self.demo_slugs.split(",") if s.strip()]
+        if self.environment != "development" or not (named and self.demo_username and password):
+            return None
+        return self.demo_username, password
 
     @property
     def cookie_name(self) -> str:
