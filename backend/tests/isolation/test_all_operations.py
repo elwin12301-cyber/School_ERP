@@ -7,12 +7,15 @@ from uuid import uuid7
 
 import pytest
 
+from erp.modules.attendance.models import TABLES as ATTENDANCE_TABLES
 from erp.modules.students.models import TABLES as STUDENT_TABLES
 from tests.factories import (
     NEW_PASSWORD,
     PASSWORD,
     academic_bodies,
     academic_ids,
+    attendance_bodies,
+    attendance_query,
     onboarding,
     student_bodies,
     student_files,
@@ -34,6 +37,7 @@ LISTS = {
     "listAuditEvents",
     "getAcademicSuggestions",
     "listOwnTeaching",
+    "listOwnRegisters",
 }
 # Changes to the caller's own account or organization, with no way to name another one. Tokens and
 # codes from another customer are covered by test_foreign_tokens.
@@ -112,12 +116,13 @@ def test_every_operation(app, world, pair):
     victim = b.person("teacher", 0, name="Private Victim")
     assignment = victim.browser.get("/me").json()["assignments"][0]["id"]
     theirs = b.academics()
-    record = b.student(theirs)
+    record = b.attendance(b.student(theirs))
     mine = a.academics()
     own = a.student(mine, "Own Child")
     foreign = {
         **academic_ids(theirs),
         **record.ids,
+        "on": theirs.first,
         "organization_id": b.id,
         "school_id": b.schools[0].id,
         "campus_id": b.schools[0].campuses[0],
@@ -126,11 +131,12 @@ def test_every_operation(app, world, pair):
         "assignment_id": assignment,
         "session_id": uuid7(),
     }
-    missing = {name: uuid7() for name in foreign}
+    missing = {name: uuid7() for name in foreign} | {"on": theirs.first}
     bodies = {
         **BODIES,
         **academic_bodies(mine, attacker),
         **student_bodies(own),
+        **attendance_bodies(own),
         "assignRole": {"role_id": str(a.role("teacher")), "scope_type": "organization"},
     }
     forms = student_files(own)
@@ -169,7 +175,7 @@ def test_every_operation(app, world, pair):
         if path.startswith("/teacher-assignments"):
             foreign["assignment_id"] = theirs.assignment_id
         sent = forms.get(operation) or {"json": json}
-        wanted = "?to_year_id=" + str(theirs.year_id) if operation == "getPromotionPlan" else ""
+        wanted = attendance_query(operation, theirs)
         real = attacker.browser.request(method, path.format(**foreign) + wanted, **sent)
         invented = attacker.browser.request(method, path.format(**missing) + wanted, **sent)
         assert real.status_code in (403, 404), (operation, real.status_code, real.text)
@@ -199,6 +205,7 @@ def state(org):
                 "role_assignments",
                 *ACADEMIC_TABLES,
                 *STUDENT_TABLES,
+                *ATTENDANCE_TABLES,
             )
         }
 

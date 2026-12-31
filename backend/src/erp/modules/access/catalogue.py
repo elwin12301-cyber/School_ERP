@@ -33,9 +33,16 @@ CUSTOMER_PERMISSIONS = (
     "student.import",
     "student.export",
     "student.settings",
+    "attendance.view",
+    "attendance.view_all",
+    "attendance.mark",
+    "attendance.correct",
+    "attendance.settings",
+    "attendance.export",
 )
 
 STUDENT_PERMISSIONS = tuple(c for c in CUSTOMER_PERMISSIONS if c.startswith("student."))
+ATTENDANCE_PERMISSIONS = tuple(c for c in CUSTOMER_PERMISSIONS if c.startswith("attendance."))
 
 STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
     ORGANIZATION_ADMINISTRATOR: ("Organization administrator", CUSTOMER_PERMISSIONS),
@@ -57,6 +64,7 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "teaching.view",
             "teaching.assign",
             *STUDENT_PERMISSIONS,
+            *ATTENDANCE_PERMISSIONS,
         ),
     ),
     "principal": (
@@ -72,9 +80,13 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "student.view_personal",
             "student.view_contacts",
             "student.view_restricted",
+            *(c for c in ATTENDANCE_PERMISSIONS if c != "attendance.settings"),
         ),
     ),
-    "teacher": ("Teacher", ("school.view", "academic.view", "student.view")),
+    "teacher": (
+        "Teacher",
+        ("school.view", "academic.view", "student.view", "attendance.view", "attendance.mark"),
+    ),
     "accountant": (
         "Accountant",
         (

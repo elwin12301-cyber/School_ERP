@@ -15,6 +15,7 @@ from erp.core.tenancy import set_organization, tenant_transaction
 from erp.modules.academics import models as a
 from erp.modules.access import public as access
 from erp.modules.access.models import Role, RolePermission
+from erp.modules.attendance import models as at
 from erp.modules.identity import accounts, cleanup, mail, mfa, passwords, sessions
 from erp.modules.identity.models import Session, TotpCredential, User
 from erp.modules.organizations import public as organizations
@@ -340,6 +341,48 @@ class Org:
                                            status="ready", result=result))  # fmt: skip
         return Records(setup, ids)
 
+    def attendance(self, child: Records) -> Records:
+        """A marked day with an absence, leave and a holiday for an existing student."""
+        setup, by = child.setup, child.setup.teacher.id
+        common = {"organization_id": self.id}
+        inside = {**common, "school_id": setup.school_id, "year_id": setup.year_id}
+        with tenant_transaction(self.id) as db:
+            section = db.get_one(a.Section, setup.section_id)
+            place = {
+                "campus_id": setup.campus_id,
+                "section_id": section.id,
+                "year_class_id": section.year_class_id,
+            }
+            register = at.Register(
+                **inside,
+                **place,
+                on=setup.first,
+                marked_by=by,
+                marked_at=clock.now(),
+                marked_later=False,
+            )
+            days = {"first_day": setup.first + timedelta(days=5)}
+            days["last_day"] = days["first_day"] + timedelta(days=1)
+            leave = at.Leave(
+                **common,
+                **days,
+                student_id=child.student,
+                school_id=setup.school_id,
+                kind="family",
+                asked_by="Private Parent",
+                recorded_by=by,
+            )
+            off = setup.first + timedelta(days=3)
+            holiday = at.CalendarDay(
+                **inside, kind="holiday", name="Festival", starts_on=off, ends_on=off
+            )
+            db.add_all([register, leave, holiday])
+            db.flush()
+            mark = {"register_id": register.id, "student_id": child.student}
+            db.add(at.Mark(**common, **mark, status="absent"))
+            child.ids |= {"register_id": register.id, "leave_id": leave.id, "day_id": holiday.id}
+        return child
+
     def events(self, action: str | None = None) -> list[Any]:
         with tenant_transaction(self.id) as db:
             rows = db.execute(text("SELECT * FROM audit_events ORDER BY occurred_at, id")).all()
@@ -508,6 +551,35 @@ def student_bodies(own: Records) -> dict[str, Any]:
     }
 
 
+def attendance_bodies(own: Records) -> dict[str, Any]:
+    """A valid body for every attendance operation that takes one, using the caller's own items."""
+    v, first = {"version": 1}, own.setup.first
+    late = [str(first + timedelta(days=n)) for n in (10, 11)]
+    marks = [{"student_id": str(own.student), "status": "present"}]
+    day = {"name": "Taken over", "starts_on": late[0], "ends_on": late[0]}
+    leave = {"first_day": late[0], "last_day": late[1], "kind": "travel", "asked_by": "X"}
+    return {
+        "saveRegister": {**v, "marks": marks, "reason": "taking over"},
+        "recordAbsenceContact": {"student_id": str(own.student), "result": "reached"},
+        "recordLeave": leave,
+        "updateLeave": {**v, "asked_by": "Taken over"},
+        "cancelLeave": v,
+        "updateAttendanceSettings": {"version": 0, "edit_days": 7},
+        "setWeeklyDaysOff": {"version": 0, "weekly_off": [{"weekday": 7, "weeks": []}]},
+        "addCalendarDay": {**day, "kind": "holiday"},
+        "updateCalendarDay": {**v, "name": "Taken over"},
+    }
+
+
+def attendance_query(operation: str, own: Academics) -> str:
+    """The part of an address that an operation cannot do without."""
+    if operation in ("getMonthRegister", "downloadMonthRegister"):
+        return f"?month={own.first:%Y-%m}"
+    if operation in ("getStudentAttendance", "listLowAttendance"):
+        return f"?year_id={own.year_id}"
+    return f"?to_year_id={own.year_id}" if operation == "getPromotionPlan" else ""
+
+
 def student_files(own: Records) -> dict[str, Any]:
     """The form of every student operation that takes a file."""
     file = {"file": ("a.pdf", b"%PDF-1.4 harmless", "application/pdf")}
@@ -544,6 +616,8 @@ __all__ = [
     "World",
     "academic_bodies",
     "academic_ids",
+    "attendance_bodies",
+    "attendance_query",
     "code",
     "onboarding",
     "set_organization",

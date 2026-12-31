@@ -16,7 +16,7 @@ def org(world):
 
 def insert(db, table, **values):
     values = {"id": uuid7(), **values}
-    names = ", ".join(values)
+    names = ", ".join(f'"{n}"' for n in values)
     marks = ", ".join(f":{n}" for n in values)
     db.execute(text(f"INSERT INTO {table} ({names}) VALUES ({marks})"), values)
     return values["id"]

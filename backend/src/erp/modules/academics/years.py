@@ -240,6 +240,7 @@ def _year_classes(year_id: UUID) -> Any:
 def remove(ctx: Context, year_id: UUID) -> None:
     year = change_year(ctx, year_id, "delete")
     old = _values(year, terms_of(ctx, year.id))
+    registry.year_deleted(ctx, year.id)
     for table in (
         TeacherAssignment,
         Section,

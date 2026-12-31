@@ -91,7 +91,7 @@ def test_standard_and_platform_permissions_are_protected(org, owner):
         bad = {"name": "Sneaky", "permissions": [code]}
         assert owner.browser.post("/roles", json=bad).status_code == 422
     listed = {p["code"] for p in owner.browser.get("/permissions").json()}
-    assert len(listed) == 29 and not any(c.startswith("platform.") for c in listed)
+    assert len(listed) == 35 and not any(c.startswith("platform.") for c in listed)
 
 
 def test_someone_without_roles_sees_nothing(org):

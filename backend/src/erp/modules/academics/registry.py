@@ -22,6 +22,9 @@ class Answers(Protocol):
 
     def became_current(self, ctx: Context, year_id: UUID) -> None: ...
 
+    def year_deleted(self, ctx: Context, year_id: UUID) -> None:
+        """Delete what only prepared a planned year."""
+
 
 _registered: list[Answers] = []
 
@@ -46,3 +49,8 @@ def dates_changed(ctx: Context, year_id: UUID, old: tuple[date, date]) -> None:
 def became_current(ctx: Context, year_id: UUID) -> None:
     for answers in _registered:
         answers.became_current(ctx, year_id)
+
+
+def year_deleted(ctx: Context, year_id: UUID) -> None:
+    for answers in _registered:
+        answers.year_deleted(ctx, year_id)

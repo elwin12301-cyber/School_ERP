@@ -16,6 +16,8 @@ from erp.core.request_context import delete_cookie, new_request_id
 from erp.core.settings import get_settings
 from erp.modules.academics import routes_catalogue, routes_sections, routes_teaching, routes_years
 from erp.modules.access import routes as access_routes
+from erp.modules.attendance import registration as attendance_registration  # noqa: F401
+from erp.modules.attendance import routes_overview, routes_registers, routes_school_days
 from erp.modules.audit import routes as audit_routes
 from erp.modules.identity import (
     routes_account,
@@ -59,6 +61,9 @@ ROUTERS = (
     routes_imports.router,
     routes_documents.router,
     routes_settings.router,
+    routes_school_days.router,
+    routes_registers.router,
+    routes_overview.router,
 )
 
 

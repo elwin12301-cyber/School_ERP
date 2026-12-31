@@ -48,6 +48,18 @@ _GUARDIAN = {
 }
 _STAY = {"school", "number", "joined_on", "last_day", "reason", "note", "house", "campus"}
 _PLACED = {"year", "class", "section", "starts_on", "ends_on", "roll_number", "decision"}
+_REGISTER = {"year", "class", "section", "on", "counts", "changes", "reason"}
+_LEAVE = {"first_day", "last_day", "kind", "asked_by", "note", "status", "reason", "days_changed"}
+_CALENDAR = {
+    "year",
+    "kind",
+    "name",
+    "starts_on",
+    "ends_on",
+    "campus",
+    "classes",
+    "registers",
+}
 _RESTRICTED = {"contact_note", "pen", "apaar_id", "social_category"}
 
 # Every action, with the only fields that may be stored for it. Anything else is dropped, so a
@@ -170,6 +182,18 @@ FIELDS: dict[str, set[str]] = {
     "student_import.saved": {"year", "students", "guardians", "places"},
     "student_import.cancelled": {"year"},
     "student_export.downloaded": {"columns", "students", "year", "class", "section", "status"},
+    "attendance.marked": _REGISTER,
+    "attendance.changed": _REGISTER,
+    "attendance.downloaded": {"year", "class", "section", "month", "students"},
+    "attendance_settings.updated": {"edit_days", "low_percentage"},
+    "absence.contacted": {"on", "result", "kind", "note"},
+    "leave.recorded": _LEAVE,
+    "leave.updated": _LEAVE,
+    "leave.cancelled": _LEAVE,
+    "school_days.updated": {"year", "weekly_off", "registers"},
+    "calendar_day.created": _CALENDAR,
+    "calendar_day.updated": _CALENDAR,
+    "calendar_day.deleted": _CALENDAR,
     "access.denied": {"permission", "operation", "role", "scope_type", "reason"},
     "isolation.address_mismatch": {"operation"},
     "isolation.origin_mismatch": {"operation"},
@@ -189,6 +213,9 @@ _READ = {
     "admission": "student.view_personal",
     "enrolment": "student.view_all",
     "choices": "student.view_personal",
+    "attendance": "attendance.view_all",
+    "absence": "attendance.view_all",
+    "leave": "attendance.view_all",
 }
 _READ_FIELDS = {"person": "student.view_all", "address": "student.view_contacts"}
 

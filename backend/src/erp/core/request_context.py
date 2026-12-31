@@ -77,6 +77,8 @@ UNIQUE_CODES = {
     "ex_admissions_dates": "dates_overlap",
     "ex_enrolments_place": "has_place",
     "ex_enrolments_roll": "roll_number_taken",
+    "uq_registers_day": "changed",
+    "ex_leaves_dates": "leave_overlaps",
 }
 
 

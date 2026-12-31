@@ -23,7 +23,9 @@ from erp.modules.academics.models import (
 )
 from erp.modules.academics.registry import Answers, register
 from erp.modules.academics.scope import lock, today
+from erp.modules.academics.teaching import available
 from erp.modules.access import public as access
+from erp.modules.identity import public as identity
 
 __all__ = [
     "Answers",
@@ -33,6 +35,8 @@ __all__ = [
     "YearInfo",
     "change_section",
     "change_year",
+    "class_ids",
+    "class_teachers",
     "combinations_with",
     "find_year",
     "lock",
@@ -223,6 +227,33 @@ def own_work(ctx: Context) -> list[Work]:
         for assignment, section, requirement in found
         if ctx.grants.allows("student.view", access.campus(section.school_id, section.campus_id))
     ]
+
+
+def class_teachers(
+    ctx: Context, found: Collection[SectionInfo], on: date
+) -> dict[UUID, tuple[UUID, str]]:
+    """Whoever is class teacher on a day, if their account and role still allow it."""
+    row = TeacherAssignment
+    rows = ctx.db.execute(
+        select(row.section_id, row.user_id).where(
+            row.section_id.in_([s.id for s in found]),
+            row.class_subject_id.is_(None),
+            row.starts_on <= on,
+            or_(row.ends_on.is_(None), row.ends_on >= on),
+        )
+    ).all()
+    places = {s.id: (s.school_id, s.campus_id) for s in found}
+    able = {p: available(ctx, *p) for p in {places[section] for section, _ in rows}}
+    names = identity.get_users(ctx.db, {user for _, user in rows})
+    return {
+        section: (user, names[user].full_name)
+        for section, user in rows
+        if user in able[places[section]]
+    }
+
+
+def class_ids(ctx: Context, school_id: UUID) -> set[UUID]:
+    return set(ctx.db.scalars(select(SchoolClass.id).where(SchoolClass.school_id == school_id)))
 
 
 def combinations_with(ctx: Context, class_subject_id: UUID) -> set[UUID]:

@@ -77,5 +77,8 @@ class StudentAnswers:
                 admission.version += 1
         ctx.db.flush()
 
+    def year_deleted(self, ctx: Context, year_id: UUID) -> None:
+        """Places in a year stop its deletion, by the references of the database."""
+
 
 academics.register(StudentAnswers())

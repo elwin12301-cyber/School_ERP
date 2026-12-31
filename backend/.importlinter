@@ -12,6 +12,7 @@ source_modules =
     erp.modules.platform_admin
     erp.modules.academics
     erp.modules.students
+    erp.modules.attendance
 forbidden_modules =
     erp.modules.access.models
     erp.modules.access.service
@@ -29,6 +30,7 @@ source_modules =
     erp.modules.platform_admin
     erp.modules.academics
     erp.modules.students
+    erp.modules.attendance
 forbidden_modules =
     erp.modules.identity.models
     erp.modules.identity.accounts
@@ -50,6 +52,7 @@ source_modules =
     erp.modules.platform_admin
     erp.modules.academics
     erp.modules.students
+    erp.modules.attendance
 forbidden_modules =
     erp.modules.organizations.models
     erp.modules.organizations.service
@@ -66,6 +69,7 @@ source_modules =
     erp.modules.platform_admin
     erp.modules.academics
     erp.modules.students
+    erp.modules.attendance
 forbidden_modules =
     erp.modules.audit.models
     erp.modules.audit.service
@@ -84,7 +88,7 @@ forbidden_modules =
     erp.modules.platform_admin
 
 [importlinter:contract:academics]
-name = Only student records may use academics
+name = Only student records and attendance may use academics
 type = forbidden
 source_modules =
     erp.core.tenancy
@@ -97,11 +101,12 @@ forbidden_modules =
     erp.modules.academics
 
 [importlinter:contract:academics-public]
-name = Student records use only the public part of academics
+name = Other modules use only the public part of academics
 type = forbidden
 allow_indirect_imports = True
 source_modules =
     erp.modules.students
+    erp.modules.attendance
 forbidden_modules =
     erp.modules.academics.catalogue
     erp.modules.academics.class_setup
@@ -116,7 +121,7 @@ forbidden_modules =
     erp.modules.academics.years
 
 [importlinter:contract:students]
-name = Nothing depends on student records yet
+name = Only attendance may use student records
 type = forbidden
 source_modules =
     erp.core.tenancy
@@ -128,3 +133,48 @@ source_modules =
     erp.modules.academics
 forbidden_modules =
     erp.modules.students
+
+[importlinter:contract:students-public]
+name = Attendance uses only the public part of student records
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    erp.modules.attendance
+forbidden_modules =
+    erp.modules.students.admissions
+    erp.modules.students.choices
+    erp.modules.students.consents
+    erp.modules.students.describe
+    erp.modules.students.documents
+    erp.modules.students.exports
+    erp.modules.students.guardians
+    erp.modules.students.houses
+    erp.modules.students.import_file
+    erp.modules.students.import_jobs
+    erp.modules.students.imports
+    erp.modules.students.models
+    erp.modules.students.people
+    erp.modules.students.places
+    erp.modules.students.promotion
+    erp.modules.students.registration
+    erp.modules.students.restricted
+    erp.modules.students.rules
+    erp.modules.students.schemas
+    erp.modules.students.search
+    erp.modules.students.settings
+    erp.modules.students.visibility
+
+[importlinter:contract:attendance]
+name = Nothing depends on attendance yet
+type = forbidden
+source_modules =
+    erp.core.tenancy
+    erp.modules.organizations
+    erp.modules.access
+    erp.modules.identity
+    erp.modules.audit
+    erp.modules.platform_admin
+    erp.modules.academics
+    erp.modules.students
+forbidden_modules =
+    erp.modules.attendance

@@ -13,30 +13,7 @@ METHODS = {"get", "post", "put", "patch", "delete"}
 # These widen what other operations show or allow. No operation asks for them by themselves.
 DETAIL_PERMISSIONS = {"student.view_all", "student.view_contacts", "attendance.correct"}
 # Operations in a contract that are not built yet. This list may only shrink.
-UNBUILT: set[str] = {
-    "listOwnRegisters",
-    "getRegister",
-    "saveRegister",
-    "listRegisterChanges",
-    "getMonthRegister",
-    "downloadMonthRegister",
-    "getStudentAttendance",
-    "getCampusDay",
-    "listAbsences",
-    "recordAbsenceContact",
-    "listLowAttendance",
-    "listLeaves",
-    "recordLeave",
-    "updateLeave",
-    "cancelLeave",
-    "getAttendanceSettings",
-    "updateAttendanceSettings",
-    "getSchoolDays",
-    "setWeeklyDaysOff",
-    "addCalendarDay",
-    "updateCalendarDay",
-    "deleteCalendarDay",
-}
+UNBUILT: set[str] = set()
 
 
 @pytest.fixture(scope="module")

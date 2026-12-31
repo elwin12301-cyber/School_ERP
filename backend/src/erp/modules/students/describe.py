@@ -75,7 +75,7 @@ def summaries(
             select(House.id, House.name).where(House.id.in_({s.admission.house_id for s in seen}))
         ).all()
     )
-    main, reachable = _main_contacts(ctx, [s.student.id for s in seen if s.contacts])
+    main, reachable = main_contacts(ctx, [s.student.id for s in seen if s.contacts])
     return [
         {
             "id": s.student.id,
@@ -97,7 +97,7 @@ def summaries(
     ]
 
 
-def _main_contacts(
+def main_contacts(
     ctx: Context, student_ids: Collection[UUID]
 ) -> tuple[dict[UUID, dict[str, Any]], set[UUID]]:
     main, reachable = {}, set()
