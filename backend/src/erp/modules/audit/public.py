@@ -1,6 +1,6 @@
 """Audit recording for every module (FR-033 to FR-035)."""
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Literal
@@ -25,6 +25,30 @@ _SUBJECT = {"name", "reference", "status"}
 _COMBINATION = {"year", "class", "name", "subjects", "status"}
 _SECTION = {"year", "class", "name", "capacity", "medium", "room", "status"}
 _TEACHING = {"year", "class", "section", "subject", "starts_on", "ends_on"}
+
+_PERSONAL = {
+    "born_on",
+    "gender",
+    "mother_tongue",
+    "nationality",
+    "previous_school",
+}
+_STUDENT = {"name", "address", "reason", "photograph", *_PERSONAL}
+_GUARDIAN = {
+    "guardian",
+    "relationship",
+    "is_main",
+    "is_emergency",
+    "phone",
+    "other_phone",
+    "email",
+    "address",
+    "occupation",
+    "language",
+}
+_STAY = {"school", "number", "joined_on", "last_day", "reason", "note", "house", "campus"}
+_PLACED = {"year", "class", "section", "starts_on", "ends_on", "roll_number", "decision"}
+_RESTRICTED = {"contact_note", "pen", "apaar_id", "social_category"}
 
 # Every action, with the only fields that may be stored for it. Anything else is dropped, so a
 # password, code or token cannot reach the audit history by accident.
@@ -104,11 +128,75 @@ FIELDS: dict[str, set[str]] = {
     "teaching.assigned": _TEACHING,
     "teaching.ended": _TEACHING,
     "teaching.removed": _TEACHING,
+    "student.created": _STUDENT | {"number", "joined_on"},
+    "student.updated": _STUDENT,
+    "student.deleted": _STUDENT | {"number"},
+    "student.restricted_viewed": {"details"},
+    "student.restricted_updated": _RESTRICTED,
+    "guardian.added": _GUARDIAN,
+    "guardian.updated": _GUARDIAN,
+    "guardian.removed": _GUARDIAN,
+    "admission.created": _STAY,
+    "admission.updated": _STAY,
+    "admission.ended": _STAY,
+    "admission.leaving_cancelled": _STAY,
+    "admission.certificate": {"number", "issued_on", "copy", "reason"},
+    "enrolment.created": _PLACED,
+    "enrolment.updated": _PLACED,
+    "enrolment.moved": _PLACED,
+    "enrolment.removed": _PLACED,
+    "enrolment.numbered": {"year", "class", "section", "students", "order"},
+    "choices.updated": {"year", "class", "combination", "subjects"},
+    "promotion.saved": {"year", "section", "promoted", "repeated", "not_continuing"},
+    "document.added": {"document"},
+    "document.viewed": {"document"},
+    "document.deleted": {"document"},
+    "consent.recorded": {"purpose", "state", "on", "method", "guardian"},
+    "consent_purpose.created": {"name", "description", "status"},
+    "consent_purpose.updated": {"name", "description", "status"},
+    "student_settings.updated": {
+        "number_prefix",
+        "number_digits",
+        "next_number",
+        "pen",
+        "apaar_id",
+        "social_category",
+    },
+    "house.created": {"name", "status"},
+    "house.updated": {"name", "status"},
+    "house.deleted": {"name", "status"},
+    "house.shared_out": {"year", "class", "section", "students"},
+    "student_import.started": {"year", "file"},
+    "student_import.saved": {"year", "students", "guardians", "places"},
+    "student_import.cancelled": {"year"},
+    "student_export.downloaded": {"columns", "students", "year", "class", "section", "status"},
     "access.denied": {"permission", "operation", "role", "scope_type", "reason"},
     "isolation.address_mismatch": {"operation"},
     "isolation.origin_mismatch": {"operation"},
     "isolation.organization_supplied": {"operation"},
 }
+
+
+# Who may read the values of an event about a student (feature 003, FR-019). Everyone else who may
+# read the history sees that something changed, but not the values or whose record it was.
+_READ = {
+    "student.restricted_viewed": "student.view_restricted",
+    "student.restricted_updated": "student.view_restricted",
+    "document": "student.view_restricted",
+    "guardian": "student.view_contacts",
+    "consent": "student.view_personal",
+    "student": "student.view_personal",
+    "admission": "student.view_personal",
+    "enrolment": "student.view_all",
+    "choices": "student.view_personal",
+}
+_READ_FIELDS = {"person": "student.view_all", "address": "student.view_contacts"}
+
+
+def permission_to_read(action: str, field: str) -> str | None:
+    """The permission needed to see one value of an event. None if the history is enough."""
+    needed = _READ.get(action) or _READ.get(action.split(".")[0])
+    return _READ_FIELDS.get(field, needed) if needed else None
 
 
 @dataclass(frozen=True)
@@ -151,32 +239,38 @@ def _allowed(action: str, values: Mapping[str, Any] | None) -> dict[str, Any] | 
     return {k: _plain(v) for k, v in values.items() if k in FIELDS[action]}
 
 
-def record(db: Session, actor: Actor, event: Event) -> None:
-    """Add an event to the current transaction, so it is saved only with the change it describes."""
+def _row(db: Session, actor: Actor, event: Event) -> AuditEvent:
     if event.action not in FIELDS:
         raise ValueError(f"unknown audit action {event.action}")
     new = _allowed(event.action, event.new)
     if event.person:
         new = {"person": event.person, **(new or {})}
-    db.add(
-        AuditEvent(
-            organization_id=current_organization(db),
-            occurred_at=clock.now(),
-            actor_type=actor.type,
-            actor_user_id=actor.user_id,
-            actor_label=actor.label,
-            action=event.action,
-            target_type=event.target_type,
-            target_id=event.target_id,
-            school_id=event.school_id,
-            campus_id=event.campus_id,
-            result=event.result,
-            old_values=_allowed(event.action, event.old),
-            new_values=new,
-            ip_address=actor.ip_address,
-            request_id=actor.request_id,
-        )
+    return AuditEvent(
+        organization_id=current_organization(db),
+        occurred_at=clock.now(),
+        actor_type=actor.type,
+        actor_user_id=actor.user_id,
+        actor_label=actor.label,
+        action=event.action,
+        target_type=event.target_type,
+        target_id=event.target_id,
+        school_id=event.school_id,
+        campus_id=event.campus_id,
+        result=event.result,
+        old_values=_allowed(event.action, event.old),
+        new_values=new,
+        ip_address=actor.ip_address,
+        request_id=actor.request_id,
     )
+
+
+def record(db: Session, actor: Actor, event: Event) -> None:
+    """Add an event to the current transaction, so it is saved only with the change it describes."""
+    record_all(db, actor, [event])
+
+
+def record_all(db: Session, actor: Actor, events: Iterable[Event]) -> None:
+    db.add_all(_row(db, actor, event) for event in events)
     db.flush()
 
 

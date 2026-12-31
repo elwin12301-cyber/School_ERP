@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 
 import { api, type AuditEvent, send } from "../../api/client";
 import { useDates } from "../../app/dates";
@@ -20,7 +21,10 @@ export function AuditPage({ platform = false }: { platform?: boolean }) {
   const { t } = useTranslation();
   const dates = useDates();
   const [filters, setFilters] = useState<Filters>({});
-  const [focus, setFocus] = useState<Focus>(null);
+  const about = useSearchParams()[0].get("about");
+  const [focus, setFocus] = useState<Focus>(
+    about ? { kind: "target_id", id: about, label: t("audit.oneStudent") } : null,
+  );
   const query = { ...filters, ...(focus ? { [focus.kind]: focus.id } : {}) };
   const pages = usePages(["audit", platform, query], (cursor) => {
     const options = { params: { query: { ...query, cursor } } };
@@ -102,6 +106,11 @@ function What({ event, title, onFocus }: { event: AuditEvent; title: string; onF
           {n in old && n in now ? t("audit.change", { from: text(old[n]), to: text(now[n]) }) : text(now[n] ?? old[n])}
         </div>
       ))}
+      {event.hidden_fields.length > 0 && (
+        <div className="hint">
+          {t("audit.hidden", { names: event.hidden_fields.map((n) => t(`audit.fields.${n}`, { defaultValue: n })).join(", ") })}
+        </div>
+      )}
       {event.target_id && (
         <Button kind="quiet" aria-label={t("audit.showAbout", { name: title })} onPress={() => onFocus({ kind: "target_id", id: event.target_id ?? "", label: title })}>
           {t("audit.sameItem")}

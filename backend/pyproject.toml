@@ -8,9 +8,11 @@ dependencies = [
   "argon2-cffi",
   "authlib",
   "cryptography",
+  "defusedxml",
   "email-validator",
   "fastapi",
   "httpx",
+  "openpyxl",
   "pillow",
   "psycopg[binary]",
   "pydantic-settings",
@@ -33,6 +35,8 @@ dev = [
   "pytest",
   "pyyaml",
   "ruff",
+  "types-defusedxml",
+  "types-openpyxl",
   "types-pyyaml",
 ]
 

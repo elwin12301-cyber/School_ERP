@@ -1295,6 +1295,11 @@ components:
           - 'null'
           format: uuid
           description: The current year the person was told will close; null if there was none
+        undecided_students:
+          type: integer
+          minimum: 0
+          default: 0
+          description: Students without a decision for the next year, as the person was told (feature 003)
       required:
       - version
       - closes_year_id
@@ -1881,6 +1886,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AffectedTeacher'
+        affected_students:
+          type: integer
+          description: Students who take a removed subject. Saving is then refused (feature 003)
       required:
       - class_id
       - class_name
@@ -1888,6 +1896,7 @@ components:
       - removed
       - changed
       - affected_teachers
+      - affected_students
     AffectedTeacher:
       type: object
       properties:

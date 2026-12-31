@@ -2317,6 +2317,7 @@ components:
       - result
       - old_values
       - new_values
+      - hidden_fields
       properties:
         id:
           type: string
@@ -2373,6 +2374,11 @@ components:
           type:
           - object
           - 'null'
+        hidden_fields:
+          type: array
+          description: Names of values that this reader may not see (feature 003)
+          items:
+            type: string
     OrganizationOnboard:
       type: object
       additionalProperties: false

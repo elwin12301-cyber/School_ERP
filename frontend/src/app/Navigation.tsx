@@ -11,6 +11,7 @@ import { useMe, useOrganizationContext, useRestartSession } from "./session";
 const LINKS = [
   ["customers", "platform.organizations"],
   ["platform-activity", "platform.audit"],
+  ["students", "student.view"],
   ["academics", "academic.view"],
   ["staff", "user.view"],
   ["roles", "role.view"],

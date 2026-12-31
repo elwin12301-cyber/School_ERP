@@ -23,7 +23,19 @@ CUSTOMER_PERMISSIONS = (
     "section.manage",
     "teaching.view",
     "teaching.assign",
+    "student.view",
+    "student.view_all",
+    "student.view_personal",
+    "student.view_contacts",
+    "student.view_restricted",
+    "student.manage",
+    "student.enrol",
+    "student.import",
+    "student.export",
+    "student.settings",
 )
+
+STUDENT_PERMISSIONS = tuple(c for c in CUSTOMER_PERMISSIONS if c.startswith("student."))
 
 STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
     ORGANIZATION_ADMINISTRATOR: ("Organization administrator", CUSTOMER_PERMISSIONS),
@@ -44,14 +56,35 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "section.manage",
             "teaching.view",
             "teaching.assign",
+            *STUDENT_PERMISSIONS,
         ),
     ),
     "principal": (
         "Principal",
-        ("school.view", "user.view", "academic.view", "teaching.view", "teaching.assign"),
+        (
+            "school.view",
+            "user.view",
+            "academic.view",
+            "teaching.view",
+            "teaching.assign",
+            "student.view",
+            "student.view_all",
+            "student.view_personal",
+            "student.view_contacts",
+            "student.view_restricted",
+        ),
     ),
-    "teacher": ("Teacher", ("school.view", "academic.view")),
-    "accountant": ("Accountant", ("school.view", "academic.view")),
+    "teacher": ("Teacher", ("school.view", "academic.view", "student.view")),
+    "accountant": (
+        "Accountant",
+        (
+            "school.view",
+            "academic.view",
+            "student.view",
+            "student.view_all",
+            "student.view_contacts",
+        ),
+    ),
     "transport_staff": ("Transport staff", ("school.view", "academic.view")),
     "librarian": ("Librarian", ("school.view", "academic.view")),
     "other_staff": ("Other staff", ("school.view", "academic.view")),

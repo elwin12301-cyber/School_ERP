@@ -7,7 +7,16 @@ from uuid import uuid7
 
 import pytest
 
-from tests.factories import NEW_PASSWORD, PASSWORD, academic_bodies, academic_ids, onboarding
+from erp.modules.students.models import TABLES as STUDENT_TABLES
+from tests.factories import (
+    NEW_PASSWORD,
+    PASSWORD,
+    academic_bodies,
+    academic_ids,
+    onboarding,
+    student_bodies,
+    student_files,
+)
 
 # Operations that take no identifier: they can only ever act on the caller's own organization or
 # account. Their answers are checked for the other customer's data instead.
@@ -62,6 +71,12 @@ ACADEMIC_TABLES = (
     "sections",
     "teacher_assignments",
 )
+# Searches without an identifier, with a body that would find the other customer's student.
+SEARCHES = {
+    "searchStudents": {"text": "Private"},
+    "searchGuardians": {"text": "Parent"},
+    "exportStudents": {"filter": {"text": "Private"}, "columns": ["admission_number"]},
+}
 FOREIGN_TOKENS = {"resetPassword", "acceptInvitation", "verifyEmail", "completeGoogle"}
 
 BODIES = {
@@ -97,8 +112,12 @@ def test_every_operation(app, world, pair):
     victim = b.person("teacher", 0, name="Private Victim")
     assignment = victim.browser.get("/me").json()["assignments"][0]["id"]
     theirs = b.academics()
+    record = b.student(theirs)
+    mine = a.academics()
+    own = a.student(mine, "Own Child")
     foreign = {
         **academic_ids(theirs),
+        **record.ids,
         "organization_id": b.id,
         "school_id": b.schools[0].id,
         "campus_id": b.schools[0].campuses[0],
@@ -110,9 +129,11 @@ def test_every_operation(app, world, pair):
     missing = {name: uuid7() for name in foreign}
     bodies = {
         **BODIES,
-        **academic_bodies(a.academics(), attacker),
+        **academic_bodies(mine, attacker),
+        **student_bodies(own),
         "assignRole": {"role_id": str(a.role("teacher")), "scope_type": "organization"},
     }
+    forms = student_files(own)
     before = state(b)
     report = {}
     for operation, method, path in all_operations(app):
@@ -120,6 +141,12 @@ def test_every_operation(app, world, pair):
             answer = attacker.browser.request(method, path)
             assert "Private Victim" not in answer.text and str(b.id) not in answer.text
             assert b.slug not in answer.text and str(b.schools[0].id) not in answer.text
+            report[operation] = "own data only"
+            continue
+        if operation in SEARCHES:
+            answer = attacker.browser.request(method, path, json=SEARCHES[operation])
+            assert answer.status_code == 200, (operation, answer.text)
+            assert b"Private" not in answer.content and str(record.student) not in answer.text
             report[operation] = "own data only"
             continue
         if operation in OWN_ONLY or operation in FOREIGN_TOKENS:
@@ -141,8 +168,10 @@ def test_every_operation(app, world, pair):
         json = bodies.get(operation)
         if path.startswith("/teacher-assignments"):
             foreign["assignment_id"] = theirs.assignment_id
-        real = attacker.browser.request(method, path.format(**foreign), json=json)
-        invented = attacker.browser.request(method, path.format(**missing), json=json)
+        sent = forms.get(operation) or {"json": json}
+        wanted = "?to_year_id=" + str(theirs.year_id) if operation == "getPromotionPlan" else ""
+        real = attacker.browser.request(method, path.format(**foreign) + wanted, **sent)
+        invented = attacker.browser.request(method, path.format(**missing) + wanted, **sent)
         assert real.status_code in (403, 404), (operation, real.status_code, real.text)
         same = lambda r: (r.status_code, {**r.json(), "request_id": ""})  # noqa: E731
         assert same(real) == same(invented), operation
@@ -169,6 +198,7 @@ def state(org):
                 "roles",
                 "role_assignments",
                 *ACADEMIC_TABLES,
+                *STUDENT_TABLES,
             )
         }
 

@@ -573,6 +573,11 @@ export interface components {
              * @description The current year the person was told will close; null if there was none
              */
             closes_year_id: string | null;
+            /**
+             * @description Students without a decision for the next year, as the person was told (feature 003)
+             * @default 0
+             */
+            undecided_students: number;
         };
         ReasonInput: {
             reason: string;
@@ -783,6 +788,8 @@ export interface components {
             removed: string[];
             changed: string[];
             affected_teachers: components["schemas"]["AffectedTeacher"][];
+            /** @description Students who take a removed subject. Saving is then refused (feature 003) */
+            affected_students: number;
         };
         AffectedTeacher: {
             full_name: string;

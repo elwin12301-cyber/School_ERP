@@ -14,7 +14,7 @@ from sqlalchemy import delete, or_, select
 
 from erp.core.errors import conflict, invalid, not_found
 from erp.core.request_context import Context
-from erp.modules.academics import rules
+from erp.modules.academics import registry, rules
 from erp.modules.academics.models import (
     AcademicYear,
     ClassSubject,
@@ -202,8 +202,13 @@ def _open_row(ctx: Context, year: AcademicYear, item: SchoolClass, version: int 
     return row
 
 
-def _replace(ctx: Context, year: AcademicYear, row: YearClass, wanted: Wanted) -> dict[str, Any]:
-    """Make the class teach exactly these subjects, and report what changed."""
+def _replace(
+    ctx: Context, year: AcademicYear, row: YearClass, wanted: Wanted, preview: bool = False
+) -> dict[str, Any]:
+    """Make the class teach exactly these subjects, and report what changed.
+
+    A subject that students take cannot be removed. A preview says how many students that is.
+    """
     known = {
         s.subject_id: s
         for s in ctx.db.scalars(select(ClassSubject).where(ClassSubject.year_class_id == row.id))
@@ -214,7 +219,7 @@ def _replace(ctx: Context, year: AcademicYear, row: YearClass, wanted: Wanted) -
             select(Subject).where(Subject.school_id == year.school_id, Subject.id.in_(wanted))
         )
     }
-    added, changed, removed, affected = [], [], [], []
+    added, changed, removed, affected, students = [], [], [], [], 0
     for subject_id, requirement in wanted.items():
         subject, taught = chosen.get(subject_id), known.get(subject_id)
         active = taught is not None and taught.status == "active"
@@ -241,9 +246,13 @@ def _replace(ctx: Context, year: AcademicYear, row: YearClass, wanted: Wanted) -
     ctx.db.flush()
     for subject_id, taught in known.items():
         if subject_id not in wanted and taught.status == "active":
+            taking = registry.students_using(ctx, "class_subject", taught.id)
+            if taking and not preview:
+                raise conflict("in_use", item=taught.subject_name, students=str(taking))
+            students += taking
             removed.append(taught.subject_name)
             affected += _end_teaching(ctx, year, row, taught)
-            _remove_subject(ctx, taught)
+            _remove_subject(ctx, taught, keep=taking > 0)
     result = {
         "class_id": row.class_id,
         "class_name": row.class_name,
@@ -251,6 +260,7 @@ def _replace(ctx: Context, year: AcademicYear, row: YearClass, wanted: Wanted) -
         "removed": sorted(removed),
         "changed": sorted(changed),
         "affected_teachers": affected,
+        "affected_students": students,
     }
     if added or removed or changed:
         new = {k: result[k] for k in ("added", "removed", "changed")}
@@ -267,12 +277,12 @@ def _replace(ctx: Context, year: AcademicYear, row: YearClass, wanted: Wanted) -
     return result
 
 
-def _remove_subject(ctx: Context, taught: ClassSubject) -> None:
+def _remove_subject(ctx: Context, taught: ClassSubject, keep: bool) -> None:
     _leave_combinations(ctx, taught)
     used = ctx.db.scalar(
         select(TeacherAssignment.id).where(TeacherAssignment.class_subject_id == taught.id).limit(1)
     )
-    if used:
+    if used or keep:
         taught.status = "inactive"  # the history of its teachers still refers to it
     else:
         ctx.db.delete(taught)
@@ -385,7 +395,7 @@ def set_subjects(
     wanted = dict(subjects)
     if len(wanted) != len(subjects):
         raise invalid("subjects", "unknown")
-    return _result(ctx, [_replace(ctx, year, row, wanted)], preview)
+    return _result(ctx, [_replace(ctx, year, row, wanted, preview)], preview)
 
 
 def copy_subjects(
@@ -415,7 +425,7 @@ def copy_subjects(
             for s in taught
             if s.subject_id not in inactive or s.subject_id in has
         }
-        found.append(_replace(ctx, year, row, wanted))
+        found.append(_replace(ctx, year, row, wanted, preview))
     return _result(ctx, found, preview)
 
 
@@ -545,6 +555,9 @@ def update_combination(
     if "class_subject_ids" in values:
         members = _choose(ctx, year_class.id, values["class_subject_ids"])
     row.name = values.get("name", row.name)
+    if values.get("status") == "inactive" and row.status == "active":
+        if taking := registry.students_using(ctx, "combination", row.id):
+            raise conflict("in_use", item=row.name, students=str(taking))
     row.status = values.get("status", row.status)
     if row.status == "active" and not members:
         raise invalid("class_subject_ids", "required")

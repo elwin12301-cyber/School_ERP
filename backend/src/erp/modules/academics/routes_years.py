@@ -89,7 +89,9 @@ def get_progress(ctx: Ctx, year_id: UUID) -> object:
     response_model=YearOut,
 )
 def make_current(ctx: Ctx, year_id: UUID, body: MakeCurrent) -> object:
-    return years.make_current(ctx, year_id, body.version, body.closes_year_id)
+    return years.make_current(
+        ctx, year_id, body.version, body.closes_year_id, body.undecided_students
+    )
 
 
 @router.post(

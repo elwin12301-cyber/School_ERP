@@ -72,6 +72,7 @@ class YearUpdate(Input):
 class MakeCurrent(Input):
     version: Version
     closes_year_id: UUID | None
+    undecided_students: Annotated[int, Field(ge=0)] = 0
 
 
 class YearCopy(YearCreate):
@@ -301,6 +302,7 @@ class ClassSubjectsChange(Output):
     removed: list[str]
     changed: list[str]
     affected_teachers: list[AffectedTeacher]
+    affected_students: int
 
 
 class ClassSubjectsResult(Output):

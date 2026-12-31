@@ -10,6 +10,14 @@
 	handle /healthz {
 		respond "ok"
 	}
+	# Photographs, documents and import files. The API reads only a few of these at a time.
+	@files path_regexp ^/api/v1/(students/[^/]+/(photo|documents)|campuses/[^/]+/student-imports)$
+	handle @files {
+		request_body {
+			max_size 11MB
+		}
+		reverse_proxy api:8000
+	}
 	handle /api/* {
 		request_body {
 			max_size 2MB

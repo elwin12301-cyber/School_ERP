@@ -8,6 +8,7 @@ from sqlalchemy import select
 
 from erp.core.errors import conflict, invalid
 from erp.core.request_context import Context
+from erp.modules.academics import registry
 from erp.modules.academics.class_setup import use_in_year
 from erp.modules.academics.models import AcademicYear, Section, YearClass
 from erp.modules.academics.scope import (
@@ -151,6 +152,9 @@ def update(ctx: Context, section_id: UUID, version: int, values: Mapping[str, An
     section, year_class, _ = change_section(ctx, section_id, "section.manage")
     check_version(section, version)
     before = _details(section)
+    if values.get("status") == "inactive" and section.status == "active":
+        if students := registry.students_using(ctx, "section", section.id):
+            raise conflict("in_use", students=str(students))
     for key, value in values.items():
         setattr(section, key, value)
     ctx.db.flush()

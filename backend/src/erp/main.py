@@ -26,6 +26,15 @@ from erp.modules.identity import (
 )
 from erp.modules.organizations import routes as organization_routes
 from erp.modules.platform_admin import routes as platform_routes
+from erp.modules.students import (
+    registration,  # noqa: F401  answers the questions of academics
+    routes_admissions,
+    routes_documents,
+    routes_imports,
+    routes_people,
+    routes_places,
+    routes_settings,
+)
 
 log = std_logging.getLogger("erp.api")
 
@@ -44,6 +53,12 @@ ROUTERS = (
     routes_catalogue.in_year,
     routes_sections.router,
     routes_teaching.router,
+    routes_people.router,
+    routes_admissions.router,
+    routes_places.router,
+    routes_imports.router,
+    routes_documents.router,
+    routes_settings.router,
 )
 
 

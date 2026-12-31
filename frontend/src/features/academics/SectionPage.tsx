@@ -60,9 +60,16 @@ function SectionDetails({ section, year }: { section: SchoolSection; year: Acade
     <Page
       title={name}
       actions={
-        <LinkButton to={`/academics/years/${year.id}/classes/${section.class_id}`}>
-          {t("academics.backToClass")}
-        </LinkButton>
+        <>
+          {can("student.view", year.school_id, section.campus_id) && (
+            <LinkButton to={`/students/sections/${section.id}`} kind="primary">
+              {t("students.title")}
+            </LinkButton>
+          )}
+          <LinkButton to={`/academics/years/${year.id}/classes/${section.class_id}`}>
+            {t("academics.backToClass")}
+          </LinkButton>
+        </>
       }
     >
       {!isOpen(year) && <Notice>{t("academics.closedNotice")}</Notice>}

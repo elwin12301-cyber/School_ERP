@@ -19,11 +19,13 @@ from erp.modules.identity import accounts, cleanup, mail, mfa, passwords, sessio
 from erp.modules.identity.models import Session, TotpCredential, User
 from erp.modules.organizations import public as organizations
 from erp.modules.organizations.models import Campus, School
+from erp.modules.students import import_jobs
+from erp.modules.students import models as st
 
 PASSWORD = "Correct-Horse-7-Battery"
 NEW_PASSWORD = "Different-Horse-8-Battery"
 _hash = passwords.hasher.hash(PASSWORD)
-HANDLERS = (cleanup, mail)  # imported so that their jobs are registered
+HANDLERS = (cleanup, mail, import_jobs)  # imported so that their jobs are registered
 
 
 @dataclass
@@ -91,6 +93,17 @@ class Academics:
     teacher: Person
     first: date
     last: date
+
+
+@dataclass
+class Records:
+    """One student with everything that can belong to them."""
+
+    setup: Academics
+    ids: dict[str, UUID]
+
+    def __getattr__(self, name: str) -> UUID:
+        return self.ids[f"{name}_id"]
 
 
 @dataclass
@@ -276,6 +289,57 @@ class Org:
             last=last,
         )
 
+    def student(self, setup: Academics, name: str = "Private Child", **extra: Any) -> Records:
+        """An invented student in the section of `setup`, saved without using the API."""
+        common = {"organization_id": self.id}
+        inside = {**common, "school_id": setup.school_id}
+        label, by = secrets.token_hex(4), setup.teacher.id
+        phone = f"+9198{secrets.randbelow(10**8):08}"
+        ids: dict[str, UUID] = {}
+        with tenant_transaction(self.id) as db:
+
+            def add(key: str, row: Any) -> UUID:
+                db.add(row)
+                db.flush()
+                if key:
+                    ids[f"{key}_id"] = row.id
+                return row.id if key else None
+
+            values = {"born_on": date(2015, 6, 21), "gender": "female", "address": "1 Hill Road"}
+            named = {"full_name": name, "search_name": name.casefold()}
+            student = add("student", st.Student(**common, **named, **{**values, **extra}))
+            kin = {"full_name": f"Parent {label}", "search_name": f"parent {label}"}
+            guardian = add("guardian", st.Guardian(**common, **kin, phone=phone))
+            person = {**common, "student_id": student}
+            linked = {"guardian_id": guardian, "relationship": "mother"}
+            add("link", st.GuardianLink(**person, **linked, is_main=True, is_emergency=False))
+            add("house", st.House(**inside, name=f"House {label}"))
+            add("", st.AdmissionNumber(**inside, key=label))
+            stay = {"campus_id": setup.campus_id, "number": label, "number_key": label}
+            admission = add(
+                "admission", st.Admission(**person, **stay, school_id=setup.school_id,
+                                          joined_on=setup.first, house_id=ids["house_id"]),
+            )  # fmt: skip
+            add("", st.RestrictedDetails(**person, contact_note="Private note", pen="PEN123"))
+            year_class = db.get_one(a.Section, setup.section_id).year_class_id
+            placed = {"section_id": setup.section_id, "year_class_id": year_class}
+            dates = {"starts_on": setup.first, "ends_on": setup.last}
+            add(
+                "enrolment",
+                st.Enrolment(**person, **placed, **dates, admission_id=admission,
+                             school_id=setup.school_id, year_id=setup.year_id),
+            )  # fmt: skip
+            document = {"name": "Birth certificate", "file_key": f"{self.id}/document/none.pdf"}
+            kind = {"media_type": "application/pdf", "size": 5, "added_by": by}
+            add("document", st.StudentDocument(**person, **document, **kind,
+                                               admission_id=admission))  # fmt: skip
+            add("purpose", st.ConsentPurpose(**inside, name=f"Photos {label}", description="x"))
+            loaded = {"campus_id": setup.campus_id, "year_id": setup.year_id, "started_by": by}
+            result = {"problems": [], "left_out": [], "shared": []}
+            add("import", st.StudentImport(**inside, **loaded, file_name="a.xlsx",
+                                           status="ready", result=result))  # fmt: skip
+        return Records(setup, ids)
+
     def events(self, action: str | None = None) -> list[Any]:
         with tenant_transaction(self.id) as db:
             rows = db.execute(text("SELECT * FROM audit_events ORDER BY occurred_at, id")).all()
@@ -387,6 +451,73 @@ def academic_bodies(own: Academics, teacher: Person) -> dict[str, Any]:
     }
 
 
+def student_bodies(own: Records) -> dict[str, Any]:
+    """A valid body for every student operation that takes one, using the caller's own items."""
+    v = {"version": 1}
+    guardian = {"full_name": "Taken Over", "phone": "9876543210"}
+    later = str(own.setup.last + timedelta(days=30))
+    today = str(clock.now().date())
+    return {
+        "checkDuplicates": {"full_name": "X Y", "born_on": "2015-01-01"},
+        "createStudent": {
+            "full_name": "Taken Over",
+            "born_on": "2015-01-01",
+            "gender": "male",
+            "joined_on": today,
+            "campus_id": str(own.setup.campus_id),
+            "guardians": [{"relationship": "father", "guardian": guardian}],
+        },
+        "updateStudent": {**v, "mother_tongue": "Taken over"},
+        "setRestrictedDetails": {**v, "contact_note": "Taken over"},
+        "addGuardian": {"relationship": "father", "guardian": guardian},
+        "updateGuardian": {**v, "full_name": "Taken Over"},
+        "updateGuardianLink": {**v, "relationship": "father"},
+        "updateAdmission": {**v, "house_id": None},
+        "recordLeaving": {**v, "last_day": today, "reason": "other"},
+        "cancelLeaving": {**v, "reason": "taking over"},
+        "setTransferCertificate": {**v, "number": "1", "issued_on": today},
+        "readmitStudent": {"campus_id": str(own.setup.campus_id), "joined_on": later},
+        "transferStudent": {
+            **v,
+            "last_day": today,
+            "joined_on": later,
+            "campus_id": str(own.setup.campus_id),
+        },
+        "enrolStudents": {"student_ids": [str(own.student)], "starts_on": today},
+        "moveStudent": {**v, "section_id": str(own.setup.section_id), "starts_on": today},
+        "updatePlace": {**v, "roll_number": 7},
+        "giveRollNumbers": {"order": "name"},
+        "setChoices": {"version": 0, "class_subject_ids": []},
+        "promoteStudents": {
+            "to_year_id": str(own.setup.year_id),
+            "decisions": [{"student_id": str(own.student), "decision": "repeat"}],
+        },
+        "confirmImport": {**v, "separate": []},
+        "recordConsent": {
+            "guardian_id": str(own.guardian),
+            "state": "received",
+            "on": today,
+            "method": "paper",
+        },
+        "createConsentPurpose": {"name": "Taken over", "description": "x"},
+        "updateConsentPurpose": {**v, "name": "Taken over"},
+        "updateStudentSettings": {"version": 0, "pen": True},
+        "createHouse": {"name": "Taken over"},
+        "updateHouse": {**v, "name": "Taken over"},
+        "shareOutHouses": {},
+    }
+
+
+def student_files(own: Records) -> dict[str, Any]:
+    """The form of every student operation that takes a file."""
+    file = {"file": ("a.pdf", b"%PDF-1.4 harmless", "application/pdf")}
+    return {
+        "setStudentPhoto": {"files": file},
+        "addDocument": {"files": file, "data": {"name": "Taken over"}},
+        "startImport": {"files": file, "data": {"year_id": str(own.setup.year_id)}},
+    }
+
+
 def academic_ids(own: Academics) -> dict[str, Any]:
     names = ("school", "campus", "year", "board", "class", "subject", "combination", "section")
     return {f"{n}_id": getattr(own, f"{n}_id") for n in names}
@@ -416,4 +547,6 @@ __all__ = [
     "code",
     "onboarding",
     "set_organization",
+    "student_bodies",
+    "student_files",
 ]

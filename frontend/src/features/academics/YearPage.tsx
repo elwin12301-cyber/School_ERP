@@ -108,16 +108,20 @@ function MakeCurrent({ year, onClose }: { year: AcademicYear; onClose: () => voi
   const { t } = useTranslation();
   const years = useYears(year.school_id);
   const earlier = years.data?.find((y) => y.status === "current");
+  const [undecided, setUndecided] = useState(0);
   const save = useAction(
-    () =>
+    (undecided_students: number) =>
       send(
         api.POST("/academic-years/{year_id}/make-current", {
           params: { path: { year_id: year.id } },
-          body: { version: year.version, closes_year_id: earlier?.id ?? null },
+          body: { version: year.version, closes_year_id: earlier?.id ?? null, undecided_students },
         }),
       ),
     { refresh: [ACADEMICS], success: t("academics.nowCurrent", { name: year.name }), onDone: onClose },
   );
+  // The number is confirmed by pressing the button again after seeing it.
+  const found = Number(save.error?.fields.students ?? 0);
+  if (save.error?.code === "students_undecided" && found !== undecided) setUndecided(found);
   if (!years.data) return null;
   return (
     <ConfirmDialog
@@ -125,10 +129,11 @@ function MakeCurrent({ year, onClose }: { year: AcademicYear; onClose: () => voi
       action={t("academics.makeCurrent")}
       pending={save.pending}
       error={save.error}
-      onConfirm={() => void save.run()}
+      onConfirm={() => void save.run(undecided)}
       onClose={onClose}
     >
-      {earlier ? t("academics.closesYear", { name: earlier.name }) : t("academics.closesNone")}
+      <p>{earlier ? t("academics.closesYear", { name: earlier.name }) : t("academics.closesNone")}</p>
+      {undecided > 0 && <Notice>{t("academics.undecidedStudents", { count: undecided })}</Notice>}
     </ConfirmDialog>
   );
 }

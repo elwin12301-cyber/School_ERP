@@ -52,7 +52,27 @@ def handler(kind: str) -> Callable[[Handler], Handler]:
     return register
 
 
-def enqueue(db: Session, kind: str, payload: dict[str, Any], key: str | None = None) -> None:
+_given_up: dict[str, Handler] = {}
+
+
+def given_up(kind: str) -> Callable[[Handler], Handler]:
+    """Called when the last attempt has failed, so that people do not wait for ever."""
+
+    def register(fn: Handler) -> Handler:
+        _given_up[kind] = fn
+        return fn
+
+    return register
+
+
+def enqueue(
+    db: Session,
+    kind: str,
+    payload: dict[str, Any],
+    key: str | None = None,
+    after: datetime | None = None,
+) -> None:
+    """Queue a job, to run at once or not before `after`."""
     db.execute(
         insert(Job)
         .values(
@@ -63,6 +83,7 @@ def enqueue(db: Session, kind: str, payload: dict[str, Any], key: str | None = N
             status="queued",
             attempts=0,
             idempotency_key=key,
+            **({"run_after": after} if after else {}),
         )
         .on_conflict_do_nothing()
     )
@@ -88,6 +109,8 @@ def run_next() -> bool:
             job.last_error = type(error).__name__
             job.status = "failed" if job.attempts >= MAX_ATTEMPTS else "queued"
             job.run_after = clock.now() + timedelta(seconds=10 * 3**job.attempts)
+            if job.status == "failed" and job.kind in _given_up:
+                _given_up[job.kind](db, job.payload)
     finally:
         log_context.reset(context)
     return True

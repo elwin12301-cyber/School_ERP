@@ -1160,6 +1160,8 @@ export interface components {
             result: "success" | "denied" | "failed";
             old_values: Record<string, never> | null;
             new_values: Record<string, never> | null;
+            /** @description Names of values that this reader may not see (feature 003) */
+            hidden_fields: string[];
         };
         /**
          * @example {

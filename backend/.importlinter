@@ -11,6 +11,7 @@ source_modules =
     erp.modules.audit
     erp.modules.platform_admin
     erp.modules.academics
+    erp.modules.students
 forbidden_modules =
     erp.modules.access.models
     erp.modules.access.service
@@ -27,6 +28,7 @@ source_modules =
     erp.modules.audit
     erp.modules.platform_admin
     erp.modules.academics
+    erp.modules.students
 forbidden_modules =
     erp.modules.identity.models
     erp.modules.identity.accounts
@@ -47,6 +49,7 @@ source_modules =
     erp.modules.audit
     erp.modules.platform_admin
     erp.modules.academics
+    erp.modules.students
 forbidden_modules =
     erp.modules.organizations.models
     erp.modules.organizations.service
@@ -62,6 +65,7 @@ source_modules =
     erp.modules.identity
     erp.modules.platform_admin
     erp.modules.academics
+    erp.modules.students
 forbidden_modules =
     erp.modules.audit.models
     erp.modules.audit.service
@@ -80,7 +84,7 @@ forbidden_modules =
     erp.modules.platform_admin
 
 [importlinter:contract:academics]
-name = Nothing depends on academics yet
+name = Only student records may use academics
 type = forbidden
 source_modules =
     erp.core.tenancy
@@ -91,3 +95,36 @@ source_modules =
     erp.modules.platform_admin
 forbidden_modules =
     erp.modules.academics
+
+[importlinter:contract:academics-public]
+name = Student records use only the public part of academics
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    erp.modules.students
+forbidden_modules =
+    erp.modules.academics.catalogue
+    erp.modules.academics.class_setup
+    erp.modules.academics.models
+    erp.modules.academics.registry
+    erp.modules.academics.rules
+    erp.modules.academics.schemas
+    erp.modules.academics.scope
+    erp.modules.academics.sections
+    erp.modules.academics.teaching
+    erp.modules.academics.year_copy
+    erp.modules.academics.years
+
+[importlinter:contract:students]
+name = Nothing depends on student records yet
+type = forbidden
+source_modules =
+    erp.core.tenancy
+    erp.modules.organizations
+    erp.modules.access
+    erp.modules.identity
+    erp.modules.audit
+    erp.modules.platform_admin
+    erp.modules.academics
+forbidden_modules =
+    erp.modules.students

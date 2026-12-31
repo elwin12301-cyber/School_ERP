@@ -122,7 +122,7 @@ def complete(ctx: Context, handoff: str) -> None:
     flow = ctx.db.scalars(
         select(GoogleFlow).where(GoogleFlow.handoff_hash == hash_token(handoff)).with_for_update()
     ).one_or_none()
-    browser = ctx.request.cookies.get(COOKIE, "")
+    browser = ctx.sent_cookies.get(COOKIE, "")
     if (
         flow is None
         or flow.used_at

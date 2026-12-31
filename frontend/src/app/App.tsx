@@ -24,6 +24,13 @@ import { RoleEditor } from "../features/roles/RoleEditor";
 import { RolesPage } from "../features/roles/RolesPage";
 import { OrganizationPage } from "../features/schools/OrganizationPage";
 import { SchoolsPage } from "../features/schools/SchoolsPage";
+import { ImportPage } from "../features/students/ImportPage";
+import { PromotionPage } from "../features/students/PromotionPage";
+import { SectionStudents } from "../features/students/SectionStudents";
+import { StudentForm } from "../features/students/StudentForm";
+import { StudentPage } from "../features/students/StudentPage";
+import { StudentSettings } from "../features/students/StudentSettings";
+import { StudentsPage } from "../features/students/StudentsPage";
 import { AcceptInvitation } from "../features/sign-in/AcceptInvitation";
 import { EntryLayout } from "../features/sign-in/EntryLayout";
 import { GoogleReturn } from "../features/sign-in/GoogleReturn";
@@ -154,6 +161,16 @@ function SignedIn() {
             element={<Allowed code="academic.view" page={<SubjectsPage />} />}
           />
           <Route path="academics/sections/:id" element={<Allowed code="academic.view" page={<SectionPage />} />} />
+          <Route path="students" element={<Allowed code="student.view" page={<StudentsPage />} />} />
+          <Route path="students/new" element={<Allowed code="student.manage" page={<StudentForm />} />} />
+          <Route path="students/import" element={<Allowed code="student.import" page={<ImportPage />} />} />
+          <Route path="students/settings" element={<Allowed code="student.settings" page={<StudentSettings />} />} />
+          <Route path="students/sections/:id" element={<Allowed code="student.view" page={<SectionStudents />} />} />
+          <Route
+            path="students/sections/:id/promotion"
+            element={<Allowed code="student.enrol" page={<PromotionPage />} />}
+          />
+          <Route path="students/:id" element={<Allowed code="student.view" page={<StudentPage />} />} />
           <Route
             path="organization"
             element={<Allowed code="organization.view" page={<OrganizationPage />} />}

@@ -141,6 +141,18 @@ td .button.quiet { padding: 0; min-height: 1.6rem; text-align: start; justify-co
 .status.closed::before, .status.reopened::before { border-radius: 0; }
 .status.todo::before, .status.needsTeacher::before { border-color: var(--margin); }
 
+/* Student records */
+.person { display: flex; align-items: center; gap: 0.75rem; }
+.person.wide { flex-wrap: wrap; align-items: start; gap: 1.5rem; }
+.person.wide > .details { flex: 1 1 18rem; }
+.photo { flex: none; width: 2.5rem; height: 2.5rem; object-fit: cover; display: grid; place-items: center; border: 1px solid var(--line); background: var(--page); color: var(--muted); font-weight: 620; }
+.photo.large { width: 9rem; height: 11rem; font-size: 3rem; }
+.plain .actions .button.quiet { min-height: 1.9rem; }
+summary { cursor: pointer; color: var(--ink); }
+.status.present::before, .status.given::before, .status.received::before, .status.ready::before, .status.saved::before { background: var(--good); border-color: var(--good); }
+.status.mainContact::before { border-color: var(--ink); }
+.status.problems::before, .status.withdrawn::before { border-color: var(--margin); }
+
 @media (max-width: 52rem) {
   .shell { display: block; }
   .board { padding: 0.75rem 1rem; }

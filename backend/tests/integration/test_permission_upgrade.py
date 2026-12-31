@@ -13,6 +13,18 @@ from erp.core.settings import get_settings
 from erp.modules.access.catalogue import STANDARD_ROLES
 
 ROOT = Path(__file__).parents[2]
+STUDENTS = {
+    "student.view",
+    "student.view_all",
+    "student.view_personal",
+    "student.view_contacts",
+    "student.view_restricted",
+    "student.manage",
+    "student.enrol",
+    "student.import",
+    "student.export",
+    "student.settings",
+}
 NEW = {
     "academic.view",
     "academic.manage",
@@ -24,13 +36,15 @@ NEW = {
 
 
 @pytest.fixture
-def migration(monkeypatch):
+def migrations(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "migrations"))
-    path = ROOT / "migrations" / "versions" / "0008_academic_permissions.py"
-    spec = importlib.util.spec_from_file_location("m0008", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    modules = []
+    for name in ("0008_academic_permissions", "0010_student_permissions"):
+        path = ROOT / "migrations" / "versions" / f"{name}.py"
+        spec = importlib.util.spec_from_file_location(name, path)
+        modules.append(importlib.util.module_from_spec(spec))
+        spec.loader.exec_module(modules[-1])
+    return modules
 
 
 def codes(db, organization_id):
@@ -46,7 +60,7 @@ def codes(db, organization_id):
     return {key or name: set(granted) for name, key, granted in rows}
 
 
-def test_standard_roles_grow_and_custom_roles_do_not(world, migration):
+def test_standard_roles_grow_and_custom_roles_do_not(world, migrations):
     org, other = world.org(), world.org()
     org.custom_role("school.view", "role.assign")
     engine = create_engine(get_settings().database_url("owner"))
@@ -55,14 +69,27 @@ def test_standard_roles_grow_and_custom_roles_do_not(world, migration):
         for table in ("roles", "role_permissions"):
             db.execute(text(f"ALTER TABLE {table} NO FORCE ROW LEVEL SECURITY"))
         for table, column in (("role_permissions", "permission_code"), ("permissions", "code")):
-            db.execute(text(f"DELETE FROM {table} WHERE {column} = ANY(:c)"), {"c": list(NEW)})
+            db.execute(
+                text(f"DELETE FROM {table} WHERE {column} = ANY(:c)"), {"c": list(NEW | STUDENTS)}
+            )
         for table in ("roles", "role_permissions"):
             db.execute(text(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY"))
         before = codes(db, org.id)
-        assert not any(NEW & granted for granted in before.values())
+        assert not any((NEW | STUDENTS) & granted for granted in before.values())
 
         with Operations.context(MigrationContext.configure(db)):
-            migration.upgrade()
+            for migration in migrations:
+                migration.upgrade()
+        administrative = set(
+            db.execute(text("SELECT code FROM permissions WHERE is_admin")).scalars()
+        )
+        assert "teaching.assign" in administrative
+        assert administrative & STUDENTS == STUDENTS - {
+            "student.view",
+            "student.view_all",
+            "student.view_personal",
+            "student.view_contacts",
+        }
 
         for customer in (org, other):
             after = codes(db, customer.id)
@@ -93,6 +120,20 @@ def test_the_catalogue_matches_the_contract():
     assert all(granted == {"academic.view"} for granted in held.values())
 
 
+def test_the_student_permissions_match_the_contract():
+    path = Path(get_specs()) / "003-student-records" / "contracts" / "permissions.md"
+    documented = set(re.findall(r"^\| `([a-z]+\.[a-z_]+)`", path.read_text("utf-8"), re.M))
+    assert documented == STUDENTS
+    held = {key: STUDENTS & set(granted) for key, (_, granted) in STANDARD_ROLES.items()}
+    assert held.pop("organization_administrator") == STUDENTS
+    assert held.pop("school_administrator") == STUDENTS
+    sees = {"student.view", "student.view_all", "student.view_contacts"}
+    assert held.pop("accountant") == sees
+    assert held.pop("principal") == sees | {"student.view_personal", "student.view_restricted"}
+    assert held.pop("teacher") == {"student.view"}
+    assert not any(held.values())
+
+
 def get_specs() -> str:
     import os
 
@@ -106,4 +147,4 @@ def test_a_refused_role_names_what_is_missing(world):
     body = org.scope_json(org.role("teacher"), 0)
     answer = actor.browser.post(f"/users/{teacher.id}/assignments", json=body)
     assert answer.status_code == 403
-    assert answer.json()["fields"] == {"missing_permissions": "academic.view"}
+    assert answer.json()["fields"] == {"missing_permissions": "academic.view, student.view"}

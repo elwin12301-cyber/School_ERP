@@ -256,6 +256,9 @@ function Confirm({ preview, action, pending, error, onConfirm, onBack }: Confirm
             ) : (
               <p>{t("academics.subjectsChange.none")}</p>
             )}
+            {change.affected_students > 0 && (
+              <Notice kind="error">{t("academics.affectedStudents", { count: change.affected_students })}</Notice>
+            )}
             {change.affected_teachers.length > 0 && (
               <Notice>
                 <p>{t("academics.affectedTeachers")}</p>

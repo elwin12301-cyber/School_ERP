@@ -16,7 +16,7 @@ YEAR = 365 * 24 * 3600
 
 
 def remember(ctx: Context, user_id: UUID) -> None:
-    value = ctx.request.cookies.get(COOKIE) or new_token()
+    value = ctx.sent_cookies.get(COOKIE) or new_token()
     hashed = hash_token(value)
     now = clock.now()
     known = {

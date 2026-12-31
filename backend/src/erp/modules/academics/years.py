@@ -8,7 +8,7 @@ from sqlalchemy import delete, func, select
 
 from erp.core.errors import conflict, invalid
 from erp.core.request_context import Context
-from erp.modules.academics import rules, teaching
+from erp.modules.academics import registry, rules, teaching
 from erp.modules.academics.catalogue import carry_names
 from erp.modules.academics.class_setup import describe_year
 from erp.modules.academics.models import (
@@ -176,6 +176,7 @@ def update(
     check_version(year, version)
     saved = terms_of(ctx, year.id)
     before = _values(year, saved)
+    dates = (year.starts_on, year.ends_on)
     for key, value in values.items():
         setattr(year, key, value)
     with ctx.db.no_autoflush:
@@ -190,6 +191,8 @@ def update(
         _save_terms(ctx, year.id, saved, terms)
         saved = terms_of(ctx, year.id)
     ctx.db.flush()
+    if dates != (year.starts_on, year.ends_on):
+        registry.dates_changed(ctx, year.id, dates)
     old, new = changes(before, _values(year, saved))
     if new:
         record(ctx, "updated", year, old=old, new=new)
@@ -256,8 +259,11 @@ def _set_status(ctx: Context, year: AcademicYear, status: str) -> None:
     ctx.db.flush()
 
 
-def make_current(ctx: Context, year_id: UUID, version: int, closes: UUID | None) -> Any:
-    """Refused unless the person was told exactly which year this closes (FR-004)."""
+def make_current(
+    ctx: Context, year_id: UUID, version: int, closes: UUID | None, undecided: int = 0
+) -> Any:
+    """Refused unless the person was told which year this closes, and how many students it leaves
+    without a decision."""
     year = change_year(ctx, year_id, "make_current")
     check_version(year, version)
     earlier = ctx.db.scalars(
@@ -268,6 +274,9 @@ def make_current(ctx: Context, year_id: UUID, version: int, closes: UUID | None)
     if (earlier.id if earlier else None) != closes:
         raise conflict("changed")
     if earlier:
+        found = registry.undecided(ctx, earlier.id, year.id, earlier.ends_on)
+        if found != undecided:
+            raise conflict("students_undecided", students=str(found))
         earlier.version += 1
         _set_status(ctx, earlier, "closed")
         record(
@@ -279,6 +288,7 @@ def make_current(ctx: Context, year_id: UUID, version: int, closes: UUID | None)
         )
     old = {"status": year.status}
     _set_status(ctx, year, "current")
+    registry.became_current(ctx, year.id)
     carry_names(ctx, year.school_id)  # a reopened year may still have earlier names
     record(ctx, "made_current", year, old=old, new={"name": year.name, "status": "current"})
     return describe(ctx, year)

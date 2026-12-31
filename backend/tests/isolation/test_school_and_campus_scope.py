@@ -2,8 +2,13 @@
 
 import pytest
 
-from tests.factories import academic_bodies, academic_ids
-from tests.isolation.test_all_operations import ACADEMIC_TABLES, all_operations, state
+from tests.factories import academic_bodies, academic_ids, student_bodies, student_files
+from tests.isolation.test_all_operations import (
+    ACADEMIC_TABLES,
+    STUDENT_TABLES,
+    all_operations,
+    state,
+)
 
 
 @pytest.fixture
@@ -18,8 +23,12 @@ def test_every_operation_with_an_identifier(app, org):
     assignment = target.browser.get("/me").json()["assignments"][0]["id"]
     other = org.schools[1]
     setup = org.academics(1)
+    record, own = org.student(setup), org.academics(0)
+    mine = org.student(own, "Own Child")
+    forms = student_files(mine)
     ids = {
         **academic_ids(setup),
+        **record.ids,
         "school_id": other.id,
         "campus_id": other.campuses[0],
         "user_id": target.id,
@@ -29,7 +38,8 @@ def test_every_operation_with_an_identifier(app, org):
         "organization_id": org.id,
     }
     bodies = {
-        **academic_bodies(org.academics(0), actor),
+        **academic_bodies(own, actor),
+        **student_bodies(mine),
         "createCampus": {"name": "New"},
         "updateCampus": {"name": "New"},
         "updateSchool": {"name": "New"},
@@ -44,11 +54,14 @@ def test_every_operation_with_an_identifier(app, org):
         if "{" in path and not path.startswith("/platform"):
             if path.startswith("/teacher-assignments"):
                 ids["assignment_id"] = setup.assignment_id
-            answer = actor.browser.request(method, path.format(**ids), json=bodies.get(operation))
+            sent = forms.get(operation) or {"json": bodies.get(operation)}
+            wanted = f"?to_year_id={setup.year_id}" if operation == "getPromotionPlan" else ""
+            answer = actor.browser.request(method, path.format(**ids) + wanted, **sent)
             assert answer.status_code in (403, 404), (operation, answer.status_code, answer.text)
             checked.append(operation)
     assert len(checked) >= 15
-    assert {t: state(org)[t] for t in ACADEMIC_TABLES} == {t: before[t] for t in ACADEMIC_TABLES}
+    kept = (*ACADEMIC_TABLES, *STUDENT_TABLES)
+    assert {t: state(org)[t] for t in kept} == {t: before[t] for t in kept}
     assert target.browser.get("/me").status_code == 200
 
 

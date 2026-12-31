@@ -66,13 +66,24 @@ UNIQUE_CODES = {
         "dates_overlap",
     ),
     "uq_academic_years_current": "changed",
+    "uq_houses_name": "name_taken",
+    "uq_consent_purposes_name": "name_taken",
+    "uq_admissions_number": "number_used",
+    "uq_admissions_certificate": "number_used",
+    "pk_admission_numbers": "number_used",
+    "uq_guardian_links": "already_assigned",
+    "uq_guardian_links_main": "changed",
+    "uq_admissions_latest": "changed",
+    "ex_admissions_dates": "dates_overlap",
+    "ex_enrolments_place": "has_place",
+    "ex_enrolments_roll": "roll_number_taken",
 }
 
 
 @dataclass
 class Context:
     db: Session
-    request: Request
+    request: Request | None  # None in background work
     request_id: str
     ip: str
     operation: str
@@ -99,7 +110,11 @@ class Context:
 
     @property
     def user_agent(self) -> str:
-        return self.request.headers.get("user-agent", "")[:500]
+        return self.request.headers.get("user-agent", "")[:500] if self.request else ""
+
+    @property
+    def sent_cookies(self) -> dict[str, str]:
+        return self.request.cookies if self.request else {}
 
     @property
     def actor(self) -> Actor:
@@ -147,6 +162,15 @@ class Context:
         for db in (self.platform_db, self.db):
             if db is not None:
                 db.close()
+
+
+def background_context(db: Session, user_id: UUID, operation: str) -> Context:
+    """Work queued by a person, done with the permissions they have now."""
+    ctx = Context(db, None, "", "", operation, organizations.current(db))
+    ctx.current_user = identity.get_users(db, [user_id])[user_id]
+    if identity.active_ids(db, [user_id]):
+        ctx.grants = access.load_grants(db, user_id)
+    return ctx
 
 
 def client_ip(request: Request) -> str:
@@ -277,6 +301,29 @@ def save_event(error: AppError, ctx: Context | None) -> None:
 _places: WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore] = WeakKeyDictionary()
 
 
+_uploads: WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore] = WeakKeyDictionary()
+MAX_BODY = 2 * 1024 * 1024
+MAX_LARGE_BODY = 11 * 1024 * 1024  # a file of 10 MB and the form around it
+LARGE_UPLOADS = 4
+
+
+def large_upload() -> asyncio.Semaphore:
+    """Large files are held in memory, so only a few are read at the same time."""
+    loop = asyncio.get_running_loop()
+    if loop not in _uploads:
+        _uploads[loop] = asyncio.Semaphore(LARGE_UPLOADS)
+    return _uploads[loop]
+
+
+async def read_body(request: Request, limit: int) -> None:
+    """Read the whole body before taking a database place, so a slow sender cannot hold one."""
+    announced = request.headers.get("content-length", "")
+    if announced.isdigit() and int(announced) > limit:
+        raise AppError(413, "file_refused", fields={"file": "too_large"})
+    if len(await request.body()) > limit:
+        raise AppError(413, "file_refused", fields={"file": "too_large"})
+
+
 def database_place() -> asyncio.Semaphore:
     """Lets in only as many requests as there are database connections.
 
@@ -304,10 +351,17 @@ class SecureRoute(APIRoute):
         operation = self.operation_id or self.name
         auth_host = operation == "googleCallback"
 
+        large = bool((self.openapi_extra or {}).get("x-large"))
+
         async def handle(request: Request) -> Response:
-            await request.body()  # a slow sender must not hold a place (size limited by the proxy)
-            async with database_place():
-                return await handle_admitted(request)
+            if not large:
+                await read_body(request, MAX_BODY)
+                async with database_place():
+                    return await handle_admitted(request)
+            async with large_upload():
+                await read_body(request, MAX_LARGE_BODY)
+                async with database_place():
+                    return await handle_admitted(request)
 
         async def handle_admitted(request: Request) -> Response:
             log_context.set({**(log_context.get() or {}), "operation": operation})
@@ -387,9 +441,12 @@ def secure_router(tag: str) -> APIRouter:
     return APIRouter(route_class=SecureRoute, tags=[tag])
 
 
-def allow(rule: str) -> dict[str, Any]:
-    """Declare who may call an operation: public, partial, session or a permission code."""
-    return {"x-permission": rule}
+def allow(rule: str, *, large: bool = False) -> dict[str, Any]:
+    """Declare who may call an operation: public, partial, session or a permission code.
+
+    `large` operations accept files of up to 10 MB.
+    """
+    return {"x-permission": rule, **({"x-large": True} if large else {})}
 
 
 def _get_context(request: Request) -> Context:

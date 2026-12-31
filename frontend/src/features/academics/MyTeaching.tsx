@@ -23,7 +23,7 @@ export function MyTeaching() {
         {work.data.map((w) => (
           <li key={`${w.section_id} ${w.subject_name} ${w.starts_on}`}>
             <span>
-              {canAnywhere("academic.view") ? <Link to={`/academics/sections/${w.section_id}`}>{name(w)}</Link> : name(w)}
+              {canAnywhere("student.view") ? <Link to={`/students/sections/${w.section_id}`}>{name(w)}</Link> : name(w)}
               {several && <span className="hint">{w.campus_name}</span>}
             </span>
             <span>
