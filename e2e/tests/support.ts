@@ -181,3 +181,28 @@ export async function readySchool(page: Page) {
 }
 
 export { expect };
+
+/** A member of staff who has accepted the invitation and is signed in on their own device. */
+export async function staffPage(page: Page, slug: string, role: string) {
+  const person = await addStaff(page, role);
+  const link = await mailLink(person.email, "invitation");
+  const own = await (await page.context().browser()!.newContext()).newPage();
+  await own.goto(site(slug));
+  await must(own, "POST", "/auth/invitations/accept", { token: link.split("token=")[1], new_password: PASSWORD });
+  if (role === "Principal") await enrol(own);
+  return { ...person, page: own };
+}
+
+/** Adds invented students to a section. */
+export async function addStudents(page: Page, section: { id: string; campus_id: string }, names: string[]) {
+  const [school] = await must(page, "GET", "/schools");
+  const added: { id: string; full_name: string }[] = [];
+  for (const [i, full_name] of names.entries()) {
+    added.push(await must(page, "POST", `/schools/${school.id}/students`, {
+      full_name, born_on: `2015-06-${10 + i}`, gender: "female", joined_on: day(-50), campus_id: section.campus_id,
+      section_id: section.id,
+      guardians: [{ relationship: "mother", guardian: { full_name: `Parent ${i}`, phone: `900000000${i}` } }],
+    }));
+  }
+  return added;
+}

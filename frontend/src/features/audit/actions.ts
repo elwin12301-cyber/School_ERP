@@ -102,6 +102,18 @@ export const ACTIONS = [
   "student_import.saved",
   "student_import.cancelled",
   "student_export.downloaded",
+  "attendance.marked",
+  "attendance.changed",
+  "attendance.downloaded",
+  "attendance_settings.updated",
+  "absence.contacted",
+  "leave.recorded",
+  "leave.updated",
+  "leave.cancelled",
+  "school_days.updated",
+  "calendar_day.created",
+  "calendar_day.updated",
+  "calendar_day.deleted",
   "access.denied",
   "isolation.address_mismatch",
   "isolation.origin_mismatch",
@@ -109,5 +121,5 @@ export const ACTIONS = [
 ];
 
 export const PLATFORM_ACTIONS = ACTIONS.filter(
-  (a) => !/^(invitation|role|assignment|campus|google|isolation|academic_year|board|class|subject|class_subjects|combination|section|teaching|student|guardian|admission|enrolment|choices|promotion|document|consent|consent_purpose|student_settings|house|student_import|student_export)\./.test(a),
+  (a) => !/^(invitation|role|assignment|campus|google|isolation|academic_year|board|class|subject|class_subjects|combination|section|teaching|student|guardian|admission|enrolment|choices|promotion|document|consent|consent_purpose|student_settings|house|student_import|student_export|attendance|attendance_settings|absence|leave|school_days|calendar_day)\./.test(a),
 );

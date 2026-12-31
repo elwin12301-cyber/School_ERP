@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { EmptyState, LinkButton, Page, Section } from "../components";
+import { MyAttendance } from "../features/attendance/MyAttendance";
 import { MyTeaching } from "../features/academics/MyTeaching";
 import { AssignmentList } from "../features/users/AssignmentList";
 import { usePermissions } from "./permissions";
@@ -12,6 +13,7 @@ export function Overview() {
   const { can, canAnywhere } = usePermissions();
   return (
     <Page title={t("overview.title", { name: me.full_name })}>
+      <MyAttendance />
       <MyTeaching />
       <Section title={t("overview.roles")}>
         {me.assignments.length ? (

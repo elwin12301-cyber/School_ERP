@@ -46,7 +46,7 @@ Technology choices from features 001 to 003 stand and are not repeated. No new p
 ## R5. Lost connections and double saving (SC-007)
 
 - **Decision**: The marks stay on the screen until the server confirms them. A save carries the version it started
-  from. If the same person sends exactly what is already saved, the answer is success. Marks are never kept in the
+  from. If someone sends exactly what is already saved, the answer is success and nothing changes. Marks are never kept in the
   browser's storage.
 - **Rationale**: When a connection breaks, nobody knows whether the save arrived. Sending again is then always
   safe. Phones may be shared, so children's data must not stay on them.

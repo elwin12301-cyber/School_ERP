@@ -91,12 +91,21 @@ def absences(ctx: Context, campus_id: UUID, on: date | None = None) -> Any:
     sections = _sections(ctx, campus_id, on)
     found = _registers(ctx, sections, on)
     latest = _latest(ctx, [r.id for r in found.values()])
+    away: dict[UUID, set[UUID]] = {}
+    for register_id, student_id in ctx.db.execute(
+        select(Mark.register_id, Mark.student_id).where(
+            Mark.register_id.in_([r.id for r in found.values()]), Mark.status == "absent"
+        )
+    ):
+        away.setdefault(register_id, set()).add(student_id)
+    placed: dict[UUID, dict[UUID, students.Stay]] = {}
+    for stay in students.stays(ctx, list(found), on, on):
+        placed.setdefault(stay.section_id, {})[stay.student_id] = stay
     for section in sections:
         register = found.get(section.id)
-        if register is None:
+        if register is None or not (absent := away.get(register.id)):
             continue
-        absent = {i for i, m in registers.marks_of(ctx, register).items() if m.status == "absent"}
-        stays = {x.student_id: x for x in students.stays(ctx, [section.id], on, on)}
+        stays = placed.get(section.id, {})
         people = students.people_of(ctx, section, [x for i, x in stays.items() if i in absent])
         contacts = students.main_contacts(ctx, list(people.values()))
         for person in people.values():

@@ -15,6 +15,9 @@ the feature.
 | `npm --prefix e2e test` | 47 passed. 3 skipped by design: keyboard journeys do not run on the phone profile |
 | `pytest tests/isolation` | 59 passed, covering every operation of all three features |
 
+**Correction, later on 2026-12-31**: `test_student_tables.py`, one of the listed tests, was missing when this was
+written. It was added with feature 004, and passes.
+
 ## Scenarios of the guide
 
 | Scenario | Browser test | Server test |

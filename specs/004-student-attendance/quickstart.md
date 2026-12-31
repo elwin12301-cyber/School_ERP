@@ -1,6 +1,6 @@
 # Validation Guide: Student Attendance
 
-**Status**: Not built yet. Use this guide after implementation.
+**Status**: Built. The latest results are in [validation.md](reviews/validation.md).
 
 ## Prerequisites and start
 

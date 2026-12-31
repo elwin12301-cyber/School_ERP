@@ -77,5 +77,20 @@ test("create a demonstration school", async ({ platform, page }) => {
   await add("demo.admin", "Nandini Rao", "Organization administrator", { scope_type: "organization" });
   const teacher = await add("demo.teacher", "Suresh Iyer", "Teacher", { scope_type: "school", school_id: school.id });
   await must(page, "POST", `/sections/${sections[4].id}/teachers`, { user_id: teacher.id, starts_on: day(-30) });
+  // Two weeks of attendance, up to yesterday. Today is left for the demonstration.
+  await must(page, "PUT", `/academic-years/${year.id}/weekly-days-off`, { version: 0, weekly_off: [{ weekday: 7, weeks: [] }] });
+  await must(page, "PATCH", `${url}/attendance-settings`, { version: 0, edit_days: 7, low_percentage: 75 });
+  for (let back = 14; back > 0; back--) {
+    for (const [n, section] of sections.entries()) {
+      const path = `/sections/${section.id}/attendance/${day(-back)}`;
+      const register = await must(page, "GET", path);
+      if (register.day !== "school_day") continue;
+      const marks = register.students.map((s: { student_id: string }, i: number) => ({
+        student_id: s.student_id,
+        status: (i === 2 && back % 3 === 0) || (i + n + back) % 17 === 0 ? "absent" : (i * back) % 13 === 5 ? "late" : "present",
+      }));
+      await must(page, "PUT", path, { version: 0, marks, reason: "Invented for the demonstration" });
+    }
+  }
   console.log(`\nDEMO ${site(slug)}\nADMIN demo.admin\nTEACHER demo.teacher\nPASSWORD ${PASSWORD}\n`);
 });

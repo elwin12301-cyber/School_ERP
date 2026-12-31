@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
-import { addStaff, call, day, expect, mfaCode, must, readySchool, signIn, site, test } from "./support";
+import { addStaff, addStudents, call, day, expect, mfaCode, must, readySchool, signIn, site, test } from "./support";
 
 async function checkScreen(page: Page, name: string) {
   await expect(page.getByText("Loading", { exact: true })).toHaveCount(0);
@@ -339,4 +339,36 @@ test("student screens", async ({ page, customer }) => {
   await page.getByRole("button", { name: "Check" }).click();
   await expect(page.getByText("Nothing is saved yet.")).toBeVisible();
   await checkScreen(page, "promotion preview");
+});
+
+test("attendance screens", async ({ page, customer }) => {
+  test.setTimeout(300_000);
+  await signIn(page, customer.slug, customer.admin);
+  const { school, section } = await readySchool(page);
+  const [child] = await addStudents(page, section, ["கவிதா குமார்", "मीरा शर्मा", "فاطمہ خان"]);
+  const url = `/sections/${section.id}/attendance/${day(0)}`;
+  const { students } = await must(page, "GET", url);
+  const marks = students.map((s: { student_id: string }, i: number) => ({ student_id: s.student_id, status: ["absent", "late", "present"][i] }));
+  await page.goto(`${site(customer.slug)}/attendance/sections/${section.id}/${day(0)}`);
+  await checkScreen(page, "register, not marked");
+  await page.goto(site(customer.slug));
+  await must(page, "PUT", url, { version: 0, marks });
+  await must(page, "PATCH", `/schools/${school.id}/attendance-settings`, { version: 0, low_percentage: 90 });
+  const month = `/attendance/sections/${section.id}/month/${day(0).slice(0, 7)}`;
+  for (const path of ["/attendance", `/attendance/sections/${section.id}/${day(0)}`, `/attendance/sections/${section.id}/${day(-1)}`,
+    month, "/attendance/low", "/attendance/school-days", `/students/${child?.id}`]) {
+    await page.goto(site(customer.slug) + path);
+    await checkScreen(page, path);
+  }
+  const dialogs: [string, string | RegExp][] = [
+    ["/attendance", /^Record call/],
+    ["/attendance/school-days", "Add holiday or working day"],
+    [`/students/${child?.id}`, "Record leave"],
+  ];
+  for (const [path, button] of dialogs) {
+    await page.goto(site(customer.slug) + path);
+    await page.getByRole("button", { name: button }).first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await checkScreen(page, `${path} ${button}`);
+  }
 });

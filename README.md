@@ -7,6 +7,7 @@ A multi-tenant ERP for Indian schools. Two features are in place:
 | 001 Tenants, sign-in and roles | Customers (tenants), schools and campuses, sign-in, two-step verification, roles, suspension, activity history | [Specification](specs/001-tenant-identity-access/spec.md), [plan](specs/001-tenant-identity-access/plan.md), [API](specs/001-tenant-identity-access/contracts/openapi.yaml), [reviews](specs/001-tenant-identity-access/reviews/) |
 | 002 Academic setup | Academic years and terms, boards, classes, sections, subjects, subject combinations, teachers, and preparing the next year | [Specification](specs/002-academic-setup/spec.md), [plan](specs/002-academic-setup/plan.md), [API](specs/002-academic-setup/contracts/openapi.yaml), [reviews](specs/002-academic-setup/reviews/) |
 | 003 Student records | Students, guardians, places in classes, search, import from Excel, promotion, leaving and transfer, documents, consents and houses | [Specification](specs/003-student-records/spec.md), [plan](specs/003-student-records/plan.md), [API](specs/003-student-records/contracts/openapi.yaml), [reviews](specs/003-student-records/reviews/) |
+| 004 Student attendance | Marking on a phone, school days, absences, corrections, leave, monthly registers and percentages | [Specification](specs/004-student-attendance/spec.md), [plan](specs/004-student-attendance/plan.md), [API](specs/004-student-attendance/contracts/openapi.yaml), [reviews](specs/004-student-attendance/reviews/) |
 
 Every change follows the [constitution](.specify/memory/constitution.md).
 
@@ -42,6 +43,7 @@ use "Onboard a customer". Invitation emails arrive at <http://localhost:8025>.
 | Run the load test | `./scripts/load-test.ps1` |
 | Time the academic setup screens | `docker compose exec api python -m tests.load.academic_timing` |
 | Time student search and import | `docker compose exec api python -m tests.load.student_timing` |
+| Time attendance | `docker compose exec api python -m tests.load.attendance_timing` |
 | Create a demonstration school | `npm --prefix e2e run demo` (set `DEMO` for another address) |
 | Create a migration | `docker compose exec api alembic revision -m "what changes"` |
 | Update web API types after a contract change | `npm --prefix frontend run api` |
@@ -90,6 +92,16 @@ Open "Students" to add, find or load students. Classes and sections must exist i
 - Teachers see only the students they teach today. Teachers of an optional subject see a student after the
   subject choice is recorded.
 - Start the worker again after updating, because it checks and saves import files.
+
+## Student attendance
+
+Open "Attendance" and set the school days first. Until then, every day counts as a school day.
+
+- Class teachers mark their own section from the overview. Subject teachers see no attendance.
+- After the time limit, only principals and administrators can change a register, with a reason.
+- The percentage is for information. The system does not decide who may sit an examination. Check your board's
+  own rule before relying on it.
+- `erp migrate` gives the new permissions to the standard roles. Custom roles do not change.
 
 ## Platform administrator accounts
 

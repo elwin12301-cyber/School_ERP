@@ -14,6 +14,11 @@ import { SetupPage } from "../features/academics/SetupPage";
 import { SubjectsPage } from "../features/academics/SubjectsPage";
 import { YearPage } from "../features/academics/YearPage";
 import { AccountPage } from "../features/account/AccountPage";
+import { LowAttendance } from "../features/attendance/LowAttendance";
+import { MonthPage } from "../features/attendance/MonthPage";
+import { RegisterPage } from "../features/attendance/RegisterPage";
+import { SchoolDaysPage } from "../features/attendance/SchoolDays";
+import { TodayPage } from "../features/attendance/TodayPage";
 import { AuditPage } from "../features/audit/AuditPage";
 import { NotFound } from "../features/errors/NotFound";
 import { Suspended } from "../features/errors/Suspended";
@@ -161,6 +166,14 @@ function SignedIn() {
             element={<Allowed code="academic.view" page={<SubjectsPage />} />}
           />
           <Route path="academics/sections/:id" element={<Allowed code="academic.view" page={<SectionPage />} />} />
+          <Route path="attendance" element={<Allowed code="attendance.view" page={<TodayPage />} />} />
+          <Route path="attendance/low" element={<Allowed code="attendance.view_all" page={<LowAttendance />} />} />
+          <Route path="attendance/school-days" element={<Allowed code="attendance.view" page={<SchoolDaysPage />} />} />
+          <Route
+            path="attendance/sections/:id/month/:month"
+            element={<Allowed code="attendance.view" page={<MonthPage />} />}
+          />
+          <Route path="attendance/sections/:id/:on" element={<Allowed code="attendance.view" page={<RegisterPage />} />} />
           <Route path="students" element={<Allowed code="student.view" page={<StudentsPage />} />} />
           <Route path="students/new" element={<Allowed code="student.manage" page={<StudentForm />} />} />
           <Route path="students/import" element={<Allowed code="student.import" page={<ImportPage />} />} />
