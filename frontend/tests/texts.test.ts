@@ -13,7 +13,8 @@ const files = readdirSync("src", { recursive: true, encoding: "utf8" })
 function has(key: string) {
   const find = (path: string) =>
     path.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], english);
-  return typeof find(key) === "string" || typeof find(`${key}_other`) === "string";
+  // A list holds suggestions, such as common names of documents.
+  return Array.isArray(find(key)) || typeof find(key) === "string" || typeof find(`${key}_other`) === "string";
 }
 
 test("every text used in the code exists in English", () => {

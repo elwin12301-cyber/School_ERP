@@ -73,9 +73,7 @@ def summaries(
     houses = dict(
         ctx.db.execute(
             select(House.id, House.name).where(House.id.in_({s.admission.house_id for s in seen}))
-        )
-        .tuples()
-        .all()
+        ).all()
     )
     main, reachable = _main_contacts(ctx, [s.student.id for s in seen if s.contacts])
     return [
@@ -132,9 +130,7 @@ def guardian_links(ctx: Context, student_id: UUID) -> list[dict[str, Any]]:
             select(GuardianLink.guardian_id, func.count())
             .where(GuardianLink.guardian_id.in_({g.id for _, g in rows}))
             .group_by(GuardianLink.guardian_id)
-        )
-        .tuples()
-        .all()
+        ).all()
     )
     return [guardian_link(link, guardian, children[guardian.id] - 1) for link, guardian in rows]
 

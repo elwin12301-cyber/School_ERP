@@ -58,9 +58,11 @@ class Records(Setup):
         found = self.get(f"/sections/{section['id']}/students{query}")
         return [x["full_name"] for x in found["students"]]
 
-    def upload(self, path: str, data: bytes, name: str = "a.xlsx", status: int = 201, **form: Any):
+    def upload(
+        self, path: str, data: bytes, file_name: str = "a.xlsx", status: int = 201, **form: Any
+    ):
         method = "PUT" if path.endswith("photo") else "POST"
-        answer = self.browser.request(method, path, files={"file": (name, data)}, data=form)
+        answer = self.browser.request(method, path, files={"file": (file_name, data)}, data=form)
         assert answer.status_code == status, (answer.status_code, answer.text)
         return answer.json()
 

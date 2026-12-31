@@ -3,7 +3,7 @@
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from erp.core import jobs
@@ -45,6 +45,18 @@ def save(db: Session, payload: dict[str, Any]) -> None:
     if not _allowed(ctx, row):
         return imports.finish(ctx, row, "failed")
     imports.save(ctx, row)
+    if row.status == "saved":
+        jobs.enqueue(db, "refresh_statistics", {})
+
+
+@jobs.handler("refresh_statistics")
+def refresh_statistics(db: Session, _payload: dict[str, Any]) -> None:
+    """Without this, searches just after a large import are planned as if the tables were empty."""
+    db.execute(
+        text(
+            "ANALYZE students, guardians, guardian_links, admissions, admission_numbers, enrolments"
+        )
+    )
 
 
 @jobs.given_up("check_student_import")

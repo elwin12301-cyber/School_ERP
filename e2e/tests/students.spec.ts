@@ -214,6 +214,17 @@ test("next year, leaving, documents, consents and houses", async ({ page, custom
     await expect(page.locator(".details").first()).toContainText("0004");
   });
 
+  await test.step("6. transfer to another school of the organization", async () => {
+    await must(page, "POST", "/schools", { name: "Lake School", campus_name: "Lake Campus" });
+    const child = await addStudent(page, "Deepa Four");
+    await page.goto(`${site(customer.slug)}/students/${child.id}`);
+    await page.getByRole("button", { name: "Transfer to another school" }).click();
+    await page.getByLabel("Last day at the present school").fill(day(-1));
+    await finish(page, "Transfer to another school");
+    await expect(page.getByRole("heading", { name: /Lake School/ })).toBeVisible();
+    await expect(page.getByText("Joined another school")).toBeVisible();
+  });
+
   await test.step("8. houses", async () => {
     await page.goto(`${site(customer.slug)}/students/settings`);
     for (const name of ["Red", "Blue"]) {
@@ -226,4 +237,34 @@ test("next year, leaving, documents, consents and houses", async ({ page, custom
     await finish(page, "Share out houses");
     await expect(page.getByRole("listitem").filter({ hasText: "Anu One" })).toContainText(/Red|Blue/);
   });
+});
+
+test("a student is added with the keyboard alone", async ({ page, customer, isMobile }) => {
+  test.skip(isMobile, "phones have no Tab key");
+  await signIn(page, customer.slug, customer.admin);
+  await readySchool(page);
+  await page.goto(`${site(customer.slug)}/students/new`);
+  await expect(page.getByLabel("Admission number")).toHaveValue("0001");
+  const to = async (label: string) => {
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press("Tab");
+      const field = page.getByLabel(label, { exact: true }).first();
+      if (await field.evaluate((e) => e === document.activeElement).catch(() => false)) return;
+    }
+    throw new Error(`Tab never reached ${label}`);
+  };
+  await to("Full name");
+  await page.keyboard.type("Keyboard Child");
+  await to("Date of birth");
+  await page.keyboard.type("21062015");
+  await to("Gender");
+  await page.keyboard.type("Fem");
+  await to("Class and section");
+  await page.keyboard.type("Class 8");
+  await to("Guardian's name");
+  await page.keyboard.type("Meena Kumar");
+  await to("Phone");
+  await page.keyboard.type("9876543210");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Keyboard Child", level: 1 })).toBeVisible();
 });

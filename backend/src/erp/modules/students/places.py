@@ -277,7 +277,7 @@ def _with_place(ctx: Context, rows: Collection[Enrolment]) -> list[Seen]:
         select(Student, Admission)
         .join(Admission, Admission.student_id == Student.id)
         .where(Admission.id.in_({r.admission_id for r in rows}))
-    ).tuples()
+    )
     return visibility.rights(ctx, found.all())
 
 

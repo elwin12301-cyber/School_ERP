@@ -274,3 +274,69 @@ test("setting up a year and a class with the keyboard alone", async ({ page, cus
   await expect(page.getByRole("listitem").filter({ hasText: "English" })).toContainText("Compulsory");
   await expect(page.getByRole("link", { name: "B", exact: true })).toBeVisible();
 });
+
+test("student screens", async ({ page, customer }) => {
+  test.setTimeout(300_000);
+  await signIn(page, customer.slug, customer.admin);
+  await page.goto(`${site(customer.slug)}/students`);
+  await checkScreen(page, "no students");
+  await page.goto(site(customer.slug));
+  const { school, year, section } = await readySchool(page);
+  const names = ["கவிதா குமார்", "मीरा शर्मा", "فاطمہ خان"];
+  const children = [];
+  for (const [i, full_name] of names.entries()) {
+    children.push(await must(page, "POST", `/schools/${school.id}/students`, {
+      full_name, born_on: `2015-06-2${i}`, gender: "female", joined_on: day(-50), campus_id: school.campuses[0].id,
+      section_id: i < 2 ? section.id : null,
+      guardians: [{ relationship: "mother", guardian: { full_name: `Parent ${i}`, phone: "9876543210" } }],
+    }));
+  }
+  const [child] = children;
+  await must(page, "POST", `/schools/${school.id}/consent-purposes`, { name: "Photographs", description: "Website" });
+  await must(page, "POST", `/schools/${school.id}/houses`, { name: "Red" });
+  const next = await must(page, "POST", `/academic-years/${year.id}/copy`, {
+    name: "Next year", starts_on: day(201), ends_on: day(500), include: ["class_subjects", "sections"],
+  });
+  const list = `/students/sections/${section.id}`;
+  const one = `/students/${child.id}`;
+  for (const path of ["/students", "/students/new", one, list, "/students/import", "/students/settings",
+    `${list}/promotion?to=${next.year.id}`, `/activity?about=${child.id}`]) {
+    await page.goto(site(customer.slug) + path);
+    await checkScreen(page, path);
+  }
+  const dialogs: [string, string | RegExp][] = [
+    ["/students", "Download list"],
+    ["/students/new", "Guardian of another child"],
+    [one, "Edit details"],
+    [one, "Photograph"],
+    [one, "Edit Parent 0"],
+    [one, "Add guardian"],
+    [one, /^Subjects in/],
+    [one, /^Move from/],
+    [one, "Give a place"],
+    [one, "Edit admission"],
+    [one, "Record leaving"],
+    [one, "Record: Photographs"],
+    [list, "Add students to this section"],
+    [list, "Give roll numbers"],
+    [list, /^Roll number of/],
+    [list, "Share out houses"],
+    ["/students/settings", "Add purpose"],
+    ["/students/settings", "Add house"],
+  ];
+  for (const [path, button] of dialogs) {
+    await page.goto(site(customer.slug) + path);
+    await page.getByRole("button", { name: button }).first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await checkScreen(page, `${path} ${button}`);
+  }
+  await page.goto(site(customer.slug) + one);
+  await page.getByRole("button", { name: "Open restricted details" }).click();
+  await page.getByRole("button", { name: "Edit restricted details" }).click();
+  await checkScreen(page, "restricted details");
+  await page.goto(`${site(customer.slug)}${list}/promotion?to=${next.year.id}`);
+  await page.getByLabel("Next year for", { exact: false }).first().selectOption("Not continue");
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByText("Nothing is saved yet.")).toBeVisible();
+  await checkScreen(page, "promotion preview");
+});

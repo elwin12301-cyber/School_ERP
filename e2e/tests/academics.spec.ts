@@ -1,6 +1,6 @@
 import type { Browser, Page } from "@playwright/test";
 
-import { addStaff, call, day, expect, go, mailLink, must, PASSWORD, readySchool, signIn, site, test } from "./support";
+import { addStaff, call, day, enrol, expect, go, mailLink, must, PASSWORD, readySchool, signIn, site, test } from "./support";
 
 /** Presses a button of the open dialog and waits until the dialog has closed. */
 async function finish(page: Page, button: string) {
@@ -116,6 +116,8 @@ async function activeStaff(page: Page, browser: Browser, slug: string, role: str
   const token = link.split("token=")[1];
   const accepted = await call(own, "POST", "/auth/invitations/accept", { token, new_password: PASSWORD });
   expect(accepted.status).toBeLessThan(300);
+  // Principals can open restricted details of students, so they must use two-step verification.
+  if (role === "Principal") await enrol(own);
   await own.goto(site(slug));
   await expect(own.getByRole("heading", { name: /^Hello/ })).toBeVisible();
   return { ...person, page: own };

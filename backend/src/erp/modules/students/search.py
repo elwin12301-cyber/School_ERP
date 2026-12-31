@@ -96,7 +96,7 @@ def find(ctx: Context, body: s.StudentSearch) -> Any:
         except ValueError, binascii.Error, TypeError:
             raise invalid("cursor", "invalid") from None
         query = query.where(tuple_(NAME, Student.id) > (name, student_id))
-    rows = ctx.db.execute(query.order_by(NAME, Student.id).limit(body.limit + 1)).tuples().all()
+    rows = ctx.db.execute(query.order_by(NAME, Student.id).limit(body.limit + 1)).all()
     page = visibility.rights(ctx, rows[: body.limit])
     following = None
     if len(rows) > body.limit:

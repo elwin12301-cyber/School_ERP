@@ -90,7 +90,8 @@ One row for each school, created on first change: `number_prefix`, `number_digit
 | last_day, leaving_reason, leaving_note | Empty until leaving. `completed`, `other_school`, `moved_away` or `other`. Not before joining |
 | certificate_number, certificate_issued_on, certificate_document_id | Only after leaving. The number is unique in the school. Changes need a reason |
 | house_id | Optional, same school |
-| kept_name, kept_born_on, kept_gender | Copied when the student joins another school (R1) |
+| latest, latest_in_school | The student's latest admission, and the latest one in this school. At most one `latest` for each student |
+| kept_name, kept_search_name, kept_born_on, kept_gender | Copied when the student joins another school (R1) |
 
 ### houses (versioned)
 

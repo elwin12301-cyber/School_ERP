@@ -53,7 +53,7 @@ def download(ctx: Context, body: s.Export) -> bytes:
     ctx.require_confirmation()
     condition = visibility.covered(ctx, "student.export")
     query = search.filtered(ctx, body.filter).where(condition).order_by(search.NAME)
-    rows = ctx.db.execute(query.limit(MAX_STUDENTS + 1)).tuples().all()
+    rows = ctx.db.execute(query.limit(MAX_STUDENTS + 1)).all()
     if len(rows) > MAX_STUDENTS:
         raise AppError(422, "file_refused", fields={"file": "too_many_rows"})
     seen = visibility.rights(ctx, rows)
@@ -74,7 +74,7 @@ def _table(
     now = academics.today(ctx)
     places = describe.present_places(ctx, [x.admission.id for x in seen], now)
     sections = academics.sections(ctx, {p.section_id for p in places.values()})
-    houses = dict(ctx.db.execute(select(House.id, House.name)).tuples().all())
+    houses = dict(ctx.db.execute(select(House.id, House.name)).all())
     hidden = restricted.of(ctx, ids) if set(columns) & set(settings.REPORTING) else {}
     contacts: dict[Any, list[str]] = {}
     if "guardians" in columns:

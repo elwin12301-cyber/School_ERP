@@ -100,7 +100,7 @@ def save(ctx: Context, enrolment_id: UUID, body: s.ChoicesUpdate) -> Any:
             )
         )
     ctx.db.flush()
-    if before != wanted or earlier != body.combination_id:
+    if body.version == 0 or before != wanted or earlier != body.combination_id:
         place = {"year": section.year.name, "class": section.class_name}
 
         def values(combination: UUID | None, chosen: set[UUID]) -> dict[str, Any]:

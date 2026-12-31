@@ -76,18 +76,16 @@ export async function signIn(page: Page, slug: string, who: Account, steps = 1) 
   await expect(page.getByRole("heading", { name: /^Hello/ })).toBeVisible();
 }
 
-async function enrol(page: Page) {
+export async function enrol(page: Page) {
   const { secret } = await must(page, "POST", "/me/mfa/enrol");
   await must(page, "POST", "/me/mfa/confirm", { code: mfaCode(secret) });
   return secret as string;
 }
 
-export async function addCustomer(platform: Page): Promise<Customer> {
-  const slug = unique();
-  const name = `Trust ${slug}`;
+export async function addCustomer(platform: Page, slug = unique(), name = `Trust ${slug}`, school = "Hill School"): Promise<Customer> {
   const email = `admin@${slug}.example.com`;
   await must(platform, "POST", "/platform/organizations", {
-    name, slug, school_name: "Hill School", campus_name: "Main Campus",
+    name, slug, school_name: school, campus_name: "Main Campus",
     administrator: { full_name: "Asha Rao", username: "asha", email },
   });
   const link = await mailLink(email, "invitation");

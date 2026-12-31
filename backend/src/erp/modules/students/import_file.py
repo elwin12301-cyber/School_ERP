@@ -369,13 +369,14 @@ class Reader:
             )
         )
         same = [(rules.search_form(r.values["full_name"]), r.values["born_on"]) for r in rows]
-        known = set(
-            db.execute(
+        known = {
+            (name, born_on)
+            for name, born_on in db.execute(
                 select(Student.search_name, Student.born_on).where(
                     tuple_(Student.search_name, Student.born_on).in_(same)
                 )
-            ).tuples()
-        )
+            )
+        }
         kept = []
         for row, person in zip(rows, same, strict=True):
             number = row.values.get("number")
@@ -395,11 +396,12 @@ class Reader:
         )
         ids = {r.section.id for r in rows if r.section}
         taken = Counter(
-            self.ctx.db.execute(
+            (section_id, number)
+            for section_id, number in self.ctx.db.execute(
                 select(Enrolment.section_id, Enrolment.roll_number).where(
                     Enrolment.section_id.in_(ids), Enrolment.roll_number.is_not(None)
                 )
-            ).tuples()
+            )
         )
         for r in rows:
             if r.section and r.values.get("roll_number"):

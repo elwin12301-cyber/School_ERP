@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
+    "demo": "playwright test --config demo.config.ts",
     "browsers": "playwright install chromium"
   },
   "devDependencies": {

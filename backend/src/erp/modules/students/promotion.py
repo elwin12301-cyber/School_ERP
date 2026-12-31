@@ -67,9 +67,7 @@ def plan(ctx: Context, section_id: UUID, to_year_id: UUID) -> Any:
             select(Enrolment.section_id, func.count())
             .where(Enrolment.section_id.in_(known.keys()))
             .group_by(Enrolment.section_id)
-        )
-        .tuples()
-        .all()
+        ).all()
     )
     students = []
     for x in sorted(

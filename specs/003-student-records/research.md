@@ -12,6 +12,8 @@ Technology choices from features 001 and 002 stand and are not repeated. Tests m
   another school, the earlier admission keeps a copy of the name, date of birth and gender, and the earlier
   school sees only that copy and its own history.
 - **Rationale**: The history survives transfers, and a former school learns nothing new about the child.
+- **Consequence**: A transfer between schools is recorded on or after the first day at the new school, not
+  ahead. Until that day the present school still needs the details.
 - **Alternatives considered**: A record for each school (loses the link, and readmission becomes a
   duplicate). Letting every past school see the present record (exposes a new address to a school with no
   need for it).
@@ -168,3 +170,13 @@ Technology choices from features 001 and 002 stand and are not repeated. Tests m
   checks. Social category has suggestions only.
 - **Rationale**: No official field list was found, so a strict rule could refuse correct values.
 - **Alternatives considered**: Fixed lists and lengths (invented rules, against principle VII).
+
+## R16. Searching just after a large import (SC-004). Added while building
+
+- **Decision**: After each import, a background job refreshes the statistics that PostgreSQL uses to plan
+  searches. The application's account may do this for six student tables only.
+- **Rationale**: Until then, PostgreSQL plans as if the tables were nearly empty.
+- **Evidence**: Measured on 2026-12-31. The first search after loading 25,000 students took 194 seconds
+  without the refresh, and at most 0.2 seconds with it.
+- **Alternatives considered**: Waiting for PostgreSQL to do it by itself (takes a minute or more, just when
+  a new school looks at its students for the first time).

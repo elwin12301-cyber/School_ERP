@@ -190,7 +190,7 @@ def many(ctx: Context, student_ids: Collection[UUID]) -> dict[UUID, Seen]:
     """Those of the students that the person may see."""
     if not student_ids:
         return {}
-    rows = ctx.db.execute(query(ctx).where(Student.id.in_(student_ids))).tuples().all()
+    rows = ctx.db.execute(query(ctx).where(Student.id.in_(student_ids))).all()
     return {seen.student.id: seen for seen in rights(ctx, rows)}
 
 
