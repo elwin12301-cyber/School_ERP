@@ -57,6 +57,10 @@ CUSTOMER_PERMISSIONS = (
     "result.correct",
     "result.approve",
     "result.export",
+    "portal.view",
+    "portal.manage",
+    "payment.view",
+    "payment.settings",
 )
 
 STUDENT_PERMISSIONS = tuple(c for c in CUSTOMER_PERMISSIONS if c.startswith("student."))
@@ -89,6 +93,9 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             *ATTENDANCE_PERMISSIONS,
             *FEE_PERMISSIONS,
             *(c for c in EXAM_PERMISSIONS if c not in ("result.publish", "result.approve")),
+            "portal.view",
+            "portal.manage",
+            "payment.view",
         ),
     ),
     "principal": (
@@ -112,6 +119,8 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "exam.view",
             "exam.schedule",
             *(c for c in EXAM_PERMISSIONS if c.startswith("result.")),
+            "portal.view",
+            "payment.view",
         ),
     ),
     "teacher": (
@@ -126,6 +135,7 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "mark.enter",
             "result.view",
             "result.correct",
+            "portal.view",
         ),
     ),
     "accountant": (
@@ -141,6 +151,7 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "fee.collect",
             "fee.request",
             "fee.export",
+            "payment.view",
         ),
     ),
     "transport_staff": ("Transport staff", ("school.view", "academic.view")),

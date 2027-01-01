@@ -2,14 +2,33 @@
 
 from collections.abc import Collection
 from datetime import date
+from typing import Any
 from uuid import UUID
 
-from erp.core.request_context import Context
-from erp.modules.academics.public import YearInfo
-from erp.modules.attendance.reach import school_days
-from erp.modules.attendance.reports import totals
+from sqlalchemy import select
 
-__all__ = ["days_off", "totals"]
+from erp.core.request_context import Context
+from erp.modules.academics import public as academics
+from erp.modules.academics.public import YearInfo
+from erp.modules.attendance import rules
+from erp.modules.attendance.models import Mark, Register
+from erp.modules.attendance.reach import day_kind, school_days
+from erp.modules.attendance.reports import totals
+from erp.modules.attendance.requests import ask, of_child, waiting, withdraw
+from erp.modules.students import public as students
+from erp.modules.students.public import Child
+
+__all__ = [
+    "ask",
+    "days_off",
+    "of_child",
+    "of_month",
+    "of_year",
+    "on_day",
+    "totals",
+    "waiting",
+    "withdraw",
+]
 
 
 def days_off(
@@ -25,3 +44,61 @@ def days_off(
         for class_id, on in dates
         if any(not days.counts(on, campus_id, class_id) for campus_id in campus_ids)
     }
+
+
+# For families (feature 007). Only the portal makes a `Child`.
+
+
+def _days(ctx: Context, child: Child, first: date, last: date) -> list[dict[str, Any]]:
+    """Each day on which the child has a place. Days to come are shown only if they are free."""
+    places = students.places_of(ctx, child, first, last)
+    sections = academics.sections(ctx, {section for _, _, section in places})
+    years = {x.year.id: x.year for x in sections.values()}
+    calendars = {i: school_days(ctx, year) for i, year in years.items()}
+    marks: dict[tuple[UUID, date], str] = {
+        (section, on): status
+        for section, on, status in ctx.db.execute(
+            select(Register.section_id, Register.on, Mark.status)
+            .join(Mark, Mark.register_id == Register.id)
+            .where(
+                Mark.student_id == child.student_id,
+                Register.section_id.in_(sections),
+                Register.on.between(first, last),
+            )
+        )
+    }
+    now, result = academics.today(ctx), []
+    for starts, ends, id_ in places:
+        section = sections[id_]
+        for on in rules.days_between(max(starts, first), min(ends, last)):
+            kind = day_kind(calendars[section.year.id], section, on)[0]
+            if kind != "school_day":
+                result.append({"on": on, "status": "day_off"})
+            elif on <= now:
+                result.append({"on": on, "status": marks.get((id_, on), "not_recorded")})
+    return result
+
+
+def of_year(ctx: Context, child: Child, on: date) -> dict[str, Any]:
+    """Days attended and held from the start of the year of a date, as staff see them."""
+    found = [y for y in academics.years_of(ctx, child.school_id) if y.starts_on <= on <= y.ends_on]
+    now, nothing = academics.today(ctx), {"attended": 0, "held": 0, "percent": None}
+    for year in found:
+        days = totals(ctx, year, [child.student_id], now).get(child.student_id)
+        if days:
+            return days
+    return nothing
+
+
+def of_month(ctx: Context, child: Child, month: str | None) -> dict[str, Any]:
+    month = month or f"{academics.today(ctx):%Y-%m}"
+    dates = rules.month_days(month)
+    days = _days(ctx, child, dates[0], dates[-1])
+    year_of = min(max(academics.today(ctx), dates[0]), dates[-1])
+    return {"month": month, "days": days, **of_year(ctx, child, year_of)}
+
+
+def on_day(ctx: Context, child: Child, on: date) -> str | None:
+    """Nothing if it was not recorded, or if it is a day off."""
+    found = [d["status"] for d in _days(ctx, child, on, on)]
+    return found[0] if found and found[0] not in ("not_recorded", "day_off") else None

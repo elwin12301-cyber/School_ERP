@@ -2669,6 +2669,12 @@ components:
           format: uuid
         digest:
           type: string
+        release_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Added by feature 007. Families see nothing before it. Without it, they see the results at once
       required:
       - kind
       - period_id

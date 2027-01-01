@@ -293,3 +293,34 @@ class OwnSection(Output):
     section_name: str | None
     day: Literal["school_day", "weekly_off", "holiday", "outside_year"]
     marked: bool
+
+
+class LeaveRequest(Output):
+    id: UUID
+    student_id: UUID
+    full_name: str
+    class_name: str
+    section_name: str | None
+    first_day: date
+    last_day: date
+    kind: Literal["illness", "family", "travel", "religious", "other"]
+    note: str | None
+    asked_by: str
+    asked_at: datetime
+    status: Literal["waiting", "accepted", "refused", "withdrawn"]
+    decided_by: str | None
+    answer: str | None
+    may_decide: bool
+    version: int
+
+
+class LeaveRequestPage(Output):
+    items: list[LeaveRequest]
+    next_cursor: str | None
+
+
+class LeaveDecision(Input):
+    version: Version
+    accept: bool
+    answer: Reason | None = None  # required to refuse
+    reason: Reason | None = None  # required if old absences change

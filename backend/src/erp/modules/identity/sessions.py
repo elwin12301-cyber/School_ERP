@@ -38,6 +38,7 @@ class UserInfo:
     status: str
     language: str | None
     mfa_enabled: bool
+    kind: str = "staff"
 
 
 def device_label(user_agent: str) -> str:
@@ -123,6 +124,7 @@ def user_info(user: User, mfa_enabled: bool) -> UserInfo:
         status=user.status,
         language=user.language,
         mfa_enabled=mfa_enabled,
+        kind=user.kind,
     )
 
 

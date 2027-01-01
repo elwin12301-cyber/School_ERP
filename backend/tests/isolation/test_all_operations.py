@@ -7,9 +7,12 @@ from uuid import uuid7
 
 import pytest
 
+from erp.core.request_context import OPEN_ACCESS
 from erp.modules.attendance.models import TABLES as ATTENDANCE_TABLES
 from erp.modules.exams.models import TABLES as EXAM_TABLES
 from erp.modules.fees.models import TABLES as FEE_TABLES
+from erp.modules.payments.models import TABLES as PAYMENT_TABLES
+from erp.modules.portal.models import TABLES as PORTAL_TABLES
 from erp.modules.students.models import TABLES as STUDENT_TABLES
 from tests.factories import (
     KEY,
@@ -23,6 +26,7 @@ from tests.factories import (
     exam_query,
     fee_bodies,
     onboarding,
+    portal_bodies,
     student_bodies,
     student_files,
 )
@@ -45,6 +49,7 @@ LISTS = {
     "listOwnTeaching",
     "listOwnRegisters",
     "listOwnMarkSheets",
+    "getFamily",
 }
 # Changes to the caller's own account or organization, with no way to name another one. Tokens and
 # codes from another customer are covered by test_foreign_tokens.
@@ -68,6 +73,7 @@ OWN_ONLY = {
     "uploadLogo",
     "createSchool",
     "createRole",
+    "readPortalNotice",
 }
 ACADEMIC_TABLES = (
     "academic_years",
@@ -90,7 +96,10 @@ SEARCHES = {
 }
 # A payment names its students inside the request.
 PAYMENTS = {"collectFees"}
-FOREIGN_TOKENS = {"resetPassword", "acceptInvitation", "verifyEmail", "completeGoogle"}
+FOREIGN_TOKENS = {"resetPassword", "acceptInvitation", "verifyEmail", "completeGoogle"} | {
+    "checkPortalLetter",
+    "usePortalLetter",
+}
 
 BODIES = {
     "updateSchool": {"name": "Taken over"},
@@ -125,9 +134,9 @@ def test_every_operation(app, world, pair):
     victim = b.person("teacher", 0, name="Private Victim")
     assignment = victim.browser.get("/me").json()["assignments"][0]["id"]
     theirs = b.academics()
-    record = b.exams(b.fees(b.attendance(b.student(theirs))))
+    record = b.portal(b.exams(b.fees(b.attendance(b.student(theirs)))))
     mine = a.academics()
-    own = a.exams(a.fees(a.student(mine, "Own Child")))
+    own = a.portal(a.exams(a.fees(a.student(mine, "Own Child"))))
     foreign = {
         **academic_ids(theirs),
         **record.ids,
@@ -148,6 +157,7 @@ def test_every_operation(app, world, pair):
         **attendance_bodies(own),
         **fee_bodies(own),
         **exam_bodies(own),
+        **portal_bodies(own),
         "assignRole": {"role_id": str(a.role("teacher")), "scope_type": "organization"},
     }
     forms = student_files(own)
@@ -172,6 +182,16 @@ def test_every_operation(app, world, pair):
             sent = {**body, "payments": [wanted]}
             answer = attacker.browser.post(path, json=sent, headers=KEY)
             assert answer.status_code == 404, answer.text
+            report[operation] = "404, same as missing"
+            continue
+        if operation == "createPortalLetters":
+            for school in (a, b):
+                sent = {
+                    "guardian_ids": [str(record.guardian)],
+                    "school_id": str(school.schools[0].id),
+                }
+                answer = attacker.browser.post(path, json=sent)
+                assert answer.status_code == 404, answer.text
             report[operation] = "404, same as missing"
             continue
         if operation in OWN_ONLY or operation in FOREIGN_TOKENS:
@@ -231,8 +251,77 @@ def state(org):
                 *ATTENDANCE_TABLES,
                 *FEE_TABLES,
                 *EXAM_TABLES,
+                *PORTAL_TABLES,
+                *PAYMENT_TABLES,
             )
         }
+
+
+def test_a_guardian_reaches_only_what_is_made_for_guardians(app, world):
+    """Everything of staff refuses a guardian, also about the guardian's own child (FR-005)."""
+    org = world.org()
+    child = org.portal(org.exams(org.fees(org.attendance(org.student(org.academics())))))
+    family = org.guardian(child, link=True)
+    ids = {
+        **academic_ids(child.setup),
+        **child.ids,
+        "on": child.setup.first,
+        "assignment_id": child.setup.assignment_id,
+        "organization_id": org.id,
+        "user_id": family.id,
+        "role_id": org.role("teacher"),
+        "session_id": uuid7(),
+    }
+    bodies = {**BODIES, **student_bodies(child), **fee_bodies(child), **portal_bodies(child)}
+    before, checked = state(org), 0
+    for path, item in app.openapi()["paths"].items():
+        for method, op in item.items():
+            if op["x-permission"] in OPEN_ACCESS:
+                continue
+            url = path.removeprefix("/api/v1").format(**ids)
+            sent = student_files(child).get(op["operationId"]) or {
+                "json": bodies.get(op["operationId"])
+            }
+            answer = family.browser.request(method.upper(), url, headers=KEY, **sent)
+            assert answer.status_code in (403, 404), (op["operationId"], answer.text)
+            assert "Private" not in answer.text
+            checked += 1
+    assert state(org) == before
+    assert checked > 150
+
+
+def test_a_guardian_reaches_only_own_children(app, world):
+    """Another child of the same class, and one of another customer, look like an invented one."""
+    a, b = world.org(), world.org()
+    setup = a.academics()
+    own, other = (a.exams(a.fees(a.student(setup, f"Private {n}"))) for n in ("Own", "Other"))
+    theirs = b.portal(b.exams(b.fees(b.student(b.academics()))))
+    a.portal(other)
+    family, before = a.guardian(own), (state(a), state(b))
+    bodies, missing = portal_bodies(own), {name: uuid7() for name in theirs.ids}
+    checked = 0
+    for path, item in app.openapi()["paths"].items():
+        for method, op in item.items():
+            if op["x-permission"] != "guardian" or "{" not in path:
+                continue
+            answers = []
+            for ids in (other.ids, theirs.ids, missing):
+                url = path.removeprefix("/api/v1").format(**ids)
+                body = bodies.get(op["operationId"])
+                answer = family.browser.request(method.upper(), url, json=body, headers=KEY)
+                answers.append({**answer.json(), "request_id": "", "status": answer.status_code})
+            assert answers[0]["status"] == 404, op["operationId"]
+            assert answers[0] == answers[1] == answers[2], op["operationId"]
+            # The own child with something that belongs to another child.
+            if path.count("{") > 1:
+                url = path.removeprefix("/api/v1").format(
+                    **{**other.ids, "student_id": own.student}
+                )
+                answer = family.browser.request(method.upper(), url, json=body, headers=KEY)
+                assert answer.status_code == 404, op["operationId"]
+            checked += 1
+    assert (state(a), state(b)) == before
+    print(checked, "operations for guardians")
 
 
 def test_foreign_ids_inside_requests(pair):

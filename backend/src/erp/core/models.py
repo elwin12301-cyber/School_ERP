@@ -10,6 +10,8 @@ from erp.modules.exams import models as exams
 from erp.modules.fees import models as fees
 from erp.modules.identity import models as identity
 from erp.modules.organizations import models as organizations
+from erp.modules.payments import models as payments
+from erp.modules.portal import models as portal
 from erp.modules.students import models as students
 
 __all__ = [
@@ -23,6 +25,8 @@ __all__ = [
     "jobs",
     "metadata",
     "organizations",
+    "payments",
+    "portal",
     "students",
 ]
 

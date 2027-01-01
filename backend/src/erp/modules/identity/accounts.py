@@ -30,10 +30,13 @@ def find(db: Session, identifier: str) -> User | None:
     ).one_or_none()
 
 
-def create(db: Session, full_name: str, username: str, email: str | None) -> User:
+def create(
+    db: Session, full_name: str, username: str, email: str | None, kind: str = "staff"
+) -> User:
     user = User(
         id=uuid7(),
         organization_id=current_organization(db),
+        kind=kind,
         full_name=full_name.strip(),
         username=username.strip(),
         email=email.strip() if email else None,
@@ -61,7 +64,7 @@ def search_active(
 ) -> list[tuple[UUID, str, str]]:
     """Active people among `ids`, by name: id, full name and username."""
     query = select(User.id, User.full_name, User.username).where(
-        User.id.in_(ids), User.status == "active"
+        User.id.in_(ids), User.status == "active", User.kind == "staff"
     )
     if q:
         term = "%" + q.lower().replace("\\", r"\\").replace("%", r"\%").replace("_", r"\_") + "%"

@@ -4,6 +4,7 @@ import type { components as AcademicComponents, paths as AcademicPaths } from ".
 import type { components as AttendanceComponents, paths as AttendancePaths } from "./attendance";
 import type { components as ExamComponents, paths as ExamPaths } from "./exams";
 import type { components as FeeComponents, paths as FeePaths } from "./fees";
+import type { components as PortalComponents, paths as PortalPaths } from "./portal";
 import type { components, paths } from "./schema";
 import type { components as StudentComponents, paths as StudentPaths } from "./students";
 
@@ -94,6 +95,30 @@ export type ReportCard = Exams["ReportCard"];
 export type ResultSheet = Exams["ResultSheet"];
 export type ResultCorrection = Exams["Correction"];
 export type PeriodKind = Publication["kind"];
+type Portal = PortalComponents["schemas"];
+export type PortalNotice = Portal["PortalNotice"];
+export type PortalAccess = Portal["PortalAccess"];
+export type SectionAccessResult = Portal["SectionAccessResult"];
+export type PortalLetter = Portal["Letter"];
+export type LetterFound = Portal["LetterFound"];
+export type Family = Portal["Family"];
+export type FamilyChild = Portal["Child"];
+export type ChildOverview = Portal["ChildOverview"];
+export type FamilyAttendance = Portal["FamilyAttendance"];
+export type FamilyResult = Portal["FamilyResult"];
+export type FamilyCard = Portal["FamilyCard"];
+export type FamilyPaper = Portal["FamilyPaper"];
+export type FamilyLeave = Portal["FamilyLeave"];
+export type FamilyFees = Portal["FamilyFees"];
+export type FamilyReceipt = Portal["FamilyReceipt"];
+export type FamilyPayment = Portal["Payment"];
+export type LeaveRequest = Portal["LeaveRequest"];
+export type ResultRelease = Portal["Release"];
+export type PaymentSetup = Portal["PaymentSetup"];
+export type OnlinePayment = Portal["OnlinePayment"];
+export type Settlement = Portal["Settlement"];
+export type SettlementDetail = Portal["SettlementDetail"];
+export type PaymentProblem = Portal["Problem"];
 export type Step = SignInResult["required_steps"][number];
 
 /** A refused request. `message` is already translated by the server when there is one. */
@@ -108,7 +133,7 @@ export class ApiError extends Error {
   }
 }
 
-export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths & FeePaths & ExamPaths>({
+export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths & FeePaths & ExamPaths & PortalPaths>({
   baseUrl: `${window.location.origin}/api/v1`,
   fetch: (request) => window.fetch(request),
 });

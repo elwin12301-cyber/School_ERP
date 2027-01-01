@@ -36,6 +36,8 @@ from erp.modules.identity import (
 )
 from erp.modules.organizations import routes as organization_routes
 from erp.modules.platform_admin import routes as platform_routes
+from erp.modules.portal import routes_access as portal_access
+from erp.modules.portal import routes_family as portal_family
 from erp.modules.students import (
     registration,  # noqa: F401  answers the questions of academics
     routes_admissions,
@@ -78,6 +80,8 @@ ROUTERS = (
     exam_setup.router,
     exam_marks.router,
     exam_results.router,
+    portal_access.router,
+    portal_family.router,
 )
 
 

@@ -195,6 +195,7 @@ class AbsenceContact(Identified, Tenant, Base):
 class Leave(Identified, Tenant, Versioned, Timestamps, Base):
     __tablename__ = "leaves"
     __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
         Index("ix_leaves_student", "organization_id", "student_id"),
         tenant_fk("student_id", "students"),
         tenant_fk("school_id", "schools"),
@@ -214,6 +215,44 @@ class Leave(Identified, Tenant, Versioned, Timestamps, Base):
     recorded_by: Mapped[UUID]
 
 
+class LeaveRequest(Identified, Tenant, Versioned, Timestamps, Base):
+    """What a guardian asked for in the portal. Accepting it records leave."""
+
+    __tablename__ = "leave_requests"
+    __table_args__ = (
+        Index("ix_leave_requests_student", "organization_id", "student_id"),
+        Index("ix_leave_requests_campus", "organization_id", "campus_id", "status"),
+        tenant_fk("student_id", "students"),
+        linked(
+            ["school_id", "campus_id"], "campuses", ["school_id", "id"], "fk_leave_requests_campus"
+        ),
+        tenant_fk("asked_by", "users"),
+        tenant_fk("decided_by", "users"),
+        tenant_fk("leave_id", "leaves"),
+        CheckConstraint("last_day >= first_day AND last_day - first_day < 366", name="dates"),
+        CheckConstraint(KIND, name="kind"),
+        CheckConstraint("status IN ('waiting','accepted','refused','withdrawn')", name="status"),
+        CheckConstraint(
+            "(status IN ('accepted','refused')) = (decided_by IS NOT NULL)", name="decided"
+        ),
+        CheckConstraint("(status = 'accepted') = (leave_id IS NOT NULL)", name="leave"),
+        CheckConstraint("status <> 'refused' OR answer IS NOT NULL", name="answer"),
+    )
+    student_id: Mapped[UUID]
+    school_id: Mapped[UUID]
+    campus_id: Mapped[UUID]
+    first_day: Mapped[date]
+    last_day: Mapped[date]
+    kind: Mapped[str]
+    note: Mapped[str | None]
+    status: Mapped[str] = mapped_column(default="waiting")
+    asked_by: Mapped[UUID]
+    decided_by: Mapped[UUID | None]
+    decided_at: Mapped[datetime | None]
+    answer: Mapped[str | None]
+    leave_id: Mapped[UUID | None]
+
+
 TABLES = (
     "attendance_settings",
     "school_day_years",
@@ -225,4 +264,5 @@ TABLES = (
     "mark_changes",
     "absence_contacts",
     "leaves",
+    "leave_requests",
 )

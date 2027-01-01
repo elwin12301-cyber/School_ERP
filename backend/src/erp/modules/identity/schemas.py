@@ -105,6 +105,7 @@ class PermissionGrant(Output):
 
 class Me(Output):
     id: UUID
+    kind: Literal["staff", "guardian"]
     full_name: str
     username: str
     email: str | None

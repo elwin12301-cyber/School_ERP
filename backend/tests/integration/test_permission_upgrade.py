@@ -37,6 +37,7 @@ EXAMS = {
     *("mark.enter", "mark.enter_all"),
     *(f"result.{x}" for x in ("view", "view_all", "publish", "correct", "approve", "export")),
 }
+PORTAL = {"portal.view", "portal.manage", "payment.view", "payment.settings"}
 NEW = {
     "academic.view",
     "academic.manage",
@@ -57,6 +58,7 @@ def migrations(monkeypatch):
         "0013_attendance_permissions",
         "0015_fee_permissions",
         "0018_exam_permissions",
+        "0021_portal_permissions",
     ):
         path = ROOT / "migrations" / "versions" / f"{name}.py"
         spec = importlib.util.spec_from_file_location(name, path)
@@ -89,13 +91,14 @@ def test_standard_roles_grow_and_custom_roles_do_not(world, migrations):
         for table, column in (("role_permissions", "permission_code"), ("permissions", "code")):
             db.execute(
                 text(f"DELETE FROM {table} WHERE {column} = ANY(:c)"),
-                {"c": list(NEW | STUDENTS | ATTENDANCE | FEES | EXAMS)},
+                {"c": list(NEW | STUDENTS | ATTENDANCE | FEES | EXAMS | PORTAL)},
             )
         for table in ("roles", "role_permissions"):
             db.execute(text(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY"))
         before = codes(db, org.id)
         assert not any(
-            (NEW | STUDENTS | ATTENDANCE | FEES | EXAMS) & granted for granted in before.values()
+            (NEW | STUDENTS | ATTENDANCE | FEES | EXAMS | PORTAL) & granted
+            for granted in before.values()
         )
 
         with Operations.context(MigrationContext.configure(db)):
@@ -192,6 +195,19 @@ def test_the_exam_permissions_match_the_contract():
     assert not any(held.values())
 
 
+def test_the_portal_permissions_match_the_contract():
+    path = Path(get_specs()) / "007-parent-portal" / "contracts" / "permissions.md"
+    documented = set(re.findall(r"^\| `([a-z]+\.[a-z_]+)`", path.read_text("utf-8"), re.M))
+    assert documented >= PORTAL
+    held = {key: PORTAL & set(granted) for key, (_, granted) in STANDARD_ROLES.items()}
+    assert held.pop("organization_administrator") == PORTAL
+    assert held.pop("school_administrator") == PORTAL - {"payment.settings"}
+    assert held.pop("principal") == {"portal.view", "payment.view"}
+    assert held.pop("accountant") == {"payment.view"}
+    assert held.pop("teacher") == {"portal.view"}
+    assert not any(held.values())
+
+
 def get_specs() -> str:
     import os
 
@@ -207,5 +223,5 @@ def test_a_refused_role_names_what_is_missing(world):
     assert answer.status_code == 403
     assert answer.json()["fields"] == {
         "missing_permissions": "academic.view, attendance.mark, attendance.view, exam.view, "
-        "mark.enter, result.correct, result.view, student.view"
+        "mark.enter, portal.view, result.correct, result.view, student.view"
     }

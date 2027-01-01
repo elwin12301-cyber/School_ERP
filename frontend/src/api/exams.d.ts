@@ -1025,6 +1025,11 @@ export interface components {
             /** Format: uuid */
             period_id: string;
             digest: string;
+            /**
+             * Format: date-time
+             * @description Added by feature 007. Families see nothing before it. Without it, they see the results at once
+             */
+            release_at?: string | null;
         };
         Publication: {
             /** Format: uuid */

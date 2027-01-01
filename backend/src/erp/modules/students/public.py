@@ -16,6 +16,17 @@ from erp.modules.academics import public as academics
 from erp.modules.academics.public import SectionInfo
 from erp.modules.access import public as access
 from erp.modules.students import describe, rules, visibility
+from erp.modules.students.families import (
+    Child,
+    GuardianInfo,
+    children_of,
+    contact_notes,
+    guardians_of,
+    in_section,
+    phone_ends,
+    photograph,
+    places_of,
+)
 from erp.modules.students.files import SPREADSHEET, download
 from erp.modules.students.models import (
     Admission,
@@ -28,21 +39,30 @@ from erp.modules.students.visibility import Seen, change, many, record, see
 
 __all__ = [
     "SPREADSHEET",
+    "Child",
+    "GuardianInfo",
     "Person",
     "Seen",
     "Stay",
     "change",
+    "children_of",
     "chosen_subjects",
+    "contact_notes",
     "contacts_of",
     "download",
+    "guardians_of",
     "had_place",
+    "in_section",
     "joined",
     "lock",
     "main_contacts",
     "many",
     "named",
     "people_of",
+    "phone_ends",
+    "photograph",
     "place_of",
+    "places_of",
     "present_students",
     "record",
     "see",

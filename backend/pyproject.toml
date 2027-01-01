@@ -20,6 +20,7 @@ dependencies = [
   "python-multipart",
   "sqlalchemy>=2",
   "uvicorn",
+  "weasyprint",
 ]
 
 [project.scripts]
@@ -67,7 +68,7 @@ packages = ["erp"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["authlib.*"]
+module = ["authlib.*", "weasyprint.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

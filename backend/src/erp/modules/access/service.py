@@ -106,7 +106,7 @@ def _target(ctx: Context, user_id: UUID) -> str:
     """The user must exist, be visible to the actor and not be the actor. Returns their name."""
     visible = access.visible_user_ids(ctx.db, ctx.grants, "user.view")
     found = identity.get_users(ctx.db, [user_id])
-    if not found:
+    if not found or found[user_id].kind != "staff":
         raise not_found()
     if visible is not None and user_id not in visible:
         raise access.hidden_user(user_id)

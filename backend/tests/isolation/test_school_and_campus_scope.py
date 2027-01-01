@@ -11,6 +11,7 @@ from tests.factories import (
     exam_bodies,
     exam_query,
     fee_bodies,
+    portal_bodies,
     student_bodies,
     student_files,
 )
@@ -19,6 +20,8 @@ from tests.isolation.test_all_operations import (
     ATTENDANCE_TABLES,
     EXAM_TABLES,
     FEE_TABLES,
+    PAYMENT_TABLES,
+    PORTAL_TABLES,
     STUDENT_TABLES,
     all_operations,
     state,
@@ -37,8 +40,11 @@ def test_every_operation_with_an_identifier(app, org):
     assignment = target.browser.get("/me").json()["assignments"][0]["id"]
     other = org.schools[1]
     setup = org.academics(1)
-    record, own = org.exams(org.fees(org.attendance(org.student(setup)))), org.academics(0)
-    mine = org.exams(org.fees(org.student(own, "Own Child")))
+    record, own = (
+        org.portal(org.exams(org.fees(org.attendance(org.student(setup))))),
+        org.academics(0),
+    )
+    mine = org.portal(org.exams(org.fees(org.student(own, "Own Child"))))
     forms = student_files(mine)
     ids = {
         **academic_ids(setup),
@@ -58,6 +64,7 @@ def test_every_operation_with_an_identifier(app, org):
         **attendance_bodies(mine),
         **fee_bodies(mine),
         **exam_bodies(mine),
+        **portal_bodies(mine),
         "createCampus": {"name": "New"},
         "updateCampus": {"name": "New"},
         "updateSchool": {"name": "New"},
@@ -78,7 +85,10 @@ def test_every_operation_with_an_identifier(app, org):
             assert answer.status_code in (403, 404), (operation, answer.status_code, answer.text)
             checked.append(operation)
     assert len(checked) >= 15
-    kept = (*ACADEMIC_TABLES, *STUDENT_TABLES, *ATTENDANCE_TABLES, *FEE_TABLES, *EXAM_TABLES)
+    kept = (
+        *ACADEMIC_TABLES, *STUDENT_TABLES, *ATTENDANCE_TABLES, *FEE_TABLES, *EXAM_TABLES,
+        *PORTAL_TABLES, *PAYMENT_TABLES,
+    )  # fmt: skip
     assert {t: state(org)[t] for t in kept} == {t: before[t] for t in kept}
     assert target.browser.get("/me").status_code == 200
 

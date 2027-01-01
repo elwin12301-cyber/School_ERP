@@ -12,12 +12,16 @@ class User(Identified, Tenant, Timestamps, Base):
     __tablename__ = "users"
     __table_args__ = (
         UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "id", "kind"),
         Index("uq_users_username", "organization_id", text("lower(username)"), unique=True),
         Index("uq_users_email", "organization_id", text("lower(email)"), unique=True),
         CheckConstraint("status IN ('invited','active','inactive')", name="status"),
         CheckConstraint("position('@' in username) = 0", name="username"),
+        CheckConstraint("kind IN ('staff','guardian')", name="kind"),
     )
     organization_id: Mapped[UUID] = mapped_column(ForeignKey("organizations.id"))
+    # Never changes (migration 0019). Guardians cannot hold a role.
+    kind: Mapped[str] = mapped_column(default="staff", server_default="staff")
     full_name: Mapped[str]
     username: Mapped[str]
     email: Mapped[str | None]
@@ -84,7 +88,8 @@ class UserToken(Identified, Tenant, Base):
     __table_args__ = (
         tenant_fk("user_id", "users"),
         CheckConstraint(
-            "purpose IN ('invitation','password_reset','email_verification')", name="purpose"
+            "purpose IN ('invitation','password_reset','email_verification','guardian_letter')",
+            name="purpose",
         ),
         Index("ix_user_tokens_user", "organization_id", "user_id", "purpose"),
     )
@@ -96,6 +101,7 @@ class UserToken(Identified, Tenant, Base):
     expires_at: Mapped[datetime]
     used_at: Mapped[datetime | None]
     revoked_at: Mapped[datetime | None]
+    wrong_tries: Mapped[int] = mapped_column(default=0, server_default="0")
 
 
 class SignInAttempt(Identified, Tenant, Base):

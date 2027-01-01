@@ -956,6 +956,11 @@ export interface components {
         Me: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description Guardians see the family pages of feature 007 only
+             * @enum {string}
+             */
+            kind: "staff" | "guardian";
             full_name: string;
             username: string;
             /** Format: email */

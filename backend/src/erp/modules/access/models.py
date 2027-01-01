@@ -58,7 +58,13 @@ class RoleAssignment(Identified, Tenant, Timestamps, Base):
             name="uq_role_assignments_grant",
             postgresql_nulls_not_distinct=True,
         ),
-        tenant_fk("user_id", "users"),
+        # Guardians cannot hold a role. The database refuses it, whatever the program does.
+        ForeignKeyConstraint(
+            ["organization_id", "user_id", "user_kind"],
+            ["users.organization_id", "users.id", "users.kind"],
+            name="fk_role_assignments_user",
+        ),
+        CheckConstraint("user_kind = 'staff'", name="user_kind"),
         tenant_fk("role_id", "roles"),
         tenant_fk("school_id", "schools"),
         ForeignKeyConstraint(
@@ -74,6 +80,7 @@ class RoleAssignment(Identified, Tenant, Timestamps, Base):
         Index("ix_role_assignments_user", "organization_id", "user_id"),
     )
     user_id: Mapped[UUID]
+    user_kind: Mapped[str] = mapped_column(default="staff", server_default="staff")
     role_id: Mapped[UUID]
     scope_type: Mapped[str]
     school_id: Mapped[UUID | None]

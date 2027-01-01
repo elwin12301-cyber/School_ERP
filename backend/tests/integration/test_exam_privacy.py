@@ -15,6 +15,7 @@ def exam_operations(app):
     """Everything in the exams package that changes something, and the download."""
     routers = (routes_setup.router, routes_marks.router, routes_results.router)
     own = {route.operation_id for router in routers for route in router.routes}
+    own -= {"saveResultRelease"}  # with the other operations of feature 007: test_portal_privacy
     for name, method, path in all_operations(app):
         if name in own and (method != "GET" or name == "downloadResultSheet"):
             yield name, method, path

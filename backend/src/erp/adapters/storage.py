@@ -1,6 +1,7 @@
 """File storage. Keys start with the organization, and reads check it."""
 
 import os
+from collections.abc import Callable
 from pathlib import Path
 from uuid import UUID, uuid7
 
@@ -16,6 +17,19 @@ def save(organization_id: UUID, kind: str, extension: str, data: bytes) -> str:
     partial.write_bytes(data)
     os.replace(partial, path)
     return key
+
+
+def keep(organization_id: UUID, kind: str, name: str, make: Callable[[], bytes]) -> bytes:
+    """A file that never changes: made when it is first asked for, and read from then on."""
+    path = get_settings().upload_dir / str(organization_id) / kind / name
+    if not path.is_file():
+        data = make()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        partial = path.with_suffix(f".{uuid7()}")
+        partial.write_bytes(data)
+        os.replace(partial, path)
+        return data
+    return path.read_bytes()
 
 
 def _path(organization_id: UUID, key: str) -> Path:

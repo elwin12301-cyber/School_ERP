@@ -466,6 +466,7 @@ class Publish(Input):
     kind: Literal["exam", "term", "year"]
     period_id: UUID
     digest: str
+    release_at: datetime | None = None  # families see nothing before it
 
 
 class PublicationOut(Output):
@@ -549,3 +550,14 @@ class Decision(Input):
     version: Version
     approve: bool
     note: Reason | None = None
+
+
+class Release(Output):
+    publication_id: UUID
+    release_at: datetime | None
+    version: int
+
+
+class ReleaseSave(Input):
+    version: Count
+    release_at: datetime | None  # null shows the results at once

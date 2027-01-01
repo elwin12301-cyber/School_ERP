@@ -6,7 +6,7 @@ from uuid import UUID
 from fastapi import Header, Response
 
 from erp.core.request_context import Ctx, allow, secure_router
-from erp.modules.exams import corrections, publishing, results
+from erp.modules.exams import corrections, publishing, releases, results
 from erp.modules.exams import schemas as s
 from erp.modules.students.public import SPREADSHEET, download
 
@@ -180,3 +180,25 @@ def decide_correction(ctx: Ctx, correction_id: UUID, body: s.Decision) -> object
 def withdraw_correction(ctx: Ctx, correction_id: UUID) -> object:
     """Take back your own waiting request."""
     return corrections.withdraw(ctx, correction_id)
+
+
+@router.get(
+    "/publications/{publication_id}/release",
+    operation_id="getResultRelease",
+    openapi_extra=allow("result.view"),
+    response_model=s.Release,
+)
+def get_result_release(ctx: Ctx, publication_id: UUID) -> object:
+    """When families see the results."""
+    return releases.view(ctx, publication_id)
+
+
+@router.put(
+    "/publications/{publication_id}/release",
+    operation_id="saveResultRelease",
+    openapi_extra=allow("result.publish"),
+    response_model=s.Release,
+)
+def save_result_release(ctx: Ctx, publication_id: UUID, body: s.ReleaseSave) -> object:
+    """Choose it, until the time has passed."""
+    return releases.save(ctx, publication_id, body)

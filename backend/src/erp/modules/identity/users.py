@@ -16,7 +16,7 @@ from erp.modules.identity.models import User
 
 
 def _visible(ctx: Context) -> Select[User]:
-    query = select(User)
+    query = select(User).where(User.kind == "staff")  # guardians belong to the portal
     ids = access.visible_user_ids(ctx.db, ctx.grants, "user.view")
     return query if ids is None else query.where(User.id.in_(ids))
 

@@ -100,7 +100,7 @@ def _grouped(
 
     names = {}
     if group == "collector":
-        found = identity.get_users(ctx.db, {r.recorded_by for _, r in rows})
+        found = identity.get_users(ctx.db, {r.recorded_by for _, r in rows if r.recorded_by})
         names = {i: u.full_name for i, u in found.items()}
     for entry, receipt in rows:
         content = receipt.content
@@ -114,7 +114,7 @@ def _grouped(
             "day": str(entry.on),
             "method": str(entry.method),
             "class": content["class_name"] or "-",
-            "collector": names.get(receipt.recorded_by, ""),
+            "collector": names.get(receipt.recorded_by, "") if receipt.recorded_by else "Online",
         }[group]
         add(label, receipt, -entry.amount)
     return [

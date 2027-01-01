@@ -19,9 +19,9 @@ something, and have a case in the two isolation tests. Use invented data and the
 ## Phase 1: Setup (Shared Infrastructure)
 
 - [x] T001 [P] Try PDF files with Indian scripts on Python 3.14, and record the result in specs/007-parent-portal/research.md [R5]
-- [ ] T002 Add WeasyPrint and fonts in backend/pyproject.toml, backend/uv.lock and backend/Dockerfile, and make files in backend/src/erp/adapters/pdf.py [R5]
-- [ ] T003 [P] Create both packages with their import rules in portal/__init__.py, payments/__init__.py and backend/.importlinter [Principle VI]
-- [ ] T004 [P] Generate types in frontend/package.json, frontend/src/api/portal.d.ts and frontend/src/api/client.ts
+- [x] T002 Add WeasyPrint and fonts in backend/pyproject.toml, backend/uv.lock and backend/Dockerfile, and make files in backend/src/erp/adapters/pdf.py [R5]
+- [x] T003 [P] Create both packages with their import rules in portal/__init__.py, payments/__init__.py and backend/.importlinter [Principle VI]
+- [x] T004 [P] Generate types in frontend/package.json, frontend/src/api/portal.d.ts and frontend/src/api/client.ts
 
 **Checkpoint**: The checks pass with all 42 operations listed as unbuilt.
 
@@ -29,39 +29,39 @@ something, and have a case in the two isolation tests. Use invented data and the
 
 **CRITICAL**: No user story work starts before this phase is complete.
 
-- [ ] T005 [P] Write tests that direct database writes cannot give a guardian a role, change the kind of an account, enter a provider's payment twice, change a confirmed payment or cross-link rows in backend/tests/isolation/test_portal_tables.py [FR-005, FR-019, FR-032]
-- [ ] T006 [P] Extend the upgrade test, the contract test and the two isolation tests in backend/tests/integration/test_permission_upgrade.py, backend/tests/contract/test_contract.py, backend/tests/factories.py and backend/tests/isolation/ [FR-032, FR-033, SC-004]
-- [ ] T007 Define tables in portal/models.py, payments/models.py, attendance/models.py, exams/models.py, identity/models.py and fees/models.py, and create them in backend/migrations/versions/0019_portal.py and 0020_payments.py [data-model.md]
-- [ ] T008 Add the four permissions in access/catalogue.py and backend/migrations/versions/0021_portal_permissions.py [FR-030, FR-033]
-- [ ] T009 Add the access rules guardian and provider, and background work without a person, in backend/src/erp/core/request_context.py [FR-005, R1, R12]
-- [ ] T010 [P] Leave guardians out of staff lists and refuse them roles in identity/users.py, identity/accounts.py and access/public.py [FR-005, R1]
-- [ ] T011 [P] Add audit actions, hidden values, error codes and texts in backend/src/erp/modules/audit/public.py and backend/locales/en/errors.json [FR-031]
+- [x] T005 [P] Write tests that direct database writes cannot give a guardian a role, change the kind of an account, enter a provider's payment twice, change a confirmed payment or cross-link rows in backend/tests/isolation/test_portal_tables.py [FR-005, FR-019, FR-032]
+- [x] T006 [P] Extend the upgrade test, the contract test and the two isolation tests in backend/tests/integration/test_permission_upgrade.py, backend/tests/contract/test_contract.py, backend/tests/factories.py and backend/tests/isolation/ [FR-032, FR-033, SC-004]
+- [x] T007 Define tables in portal/models.py, payments/models.py, attendance/models.py, exams/models.py, identity/models.py and fees/models.py, and create them in backend/migrations/versions/0019_portal.py and 0020_payments.py [data-model.md]
+- [x] T008 Add the four permissions in access/catalogue.py and backend/migrations/versions/0021_portal_permissions.py [FR-030, FR-033]
+- [x] T009 Add the access rules guardian and provider, and background work without a person, in backend/src/erp/core/request_context.py [FR-005, R1, R12]
+- [x] T010 [P] Leave guardians out of staff lists and refuse them roles in identity/users.py, identity/accounts.py and access/public.py [FR-005, R1]
+- [x] T011 [P] Add audit actions, hidden values, error codes and texts in backend/src/erp/modules/audit/public.py and backend/locales/en/errors.json [FR-031]
 
 **Checkpoint**: Foundational tests and all earlier tests pass.
 
 ## Phase 3: User Story 1 - Give guardians access (Priority: P1)
 
-- [ ] T012 [P] [US1] Write tests for giving, withdrawing, sections, restricted notes, letters, digits, limits, forgotten passwords and the notice in backend/tests/integration/test_portal_access.py [1.1 to 1.6, FR-001 to FR-006, FR-034, R2, R3, R16]
-- [ ] T013 [US1] Publish guardian links and a child's basic facts in students/public.py, and check access in portal/reach.py [FR-001, FR-006, R3]
-- [ ] T014 [US1] Implement portal/giving.py, portal/letters.py and portal/notices.py with their operations in portal/schemas.py and portal/routes_access.py [FR-001 to FR-004, FR-034]
-- [ ] T015 [US1] Build frontend/src/features/portal-access/ with access of a student and a section, letters and the notice, and frontend/src/features/family/LetterPage.tsx [1.1 to 1.6, SC-001]
+- [x] T012 [P] [US1] Write tests for giving, withdrawing, sections, restricted notes, letters, digits, limits, forgotten passwords and the notice in backend/tests/integration/test_portal_access.py [1.1 to 1.6, FR-001 to FR-006, FR-034, R2, R3, R16]
+- [x] T013 [US1] Publish guardian links and a child's basic facts in students/public.py, and check access in portal/reach.py [FR-001, FR-006, R3]
+- [x] T014 [US1] Implement portal/giving.py, portal/letters.py and portal/notices.py with their operations in portal/schemas.py and portal/routes_access.py [FR-001 to FR-004, FR-034]
+- [x] T015 [US1] Build frontend/src/features/portal-access/ with access of a student and a section, letters and the notice, and frontend/src/features/family/LetterPage.tsx [1.1 to 1.6, SC-001]
 
 **Checkpoint**: Quickstart scenario 1 works.
 
 ## Phase 4: User Story 2 - See how my child is doing (Priority: P1)
 
-- [ ] T016 [P] [US2] Write tests for children, attendance, released and unreleased results, corrected cards, papers, files and the exact fields of every answer in backend/tests/integration/test_portal_family.py [2.1 to 2.6, FR-008 to FR-011, R4]
-- [ ] T017 [US2] Answer families in attendance/public.py and exams/public.py, and implement exams/releases.py [FR-008 to FR-011, R3, R4]
-- [ ] T018 [US2] Implement portal/family.py with its operations in portal/routes_family.py [FR-008 to FR-011]
-- [ ] T019 [US2] Build the family pages in frontend/src/features/family/ and the release time in frontend/src/features/exams/PreviewPage.tsx [2.1 to 2.6]
+- [x] T016 [P] [US2] Write tests for children, attendance, released and unreleased results, corrected cards, papers, files and the exact fields of every answer in backend/tests/integration/test_portal_family.py [2.1 to 2.6, FR-008 to FR-011, R4]
+- [x] T017 [US2] Answer families in attendance/public.py and exams/public.py, and implement exams/releases.py [FR-008 to FR-011, R3, R4]
+- [x] T018 [US2] Implement portal/family.py with its operations in portal/routes_family.py [FR-008 to FR-011]
+- [x] T019 [US2] Build the family pages in frontend/src/features/family/ and the release time in frontend/src/features/exams/PreviewPage.tsx [2.1 to 2.6]
 
 **Checkpoint**: Quickstart scenario 2 works.
 
 ## Phase 5: User Story 3 - See fees and receipts (Priority: P1)
 
-- [ ] T020 [P] [US3] Write tests for dues, receipts, files, fee access turned off and dues that hide nothing in backend/tests/integration/test_portal_fees.py [3.1 to 3.4, FR-011, FR-012]
-- [ ] T021 [US3] Answer families in fees/public.py and implement the views in portal/money.py [FR-008, FR-011, FR-012]
-- [ ] T022 [US3] Build frontend/src/features/family/FeesPage.tsx and frontend/src/features/family/ReceiptPage.tsx [3.1 to 3.4]
+- [x] T020 [P] [US3] Write tests for dues, receipts, files, fee access turned off and dues that hide nothing in backend/tests/integration/test_portal_fees.py [3.1 to 3.4, FR-011, FR-012]
+- [x] T021 [US3] Answer families in fees/public.py and implement the views in portal/money.py [FR-008, FR-011, FR-012]
+- [x] T022 [US3] Build frontend/src/features/family/FeesPage.tsx and frontend/src/features/family/ReceiptPage.tsx [3.1 to 3.4]
 
 **Checkpoint**: Quickstart scenario 3 works. The portal is useful without payment.
 
@@ -102,15 +102,15 @@ something, and have a case in the two isolation tests. Use invented data and the
 
 ## Phase 10: User Story 6 - Ask for leave (Priority: P2)
 
-- [ ] T038 [P] [US6] Write tests for asking, accepting, refusing and withdrawing in backend/tests/integration/test_leave_requests.py [6.1 to 6.4, FR-013, R15]
-- [ ] T039 [US6] Implement attendance/requests.py with its operations [FR-013]
-- [ ] T040 [US6] Build frontend/src/features/family/LeavePage.tsx and frontend/src/features/attendance/LeaveRequestsPage.tsx [6.1 to 6.4]
+- [x] T038 [P] [US6] Write tests for asking, accepting, refusing and withdrawing in backend/tests/integration/test_leave_requests.py [6.1 to 6.4, FR-013, R15]
+- [x] T039 [US6] Implement attendance/requests.py with its operations [FR-013]
+- [x] T040 [US6] Build frontend/src/features/family/LeavePage.tsx and frontend/src/features/attendance/LeaveRequestsPage.tsx [6.1 to 6.4]
 
 **Checkpoint**: Quickstart scenario 6 works.
 
 ## Phase 11: User Story 8 - Follow portal use (Priority: P3)
 
-- [ ] T041 [US8] Show states and counts, and make new letters for those who wait, in frontend/src/features/portal-access/SectionAccessPage.tsx, with tests in backend/tests/integration/test_portal_access.py [8.1, 8.2]
+- [x] T041 [US8] Show states and counts, and make new letters for those who wait, in frontend/src/features/portal-access/SectionAccessPage.tsx, with tests in backend/tests/integration/test_portal_access.py [8.1, 8.2]
 
 **Checkpoint**: Quickstart scenario 8 works, and no operation is unbuilt.
 

@@ -1,4 +1,4 @@
-"""Single-use links sent by email. Raw tokens exist only in the message."""
+"""Single-use links sent by email, and codes in printed letters. Only their hashes are kept."""
 
 from datetime import timedelta
 from uuid import uuid7
@@ -15,6 +15,7 @@ LIFETIMES = {
     "invitation": timedelta(days=7),
     "password_reset": timedelta(minutes=30),
     "email_verification": timedelta(hours=24),
+    "guardian_letter": timedelta(days=7),
 }
 
 
@@ -32,9 +33,11 @@ def revoke(db: Session, user: User, purpose: str) -> None:
     )
 
 
-def issue(db: Session, user: User, purpose: str, email: str) -> str:
+def issue(
+    db: Session, user: User, purpose: str, email: str | None, token: str | None = None
+) -> str:
     revoke(db, user, purpose)
-    token = new_token()
+    token = token or new_token()
     now = clock.now()
     db.add(
         UserToken(

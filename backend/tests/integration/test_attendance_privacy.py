@@ -13,7 +13,7 @@ TAGS = {"Registers", "Daily overview", "Leave", "School days"}
 
 def changing(app):
     tags = {
-        op["operationId"]: op["tags"][0]
+        op["operationId"]: op["tags"][-1]
         for item in app.openapi()["paths"].values()
         for op in item.values()
     }

@@ -76,8 +76,12 @@ def below(attended_halves: int, held: int, limit: int) -> bool:
     return held > 0 and attended_halves * 100 < limit * 2 * held
 
 
+def days_between(first: date, last: date) -> list[date]:
+    return [first + timedelta(days=i) for i in range((last - first).days + 1)]
+
+
 def month_days(month: str) -> list[date]:
     year, number = (int(p) for p in month.split("-"))
     first = date(year, number, 1)
     following = date(year + number // 12, number % 12 + 1, 1)
-    return [first + timedelta(days=i) for i in range((following - first).days)]
+    return days_between(first, following - timedelta(days=1))

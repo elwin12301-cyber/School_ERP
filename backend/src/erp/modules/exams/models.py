@@ -560,6 +560,19 @@ class ResultCorrection(Identified, Tenant, Versioned, Timestamps, Base):
     note: Mapped[str | None]
 
 
+class ResultRelease(Tenant, Versioned, Timestamps, Base):
+    """From when families see a publication. Without a row, or without a time, at once."""
+
+    __tablename__ = "result_releases"
+    __table_args__ = (
+        tenant_fk("publication_id", "publications"),
+        tenant_fk("set_by", "users"),
+    )
+    publication_id: Mapped[UUID] = mapped_column(primary_key=True)
+    release_at: Mapped[datetime | None]
+    set_by: Mapped[UUID]
+
+
 ADD_ONLY = ("exam_mark_changes", "publications", "report_cards")
 TABLES = (
     "exam_settings",
@@ -580,5 +593,6 @@ TABLES = (
     "student_assessments",
     "area_grades",
     "result_corrections",
+    "result_releases",
     *ADD_ONLY,
 )

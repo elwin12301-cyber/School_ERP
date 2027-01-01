@@ -47,7 +47,12 @@ def check(db: Session, identifier: str, ip: str) -> None:
         newest, oldest = recent[0].created_at, recent[-1].created_at
         if newest - oldest <= WINDOW and now < newest + WINDOW:
             raise AppError(429, "account_blocked")
+    check_address(db, ip)
 
+
+def check_address(db: Session, ip: str) -> None:
+    """Slow down an address that failed with many different accounts or codes."""
+    now = clock.now()
     failed_here = (
         SignInAttempt.ip_address == ip,
         SignInAttempt.succeeded.is_(False),

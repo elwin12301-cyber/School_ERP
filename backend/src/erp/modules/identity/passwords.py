@@ -49,13 +49,13 @@ def verify(db: Session, user_id: UUID | None, password: str) -> bool:
     return True
 
 
-def check_new(password: str, user: User) -> None:
+def check_new(password: str, user: User, field: str = "new_password") -> None:
     lowered = password.lower()
     personal = [user.username.lower()]
     if user.email:
         personal.append(user.email.lower())
     if lowered in personal or password_check.is_known(password):
-        raise invalid("new_password", "known_password")
+        raise invalid(field, "known_password")
 
 
 def save(

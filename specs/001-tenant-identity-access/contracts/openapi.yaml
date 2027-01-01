@@ -1777,6 +1777,7 @@ components:
       type: object
       required:
       - id
+      - kind
       - full_name
       - username
       - email
@@ -1792,6 +1793,12 @@ components:
         id:
           type: string
           format: uuid
+        kind:
+          type: string
+          enum:
+          - staff
+          - guardian
+          description: Guardians see the family pages of feature 007 only
         full_name:
           type: string
         username:

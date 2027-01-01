@@ -29,7 +29,8 @@ from erp.modules.identity import public as identity
 from erp.modules.organizations import public as organizations
 
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
-OPEN_ACCESS = {"public", "partial", "session"}
+# The rules that are not permissions. Everything else names a permission of staff.
+OPEN_ACCESS = {"public", "partial", "session", "guardian", "provider"}
 ORGANIZATION_FIELDS = {"organization_id", "organizationid", "tenant_id", "tenantid"}
 ORGANIZATION_HEADERS = {"x-organization-id", "x-tenant-id"}
 SLUG = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?")
@@ -100,6 +101,12 @@ UNIQUE_CODES = {
     "uq_student_assessments_period": "changed",
     "uq_result_corrections_waiting": "correction_waiting",
     "uq_report_cards_revision": "changed",
+    "uq_portal_access": "changed",
+    "ex_portal_access_account": "changed",
+    "uq_portal_notices_number": "changed",
+    "pk_result_releases": "changed",
+    "uq_payment_accounts_current": "changed",
+    "pk_payment_settings": "changed",
 }
 
 
@@ -111,6 +118,7 @@ class Context:
     ip: str
     operation: str
     organization: organizations.OrganizationInfo
+    label: str | None = None  # who acts when no person does, such as the payment provider
     session: identity.SessionInfo | None = None
     current_user: identity.UserInfo | None = None
     grants: access.Grants = field(default_factory=access.Grants)
@@ -142,6 +150,8 @@ class Context:
     @property
     def actor(self) -> Actor:
         user = self.current_user
+        if self.label:
+            return Actor("system", self.label, None, None, self.request_id)
         if user is None:
             return Actor("anonymous", "Not signed in", None, self.ip, self.request_id)
         kind: ActorType = "platform" if self.organization.is_platform else "user"
@@ -196,6 +206,13 @@ def background_context(db: Session, user_id: UUID, operation: str) -> Context:
     return ctx
 
 
+def unattended_context(db: Session, operation: str, label: str) -> Context:
+    """Work that no person asked for. It has no grants, so only code made for it can use it."""
+    ctx = Context(db, None, "", "", operation, organizations.current(db), label)
+    ctx.grants = access.Grants(hierarchy=organizations.hierarchy(db))  # names, but no permission
+    return ctx
+
+
 def client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
@@ -240,6 +257,22 @@ def open_context(request: Request, access_rule: str, operation: str, auth_host: 
         organization_id = organizations.find_by_slug(db, slug) if slug else None
         if organization_id is None:
             raise AppError(404, "unknown_address")
+
+        if access_rule == "provider":
+            # Sent by a payment provider, which has no session and no fixed address. Nothing is
+            # believed before the handler has proved it. Also received while suspended, because
+            # the money has already moved (research R12).
+            set_organization(db, organization_id)
+            log_context.set({**(log_context.get() or {}), "organization_id": organization_id})
+            return Context(
+                db=db,
+                request=request,
+                request_id=request.state.request_id,
+                ip=client_ip(request),
+                operation=operation,
+                organization=organizations.current(db),
+                label="Payment provider",
+            )
 
         # The session decides the organization; the address only has to agree with it.
         if cookie:
@@ -293,6 +326,10 @@ def open_context(request: Request, access_rule: str, operation: str, auth_host: 
         ctx.require_complete()
         if platform_rule and not ctx.organization.is_platform:
             raise AppError(404, "not_found")
+        if access_rule == "guardian":
+            if ctx.user.kind != "guardian":
+                raise access.denied("guardian", operation=operation)
+            return ctx
         if access_rule != "session" and not ctx.grants.has(access_rule):
             raise access.denied(access_rule, operation=operation)
         if platform_rule:
@@ -465,7 +502,7 @@ def secure_router(tag: str) -> APIRouter:
 
 
 def allow(rule: str, *, large: bool = False) -> dict[str, Any]:
-    """Declare who may call an operation: public, partial, session or a permission code.
+    """Declare who may call an operation: a rule of OPEN_ACCESS or a permission code.
 
     `large` operations accept files of up to 10 MB.
     """

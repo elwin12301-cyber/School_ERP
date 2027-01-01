@@ -16,7 +16,7 @@ from erp.modules.academics import public as academics
 from erp.modules.academics.public import SectionInfo
 from erp.modules.access import public as access
 from erp.modules.audit.public import Event
-from erp.modules.exams import calculation, listing, plans, reach, rules, setup
+from erp.modules.exams import calculation, listing, plans, reach, releases, rules, setup
 from erp.modules.exams import schemas as s
 from erp.modules.exams.listing import Listing
 from erp.modules.exams.models import Publication, ReportCard
@@ -100,6 +100,8 @@ def preview(ctx: Context, section_id: UUID, kind: str, period_id: UUID) -> Any:
 def publish(ctx: Context, section_id: UUID, key: str, body: s.Publish) -> Any:
     """Publish exactly what the person saw (research R7)."""
     section = _section(ctx, section_id)
+    if body.release_at:
+        releases.require_later(body.release_at)
     asked = {"section": str(section_id), **body.model_dump(mode="json")}
     if earlier := idempotency.previous(ctx.db, "publishResults", key, asked):
         return _described(ctx, [ctx.db.get_one(Publication, earlier)])[0]
@@ -145,7 +147,11 @@ def publish(ctx: Context, section_id: UUID, key: str, body: s.Publish) -> Any:
     ctx.db.flush()
     ctx.db.refresh(row)
     idempotency.remember(ctx.db, "publishResults", key, asked, row.id)
-    record(ctx, "result.published", section, period=period.name, students=len(found.contents))
+    new: dict[str, Any] = {"period": period.name, "students": len(found.contents)}
+    if body.release_at:
+        releases.add(ctx, row, body.release_at)
+        new["release_at"] = body.release_at.isoformat()
+    record(ctx, "result.published", section, **new)
     return _described(ctx, [row])[0]
 
 

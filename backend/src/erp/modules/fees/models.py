@@ -21,7 +21,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from erp.core.database import Base, Identified, Tenant, Timestamps, tenant_fk
 
-METHODS = "('cash','cheque','upi','card_machine','bank_transfer')"
+# Staff never choose `online`: only the payment provider causes it (feature 007).
+METHODS = "('cash','cheque','upi','card_machine','bank_transfer','online')"
 
 
 def linked(columns: list[str], table: str, target: list[str], name: str) -> ForeignKeyConstraint:
@@ -38,6 +39,18 @@ def in_school(column: str, table: str, name: str) -> ForeignKeyConstraint:
 
 class Versioned:
     version: Mapped[int] = mapped_column(default=1, server_default="1")
+
+
+class Caused:
+    """Rows that staff record, or that the answer of a payment provider causes without a person."""
+
+    recorded_by: Mapped[UUID | None]
+    recorded_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    from_provider: Mapped[bool] = mapped_column(default=False, server_default="false")
+
+
+def caused() -> CheckConstraint:
+    return CheckConstraint("(recorded_by IS NULL) = from_provider", name="recorded_by")
 
 
 class Recorded:
@@ -179,6 +192,10 @@ class FeeRequest(Identified, Tenant, Versioned, Timestamps, Base):
             "status NOT IN ('approved','refused') OR decided_by IS NOT NULL", name="decided"
         ),
         CheckConstraint(f"method IN {METHODS}", name="method"),
+        CheckConstraint(
+            "method IS DISTINCT FROM 'online' OR (kind = 'refund' AND entry_id IS NOT NULL)",
+            name="online",
+        ),
     )
     school_id: Mapped[UUID]
     campus_id: Mapped[UUID]
@@ -223,7 +240,7 @@ class ConcessionGrant(Identified, Tenant, Timestamps, Base):
 # Accounts: rows are only added
 
 
-class FeeEntry(Identified, Tenant, Recorded, Base):
+class FeeEntry(Identified, Tenant, Caused, Base):
     __tablename__ = "fee_entries"
     __table_args__ = (
         UniqueConstraint("organization_id", "id"),
@@ -300,9 +317,15 @@ class FeeEntry(Identified, Tenant, Recorded, Base):
             "kind NOT IN ('concession','late_fee') OR charge_id IS NOT NULL", name="charge"
         ),
         CheckConstraint(
-            "kind NOT IN ('payment','refund') OR (method IS NOT NULL AND collector_id IS NOT NULL)",
+            "kind NOT IN ('payment','refund') OR (method IS NOT NULL"
+            " AND (collector_id IS NULL) = (method = 'online'))",
             name="money",
         ),
+        CheckConstraint(
+            "NOT from_provider OR kind = 'reversal' OR method IS NOT DISTINCT FROM 'online'",
+            name="from_provider",
+        ),
+        caused(),
         CheckConstraint(f"method IN {METHODS}", name="method"),
     )
     school_id: Mapped[UUID]
@@ -325,12 +348,13 @@ class FeeEntry(Identified, Tenant, Recorded, Base):
     bank: Mapped[str | None]
     payer: Mapped[str | None]
     received_on: Mapped[date | None]
+    paid_at: Mapped[datetime | None]  # of an online payment, which is entered when confirmed
     collector_id: Mapped[UUID | None]
     request_id: Mapped[UUID | None]
     reason: Mapped[str | None]
 
 
-class FeeAllocation(Identified, Tenant, Recorded, Base):
+class FeeAllocation(Identified, Tenant, Caused, Base):
     """Money of a payment used for a charge, late fee or refund. Undone by the opposite amount."""
 
     __tablename__ = "fee_allocations"
@@ -352,6 +376,7 @@ class FeeAllocation(Identified, Tenant, Recorded, Base):
         ),
         tenant_fk("recorded_by", "users"),
         CheckConstraint("amount <> 0", name="amount"),
+        caused(),
     )
     school_id: Mapped[UUID]
     student_id: Mapped[UUID]
@@ -360,7 +385,7 @@ class FeeAllocation(Identified, Tenant, Recorded, Base):
     amount: Mapped[int] = mapped_column(BigInteger)
 
 
-class Receipt(Identified, Tenant, Recorded, Base):
+class Receipt(Identified, Tenant, Caused, Base):
     __tablename__ = "receipts"
     __table_args__ = (
         UniqueConstraint("organization_id", "id"),
@@ -374,6 +399,7 @@ class Receipt(Identified, Tenant, Recorded, Base):
             "fk_receipts_payment",
         ),
         tenant_fk("recorded_by", "users"),
+        caused(),
     )
     school_id: Mapped[UUID]
     student_id: Mapped[UUID]

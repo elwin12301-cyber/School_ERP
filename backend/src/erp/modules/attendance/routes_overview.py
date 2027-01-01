@@ -1,10 +1,11 @@
 """The day at a campus, and leave. See contracts/openapi.yaml."""
 
 from datetime import date
+from typing import Literal
 from uuid import UUID
 
 from erp.core.request_context import Ctx, allow, secure_router
-from erp.modules.attendance import leaves, overview, reports
+from erp.modules.attendance import leaves, overview, reports, requests
 from erp.modules.attendance import schemas as s
 
 router = secure_router("Daily overview")
@@ -104,3 +105,32 @@ def update_leave(ctx: Ctx, leave_id: UUID, body: s.LeaveUpdate) -> object:
 def cancel_leave(ctx: Ctx, leave_id: UUID, body: s.LeaveCancel) -> object:
     """Cancel leave. Marked days become absent."""
     return leaves.cancel(ctx, leave_id, body)
+
+
+@router.get(
+    "/campuses/{campus_id}/leave-requests",
+    operation_id="listLeaveRequests",
+    openapi_extra=allow("attendance.mark"),
+    response_model=s.LeaveRequestPage,
+    tags=["Leave requests"],
+)
+def list_leave_requests(
+    ctx: Ctx,
+    campus_id: UUID,
+    status: Literal["waiting", "accepted", "refused", "withdrawn"] | None = None,
+    cursor: str | None = None,
+) -> object:
+    """Requests that the person may see."""
+    return requests.listing(ctx, campus_id, status, cursor)
+
+
+@router.post(
+    "/leave-requests/{leave_request_id}/decision",
+    operation_id="decideLeaveRequest",
+    openapi_extra=allow("attendance.mark"),
+    response_model=s.LeaveRequest,
+    tags=["Leave requests"],
+)
+def decide_leave_request(ctx: Ctx, leave_request_id: UUID, body: s.LeaveDecision) -> object:
+    """Accept, which records the leave, or refuse."""
+    return requests.decide(ctx, leave_request_id, body)

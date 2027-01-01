@@ -8,7 +8,7 @@ from uuid import UUID, uuid7
 
 import pyotp
 from fastapi.testclient import TestClient
-from sqlalchemy import text, update
+from sqlalchemy import select, text, update
 
 from erp.core import clock, jobs
 from erp.core.tenancy import set_organization, tenant_transaction
@@ -22,6 +22,8 @@ from erp.modules.identity import accounts, cleanup, mail, mfa, passwords, sessio
 from erp.modules.identity.models import Session, TotpCredential, User
 from erp.modules.organizations import public as organizations
 from erp.modules.organizations.models import Campus, School
+from erp.modules.payments import models as pa
+from erp.modules.portal import models as po
 from erp.modules.students import import_jobs
 from erp.modules.students import models as st
 
@@ -586,6 +588,142 @@ class Org:
         }
         return child
 
+    def guardian(
+        self, child: Records, *, fees: bool = True, link: bool = False, name: str | None = None
+    ) -> Person:
+        """A guardian who uses the portal and has read the notice. `link` adds a second one."""
+        common, by = {"organization_id": self.id}, child.setup.teacher.id
+        username, full_name = f"family{secrets.token_hex(5)}", name or "Private Parent"
+        with tenant_transaction(self.id) as db:
+            guardian = child.guardian
+            if link:
+                named = {"full_name": full_name, "search_name": full_name.casefold()}
+                row = st.Guardian(**common, **named, phone="+919000012345")
+                db.add(row)
+                db.flush()
+                guardian = row.id
+                pair = {"student_id": child.student, "guardian_id": guardian}
+                kind = {"relationship": "father", "is_main": False, "is_emergency": False}
+                db.add(st.GuardianLink(**common, **pair, **kind))
+            user = accounts.create(db, full_name, username, None, kind="guardian")
+            user.status = "active"
+            passwords.save(db, user, PASSWORD)
+            passwords.get(db, user.id).hash = _hash
+            shown = self._notice(db, child.setup.school_id, by)
+            db.add_all(
+                [
+                    po.PortalAccess(
+                        **common, student_id=child.student, guardian_id=guardian, user_id=user.id,
+                        fees=fees, given_by=by, given_at=clock.now(),
+                    ),
+                    po.NoticeReading(**common, notice_id=shown, user_id=user.id),
+                ]
+            )  # fmt: skip
+            token = sessions.create(
+                db, user.id, organizations.current(db), stage="full", method="password",
+                ip="testclient", user_agent="Firefox Android",
+            )  # fmt: skip
+        browser = self.browser()
+        browser.cookies.set("session", token)
+        return Person(user.id, username, None, browser, token)
+
+    def _notice(self, db: Any, school_id: UUID, by: UUID) -> UUID:
+        query = select(po.PortalNotice.id).where(po.PortalNotice.school_id == school_id)
+        found = db.scalars(query).first()
+        if found is None:
+            row = po.PortalNotice(
+                organization_id=self.id, school_id=school_id, number=1, written_by=by,
+                text="Private notice of the school about the details of children.",
+            )  # fmt: skip
+            db.add(row)
+            db.flush()
+            found = row.id
+        return found
+
+    def portal(self, child: Records) -> Records:
+        """Access, a request for leave, and an online payment that was settled."""
+        family = self.guardian(child)
+        setup, by, now = child.setup, child.setup.teacher.id, clock.now()
+        common = {"organization_id": self.id}
+        inside = {**common, "school_id": setup.school_id}
+        label = secrets.token_hex(6)
+        with tenant_transaction(self.id) as db:
+
+            def add(row: Any) -> UUID:
+                db.add(row)
+                db.flush()
+                return getattr(row, "id", None)  # type: ignore[return-value]
+
+            days = {"first_day": setup.first, "last_day": setup.first}
+            person = {**inside, "student_id": child.student}
+            leave = add(
+                at.LeaveRequest(
+                    **person, **days, campus_id=setup.campus_id, kind="family",
+                    note="Private note", asked_by=family.id,
+                )
+            )  # fmt: skip
+            account = add(
+                pa.PaymentAccount(
+                    **inside, provider="invented", key_id=f"key_{label}", test=True,
+                    key_secret=b"x", message_secret=b"x", status="working", checked_at=now,
+                )
+            )  # fmt: skip
+            terms = {"online": True, "part_payments": False}
+            add(pa.PaymentSettings(**inside, **terms, lowest_amount=None))
+            linked = {"account_id": account}
+            attempt = add(
+                pa.PaymentAttempt(
+                    **person, **linked, user_id=family.id, amount=100, lines={"dues": []},
+                    status="confirmed", order_id=f"order_{label}", started_at=now,
+                    expires_at=now + timedelta(days=3),
+                )
+            )  # fmt: skip
+            entry = {**person, "campus_id": setup.campus_id, "on": now.date()}
+            money = {"kind": "payment", "method": "online", "amount": -100, "from_provider": True}
+            paid = add(fe.FeeEntry(**entry, **money, reference=f"pay_{label}", paid_at=now))
+            online = add(
+                pa.OnlinePayment(
+                    **person, **linked, attempt_id=attempt, provider_payment_id=f"pay_{label}",
+                    entry_id=paid, amount=100, way="upi", paid_at=now, confirmed_at=now,
+                )
+            )  # fmt: skip
+            settlement = add(
+                pa.Settlement(
+                    **inside, **linked, provider_settlement_id=f"setl_{label}", payments=100,
+                    bank_reference="Private bank", settled_on=now.date(), refunds=0, charges=2,
+                    tax=0, amount=98,
+                )
+            )  # fmt: skip
+            add(
+                pa.SettlementLine(
+                    **common, settlement_id=settlement, kind="payment", amount=100, charge=2,
+                    tax=0, provider_number=f"pay_{label}", online_payment_id=online,
+                )
+            )  # fmt: skip
+            problem = add(
+                pa.PaymentProblem(
+                    **inside, **linked, kind="unknown_line", provider_number="Private line",
+                    amount=5, found_at=now,
+                )
+            )  # fmt: skip
+            add(
+                pa.ProviderMessage(
+                    **common, **linked, event_id=label, kind="order.paid", order_id="Private"
+                )
+            )
+            add(ex.ResultRelease(**common, publication_id=child.publication, set_by=by))
+        child.ids |= {
+            "leave_request_id": leave,
+            "account_id": account,
+            "attempt_id": attempt,
+            "online_entry_id": paid,
+            "online_payment_id": online,
+            "settlement_id": settlement,
+            "problem_id": problem,
+            "user_id": family.id,
+        }
+        return child
+
     def events(self, action: str | None = None) -> list[Any]:
         with tenant_transaction(self.id) as db:
             rows = db.execute(text("SELECT * FROM audit_events ORDER BY occurred_at, id")).all()
@@ -800,6 +938,26 @@ def fee_bodies(own: Records) -> dict[str, Any]:
         "decideFeeRequest": {**v, "approve": True},
         "addFollowUp": {"result": "reached"},
         "closeOwnFeeDay": {"on": today, "counted_cash": 0, "expected_cash": 0},
+    }
+
+
+def portal_bodies(child: Records) -> dict[str, Any]:
+    """Valid bodies for every portal and payment operation with an identifier."""
+    day = str(clock.now().date())
+    account = {"provider": "invented", "key_id": "invented_key", "key_secret": "secret"}
+    return {
+        "savePortalNotice": {"number": 1, "text": "Taken over by somebody else."},
+        "giveSectionPortalAccess": {"fees": True},
+        "savePortalAccess": {"version": 1, "fees": False, "note_seen": True},
+        "endPortalAccess": {"version": 1},
+        "askChildLeave": {"first_day": day, "last_day": day, "kind": "family"},
+        "startPayment": {"due_ids": [str(child.charge)], "expected": 73_400},
+        "decideLeaveRequest": {"version": 1, "accept": True},
+        "saveResultRelease": {"version": 1, "release_at": None},
+        "savePaymentAccount": {"version": 1, **account, "message_secret": "secret"},
+        "savePaymentSettings": {"version": 1, "online": False},
+        "closePaymentProblem": {"version": 1, "note": "Taken over"},
+        "receiveProviderMessage": {"event": "order.paid"},
     }
 
 
