@@ -103,7 +103,7 @@ specs/008-admissions/
 ├── contracts/{openapi.yaml,permissions.md}
 └── tasks.md               # created next by /speckit-tasks
 backend/
-├── migrations/versions/   # 0022_admissions.py, 0023_applicant_money.py, 0024_admission_permissions.py
+├── migrations/versions/   # 0022_admissions.py, 0024_applicant_money.py, 0023_admission_permissions.py
 ├── src/erp/modules/admissions/
 │   ├── models.py
 │   ├── rounds.py

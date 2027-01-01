@@ -17,14 +17,14 @@ suspended places where it changes something, and have a case in the two isolatio
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `admissions/` with its import rules in backend/.importlinter, list the 57 operations as unbuilt in the contract test, and generate frontend types [Principle VI]
+- [x] T001 Create `admissions/` with its import rules in backend/.importlinter, list the 57 operations as unbuilt in the contract test, and generate frontend types [Principle VI]
 
 ## Phase 2: Foundational
 
-- [ ] T002 Define tables in admissions/models.py and create them with forced row security in backend/migrations/versions/0022_admissions.py [data-model.md]
-- [ ] T003 Add the eight permissions in access/catalogue.py and 0024_admission_permissions.py, and error codes and audit actions [FR-035]
-- [ ] T004 Add the access rule `applicant` with its session cookie in backend/src/erp/core/request_context.py [FR-005, FR-011, R1, R2]
-- [ ] T005 [P] Write database tests for cross-linked rows, add-only tables and young classes in backend/tests/isolation/test_admission_tables.py [FR-024, FR-037]
+- [x] T002 Define tables in admissions/models.py and create them with forced row security in backend/migrations/versions/0022_admissions.py [data-model.md]
+- [x] T003 Add the eight permissions in access/catalogue.py and 0023_admission_permissions.py, and error codes and audit actions [FR-035]
+- [x] T004 Add the access rule `applicant` with its session cookie in backend/src/erp/core/request_context.py [FR-005, FR-011, R1, R2]
+- [x] T005 [P] Write database tests for cross-linked rows, add-only tables and young classes in backend/tests/isolation/test_admission_tables.py [FR-024, FR-037]
 
 **Checkpoint**: All earlier tests pass.
 
@@ -63,7 +63,7 @@ suspended places where it changes something, and have a case in the two isolatio
 ## Phase 8: User Story 6 - Fees (P2)
 
 - [ ] T021 [P] [US6] Tests for office and online fees, refunds, carrying over and totals in backend/tests/integration/test_admission_fees.py [6.1-6.5, SC-005]
-- [ ] T022 [US6] Applicant money in fees/applicants.py, 0023_applicant_money.py, day totals and reports [FR-025 to FR-027, R4]
+- [ ] T022 [US6] Applicant money in fees/applicants.py, 0024_applicant_money.py, day totals and reports [FR-025 to FR-027, R4]
 - [ ] T023 [US6] Attempts for applications in payments/, returns, messages and refunds [FR-026, FR-028, R5]
 - [ ] T024 [US6] Build fee screens for office and family, receipts, refunds, and the payment page rule in infra/proxy/Caddyfile [6.1-6.5]
 
