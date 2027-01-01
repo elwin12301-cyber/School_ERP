@@ -48,8 +48,8 @@ of their documentation on 2027-01-01. They are tested against the provider's tes
 - **Decision**: The server makes PDF files of report cards and receipts with **WeasyPrint**, an open-source program with a
   BSD licence, and Noto fonts for Indian scripts. An issued card never changes, so its file is made once and kept.
 - **Rationale**: Saving a page as PDF by printing is difficult on a phone. Feature 006 left this decision to this feature.
-- **Checked first**: Support for Python 3.14 is likely but was not confirmed. The build starts with a trial of a card with
-  Hindi, Tamil and Urdu names. **If it fails**: the print page of feature 006 is used, and this is reported.
+- **Tried on 2027-01-01**: WeasyPrint 70.0 on Python 3.14.2 wrote a page with Hindi, Tamil, Urdu, Kannada, Bengali and Telugu
+  correctly. The fonts add about 45 MB to the server image. The print page of feature 006 stays as it is.
 - **Alternatives considered**: A hidden browser on the server (about ten times larger); programs that place text themselves
   (they join Indian letters wrongly).
 

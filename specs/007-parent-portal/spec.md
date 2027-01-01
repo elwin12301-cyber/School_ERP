@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-01
 
-**Status**: Both open decisions (FR-002 and FR-017) were made by the project owner on 2027-01-01
+**Status**: Approved by the project owner on 2027-01-01, together with the plan
 
 **Input**: User description: "Start the parent portal spec" for the last of seven MVP features: guardian accounts, a
 phone-first portal showing each child's attendance, published results, exam timetable and fees, leave requests, and
@@ -444,7 +444,7 @@ Checked on 2027-01-01 in search summaries. This is not legal advice, and no comp
 | 2027-01-01 | Only the provider's confirmation counts (FR-018) | Trust the page after payment | Required by the constitution |
 | 2027-01-01 | No extra charge for paying online (FR-023) | Pass the provider's charge to families | No rule was found that allows or forbids it |
 
-The other decisions are proposals until the project owner approves the specification.
+All decisions were approved with the specification on 2027-01-01.
 
 ## Open Questions
 

@@ -2,7 +2,7 @@
 
 **Branch**: `feature/parent-portal` | **Date**: 2027-01-01 | **Spec**: [spec.md](spec.md)
 
-**Status**: Waiting for approval by the project owner
+**Status**: Approved by the project owner on 2027-01-01, with Razorpay as the first provider
 
 **Input**: Feature specification from `/specs/007-parent-portal/spec.md`
 
