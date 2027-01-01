@@ -27,6 +27,8 @@ from erp.modules.students.models import (
 )
 from erp.modules.students.visibility import Seen
 
+HIDDEN = dict.fromkeys(("everyone", "birthday", "personal", "contacts", "restricted"), False)
+
 
 @dataclass(frozen=True)
 class Child:
@@ -87,13 +89,30 @@ def children_of(ctx: Context, pairs: Collection[tuple[UUID, UUID]]) -> list[Chil
             Guardian.id.in_({guardian for guardian, _ in pairs}),
         )
     ).all()
-    hidden = dict.fromkeys(("everyone", "birthday", "personal", "contacts", "restricted"), False)
     found = [
-        Child(Seen(student, admission, **hidden), guardian.id, guardian.full_name)
+        Child(Seen(student, admission, **HIDDEN), guardian.id, guardian.full_name)
         for student, admission, guardian in rows
         if (guardian.id, student.id) in set(pairs)
     ]
     return sorted(found, key=lambda c: rules.search_form(c.name))
+
+
+def at_school(ctx: Context, student_ids: Collection[UUID], school_id: UUID) -> dict[UUID, Seen]:
+    """Students by their latest stay at a school, also former ones, for work without a person.
+
+    Gives names only. Use it where the permission for the whole school was checked, or where the
+    answer of a payment provider is entered.
+    """
+    rows = ctx.db.execute(
+        select(Student, Admission)
+        .join(Admission, Admission.student_id == Student.id)
+        .where(
+            Student.id.in_(student_ids),
+            Admission.school_id == school_id,
+            Admission.latest_in_school,
+        )
+    )
+    return {student.id: Seen(student, admission, **HIDDEN) for student, admission in rows}
 
 
 def photograph(ctx: Context, child: Child) -> bytes:

@@ -75,8 +75,9 @@ def test_every_operation_with_an_identifier(app, org):
     }
     checked = []
     before = state(org)
+    provider = {"receiveProviderMessage", "returnFromProvider"}  # no person, so no place
     for operation, method, path in all_operations(app):
-        if "{" in path and not path.startswith("/platform"):
+        if "{" in path and not path.startswith("/platform") and operation not in provider:
             if path.startswith("/teacher-assignments"):
                 ids["assignment_id"] = setup.assignment_id
             sent = forms.get(operation) or {"json": bodies.get(operation)}

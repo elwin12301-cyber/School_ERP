@@ -136,9 +136,11 @@ def _give(ctx: Context, seen: Seen, guardian: GuardianInfo, fees: bool) -> None:
     students.record(ctx, seen, "portal_access.given", new=new)
 
 
-def _change(ctx: Context, student_id: UUID, guardian_id: UUID) -> tuple[Seen, GuardianInfo]:
+def _change(
+    ctx: Context, student_id: UUID, guardian_id: UUID, *, closed: bool = False
+) -> tuple[Seen, GuardianInfo]:
     _see(ctx, student_id)
-    seen = students.change(ctx, student_id, "portal.manage")
+    seen = students.change(ctx, student_id, "portal.manage", closed=closed)
     access.require(ctx.grants, "student.view_contacts", seen.scope)
     found = students.guardians_of(ctx, [seen]).get(student_id, [])
     guardian = next((g for g in found if g.id == guardian_id), None)
@@ -173,7 +175,8 @@ def save(ctx: Context, student_id: UUID, guardian_id: UUID, body: s.PortalAccess
 
 
 def end(ctx: Context, student_id: UUID, guardian_id: UUID, body: s.PortalAccessEnd) -> Any:
-    seen, guardian = _change(ctx, student_id, guardian_id)
+    """Also while the school is suspended, because its families still see the portal."""
+    seen, guardian = _change(ctx, student_id, guardian_id, closed=True)
     row = _rows(ctx, [student_id]).get((student_id, guardian_id))
     if row is None:
         raise not_found()

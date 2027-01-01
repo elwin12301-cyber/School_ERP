@@ -298,3 +298,37 @@ export async function openLetter(page: Page, slug: string, school_id: string, st
   await own.goto(site(slug));
   return own;
 }
+
+/** Online payment with the invented provider. Its key tells the accounts of customers apart. */
+export async function readyPayments(page: Page, schoolId: string, slug: string) {
+  const key = `inv_test_${slug}`;
+  const { version } = await must(page, "PUT", `/schools/${schoolId}/payment-account`, {
+    version: 0, provider: "invented", key_id: key, key_secret: "right-secret", message_secret: "a-long-secret-for-messages",
+  });
+  await must(page, "PATCH", `/schools/${schoolId}/payment-settings`, { version, online: true, part_payments: true, lowest_amount: 10_000 });
+  return key;
+}
+
+/** The invented provider transfers every payment of an account, and one that the system does not know. */
+export function settle(key: string) {
+  const program = `
+import sys
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from erp.adapters.payments import invented
+with invented.book(sys.argv[1]) as data:
+    paid = [(n, p["amount"]) for n, p in data["payments"].items() if p["status"] == "paid"]
+    for number, amount in [*paid, ("pay_other", 50_000)]:
+        data["lines"].append({
+            "settlement": "setl_1", "settled_on": datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat(),
+            "bank_reference": "UTR000123", "kind": "payment", "number": number, "amount": amount,
+            "charge": amount // 50, "tax": amount // 50 * 18 // 100, "reference": None,
+        })
+`;
+  const options = { cwd: "..", encoding: "utf8" } as const;
+  execFileSync("docker", ["compose", "exec", "-T", "api", "python", "-c", program, key], options);
+  // The nightly comparison, now.
+  const statement = `UPDATE jobs SET run_after = now() WHERE kind = 'read_settlements' AND status = 'queued'
+    AND payload->>'account_id' IN (SELECT id::text FROM payment_accounts WHERE key_id = '${key}')`;
+  execFileSync("docker", ["compose", "exec", "-T", "db", "psql", "-U", "postgres", "-d", "erp", "-c", statement], options);
+}

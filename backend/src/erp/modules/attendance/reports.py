@@ -168,12 +168,18 @@ def student(ctx: Context, student_id: UUID, year_id: UUID) -> Any:
 
 
 def _ignored(
-    ctx: Context, year_id: UUID, days: rules.SchoolDays, sections: dict[UUID, SectionInfo]
+    ctx: Context,
+    year_id: UUID,
+    days: rules.SchoolDays,
+    sections: dict[UUID, SectionInfo],
+    student_ids: Collection[UUID] | None = None,
 ) -> list[UUID]:
     """Few registers fall on days that stopped being school days, so they are left out by name."""
-    rows = ctx.db.execute(
-        select(Register.id, Register.section_id, Register.on).where(Register.year_id == year_id)
-    ).all()
+    query = select(Register.id, Register.section_id, Register.on).where(Register.year_id == year_id)
+    if student_ids is not None:  # a family must not wait for the registers of the whole school
+        own = select(Mark.register_id).where(Mark.student_id.in_(student_ids))
+        query = query.where(Register.id.in_(own))
+    rows = ctx.db.execute(query).all()
     return [
         id_
         for id_, section_id, on in rows
@@ -186,7 +192,7 @@ def totals(
 ) -> dict[UUID, dict[str, Any]]:
     """Attended and held days from the start of a year. The caller has checked who may see them."""
     days = reach.school_days(ctx, year)
-    ignored = _ignored(ctx, year.id, days, academics.section_ids(ctx, year.id))
+    ignored = _ignored(ctx, year.id, days, academics.section_ids(ctx, year.id), student_ids)
     query = (
         select(
             Mark.student_id,

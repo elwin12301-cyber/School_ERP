@@ -174,7 +174,7 @@ class Entry(Output):
     fee_head: str | None
     instalment: str | None
     due_on: date | None
-    method: Literal["cash", "cheque", "upi", "card_machine", "bank_transfer"] | None
+    method: Literal["cash", "cheque", "upi", "card_machine", "bank_transfer", "online"] | None
     reference: str | None
     receipt_id: UUID | None
     receipt_number: str | None
@@ -261,7 +261,7 @@ class ReceiptOut(Output):
     class_name: str | None
     section_name: str | None
     received_on: date
-    method: Literal["cash", "cheque", "upi", "card_machine", "bank_transfer"]
+    method: Literal["cash", "cheque", "upi", "card_machine", "bank_transfer", "online"]
     reference: str | None
     payer: str | None
     lines: list[ReceiptLine]
@@ -315,7 +315,9 @@ class RequestCreate(Input):
     later_charges: bool = False
     until: date | None = None
     entry_id: UUID | None = None
-    method: Literal["cash", "cheque", "upi", "card_machine", "bank_transfer"] | None = None
+    method: Literal["cash", "cheque", "upi", "card_machine", "bank_transfer", "online"] | None = (
+        None
+    )
     reference: (
         Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)] | None
     ) = None

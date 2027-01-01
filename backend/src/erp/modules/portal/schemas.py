@@ -256,11 +256,8 @@ class PaymentStart(Input):
 
 
 class Checkout(Output):
-    provider: Literal["razorpay", "invented"]
-    key_id: str
-    order_id: str
-    return_address: str
-    school_name: str
+    address: str  # the provider's own page
+    fields: dict[str, str]  # sent to that page as a form
 
 
 class Payment(Output):

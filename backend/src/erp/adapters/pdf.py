@@ -1,15 +1,20 @@
 """Makes PDF files from HTML. The only file that uses WeasyPrint (research R5)."""
 
+from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from html import escape
-from threading import BoundedSemaphore
+from threading import Lock
 from typing import Any
 
 import weasyprint
 from weasyprint.urls import URLFetcher
 
 TYPE = "application/pdf"
-# Making a file needs a whole processor. Others wait, so that other pages stay fast.
-_places = BoundedSemaphore(2)
+# Files are made in processes of their own. Inside the web process each one would wait for the
+# pages of other people again and again, and take 10 seconds on a busy day instead of a part of one.
+AT_ONCE = 2
+_pool: ProcessPoolExecutor | None = None
+_lock = Lock()
 
 _STYLE = """
 @page { size: A4; margin: 16mm 15mm; }
@@ -42,9 +47,25 @@ class _NoAddress(URLFetcher):  # type: ignore[misc]
         raise ValueError("no addresses in files")
 
 
+_nothing = _NoAddress()  # made once, because it reads the certificates of the system
+
+
 def text(value: Any) -> str:
     """Anything that people entered must go through this."""
     return escape(str(value))
+
+
+def _write(page: str) -> bytes:
+    made: bytes = weasyprint.HTML(string=page, url_fetcher=_nothing).write_pdf()
+    return made
+
+
+def _running(*, again: bool = False) -> ProcessPoolExecutor:
+    global _pool
+    with _lock:
+        if _pool is None or again:
+            _pool = ProcessPoolExecutor(AT_ONCE)
+        return _pool
 
 
 def make(title: str, body: str, language: str = "en") -> bytes:
@@ -52,6 +73,7 @@ def make(title: str, body: str, language: str = "en") -> bytes:
         f'<!doctype html><html lang="{text(language)}"><head><meta charset="utf-8">'
         f"<title>{text(title)}</title><style>{_STYLE}</style></head><body>{body}</body></html>"
     )
-    with _places:
-        made: bytes = weasyprint.HTML(string=page, url_fetcher=_NoAddress()).write_pdf()
-    return made
+    try:
+        return _running().submit(_write, page).result()
+    except BrokenProcessPool:  # a process was ended, for example because memory ran out
+        return _running(again=True).submit(_write, page).result()

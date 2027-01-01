@@ -49,6 +49,9 @@ import { LetterPage } from "../features/family/LetterPage";
 import { CustomerPage } from "../features/platform/CustomerPage";
 import { CustomersPage } from "../features/platform/CustomersPage";
 import { OnboardPage } from "../features/platform/OnboardPage";
+import { OnlinePaymentsPage } from "../features/payments/OnlinePaymentsPage";
+import { PaymentSetupPage } from "../features/payments/PaymentSetupPage";
+import { SettlementPage, SettlementsPage } from "../features/payments/SettlementsPage";
 import { NoticePage } from "../features/portal-access/NoticePage";
 import { SectionAccessPage } from "../features/portal-access/SectionAccessPage";
 import { StudentAccessPage } from "../features/portal-access/StudentAccessPage";
@@ -235,6 +238,10 @@ function SignedIn() {
           <Route path="fees/overdue" element={<Allowed code="fee.view" page={<OverduePage />} />} />
           <Route path="fees/my-day" element={<Allowed code="fee.collect" page={<MyDay />} />} />
           <Route path="fees/reports" element={<Allowed code="fee.view" page={<ReportPage />} />} />
+          <Route path="fees/online" element={<Allowed code="payment.view" page={<OnlinePaymentsPage />} />} />
+          <Route path="fees/online/setup" element={<Allowed code="payment.view" page={<PaymentSetupPage />} />} />
+          <Route path="fees/online/settlements" element={<Allowed code="payment.view" page={<SettlementsPage />} />} />
+          <Route path="fees/online/settlements/:id" element={<Allowed code="payment.view" page={<SettlementPage />} />} />
           <Route path="students" element={<Allowed code="student.view" page={<StudentsPage />} />} />
           <Route path="students/new" element={<Allowed code="student.manage" page={<StudentForm />} />} />
           <Route path="students/import" element={<Allowed code="student.import" page={<ImportPage />} />} />

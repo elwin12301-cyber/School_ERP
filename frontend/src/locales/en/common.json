@@ -90,7 +90,10 @@
     "no_exams": "No exam counts for this yet.",
     "no_students": "There are no students for this yet.",
     "in_past": "Choose a time that is still ahead.",
-    "changed": "This changed meanwhile. Reload the page."
+    "changed": "This changed meanwhile. Reload the page.",
+    "full_only": "This school accepts only the full amount.",
+    "above_total": "This is more than what you chose to pay.",
+    "below_lowest": "This is less than the lowest amount."
   },
   "status": {
     "active": "Active",
@@ -1905,7 +1908,9 @@
       "until": "Until, for later charges",
       "noKinds": "An administrator must first add kinds of concessions in fee setup.",
       "send": "Send request",
-      "done": "The request was sent"
+      "done": "The request was sent",
+      "returnNamed": "Ask for a refund of the online payment of {{amount}}",
+      "returnText": "The money goes back the way it was paid, by the payment provider. This can take some days."
     },
     "requests": {
       "title": "Requests",
@@ -2499,7 +2504,26 @@
       "withdrawn": "The request was withdrawn"
     },
     "pay": {
-      "action": "Pay online"
+      "action": "Pay online",
+      "title": "Pay fees",
+      "choose": "What do you want to pay?",
+      "part": "Pay only a part now",
+      "between": "Between {{lowest}} and {{total}}. The oldest is paid first.",
+      "for": "For",
+      "to": "Paid to",
+      "amount": "You pay",
+      "next": "You go to the page of the payment provider next. Card numbers and PINs are entered only there.",
+      "go": "Pay {{amount}}",
+      "again": "Pay all the same",
+      "paid": "{{amount}} was paid. Thank you.",
+      "receipt": "Show receipt",
+      "checking": "Your payment of {{amount}} is being checked.",
+      "checkingHint": "Please do not pay again. You can close this page: the receipt appears under Fees as soon as the payment is confirmed.",
+      "failed": "The payment of {{amount}} did not go through.",
+      "expired": "There was no answer about the payment of {{amount}}.",
+      "failedHint": "Your dues have not changed. If your bank took the money all the same, it is entered as soon as the provider confirms it.",
+      "notPaid": "The payment of {{amount}} is not finished yet.",
+      "continue": "Go on to pay"
     }
   },
   "portalAccess": {
@@ -2571,6 +2595,133 @@
       "saved": "The notice was saved",
       "written": "Version {{number}}, {{date}}. After a change, every guardian sees it again.",
       "none": "No notice was written yet."
+    }
+  },
+  "onlinePay": {
+    "title": "Online payments",
+    "back": "Back to online payments",
+    "payments": "Payments",
+    "state": "State",
+    "states": {
+      "started": "Being checked",
+      "confirmed": "Paid",
+      "failed": "Did not go through",
+      "expired": "No answer"
+    },
+    "none": "No online payments found.",
+    "time": "Time",
+    "way": "Way",
+    "ways": {
+      "upi": "UPI",
+      "card": "Card",
+      "net_banking": "Net banking",
+      "wallet": "Wallet",
+      "other": "Other way"
+    },
+    "refunded": "{{amount}} returned",
+    "settledOn": "sent to the bank on {{date}}",
+    "notSettled": "not yet sent to the bank",
+    "check": "Ask the provider now",
+    "checkNamed": "Ask the provider about {{amount}} of {{name}}",
+    "checked": "The provider was asked",
+    "providers": {
+      "razorpay": "Razorpay",
+      "invented": "Invented provider, for tests only"
+    },
+    "setup": {
+      "title": "Online payment setup",
+      "account": "Payment account of the school",
+      "none": "No payment account is connected. Families cannot pay online yet.",
+      "broken": "The provider no longer accepts these keys. Enter new ones. Until then families cannot pay online.",
+      "test": "This is a test account. No real money moves.",
+      "provider": "Provider",
+      "key": "Key",
+      "ending": "ends with {{text}}",
+      "checked": "Checked",
+      "lastMessage": "Last message from the provider",
+      "noMessage": "None yet",
+      "address": "Enter this address as the webhook on the provider’s page, so that payments are confirmed at once:",
+      "addressLabel": "Address for messages",
+      "change": "Change the keys",
+      "connected": "The account was checked and connected",
+      "where": {
+        "razorpay": "Find the keys on the Razorpay page under Account & Settings, API keys. The money goes directly to the school’s own account.",
+        "invented": "Any key that begins with inv_test_ works. For tests and demonstrations."
+      },
+      "keyId": "Key ID",
+      "secret": "Key secret",
+      "never": "Nobody can read this again later, not even administrators.",
+      "messageSecret": "Webhook secret",
+      "messageHint": "A long password that you also enter for the webhook on the provider’s page.",
+      "connect": "Check and connect",
+      "families": "Paying by families",
+      "on": "Families can pay online now.",
+      "off": "Families cannot pay online now. They see their dues and receipts.",
+      "online": "Families can pay online",
+      "onlineHint": "Payments that were already started are still received after this is turned off.",
+      "part": "Families may pay a part of the dues",
+      "lowest": "Lowest amount of a part payment",
+      "save": "Save",
+      "saved": "Saved"
+    },
+    "problems": {
+      "title": "Differences",
+      "text": "Things that do not fit between the provider and the accounts. Closing one changes no money.",
+      "show": "Show",
+      "open": "To look at",
+      "done": "Closed",
+      "none": "Everything fits.",
+      "what": "What",
+      "found": "Found",
+      "unknown": "Not known",
+      "close": "Close",
+      "closeNamed": "Close: {{what}} {{number}}",
+      "closeText": "Write what you found out. This changes no money.",
+      "note": "Note",
+      "closed": "Closed",
+      "kinds": {
+        "not_in_accounts": "Paid at the provider, but not in the accounts",
+        "not_settled": "Not sent to the bank after a week",
+        "other_amount": "Another amount",
+        "unknown_line": "Not from this system",
+        "chargeback": "The payer’s bank asks for the money back",
+        "refund_refused": "The provider refused a refund"
+      },
+      "advice": {
+        "not_in_accounts": "Ask the provider what happened to this payment.",
+        "not_settled": "Ask the provider when it will be sent.",
+        "other_amount": "Nothing was entered by itself if the payment is not in the account. Compare it with the provider’s page.",
+        "unknown_line": "The account may also be used for something else.",
+        "chargeback": "Answer on the provider’s page in time. If the money is taken, the dues are open again.",
+        "refund_refused": "The money is in the student’s account again. Return it at the office, or ask again."
+      }
+    },
+    "settlements": {
+      "title": "Transfers to the bank",
+      "text": "Read from the provider every night.",
+      "none": "No transfers yet.",
+      "day": "Day",
+      "amount": "Sent to the bank",
+      "charges": "Provider’s charges and tax",
+      "problems_one": "{{count}} difference",
+      "problems_other": "{{count}} differences",
+      "fits": "Everything fits",
+      "of": "Transfer of {{date}}",
+      "all": "All transfers",
+      "payments": "Payments",
+      "refunds": "Refunds",
+      "charge": "Provider’s charges",
+      "tax": "Tax on the charges",
+      "other": "Other",
+      "reference": "Bank reference",
+      "lines": "Lines",
+      "unmatched": "Not in the accounts",
+      "kinds": {
+        "payment": "Payment",
+        "refund": "Refund",
+        "other": "Other"
+      },
+      "less": "less {{amount}}"
     }
   }
 }

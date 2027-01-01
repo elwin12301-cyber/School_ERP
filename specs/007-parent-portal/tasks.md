@@ -67,36 +67,36 @@ something, and have a case in the two isolation tests. Use invented data and the
 
 ## Phase 6: User Story 5, first part - Connect the payment account (Priority: P1)
 
-- [ ] T023 [P] [US5] Write tests for Razorpay's signatures, orders, refunds and settlements against recorded examples in backend/tests/unit/test_razorpay.py [FR-018, FR-019, R6, R7]
-- [ ] T024 [P] [US5] Write tests for connecting, wrong and test keys, secrets, and turning payment on in backend/tests/integration/test_payment_setup.py [5.1, 5.2, 5.5, FR-015, FR-027, FR-029, SC-005]
-- [ ] T025 [US5] Implement the adapter in backend/src/erp/adapters/payments/base.py, razorpay.py and invented.py [FR-028, R6, R14]
-- [ ] T026 [US5] Implement payments/setup.py with its operations in payments/schemas.py and payments/routes_staff.py [FR-015, FR-027, FR-029]
-- [ ] T027 [US5] Build frontend/src/features/payments/PaymentSetupPage.tsx [5.1, 5.2, 5.5]
+- [x] T023 [P] [US5] Write tests for Razorpay's signatures, orders, refunds and settlements against recorded examples in backend/tests/unit/test_razorpay.py [FR-018, FR-019, R6, R7]
+- [x] T024 [P] [US5] Write tests for connecting, wrong and test keys, secrets, and turning payment on in backend/tests/integration/test_payment_setup.py [5.1, 5.2, 5.5, FR-015, FR-027, FR-029, SC-005]
+- [x] T025 [US5] Implement the adapter in backend/src/erp/adapters/payments/base.py, razorpay.py and invented.py [FR-028, R6, R14]
+- [x] T026 [US5] Implement payments/setup.py with its operations in payments/schemas.py and payments/routes_staff.py [FR-015, FR-027, FR-029]
+- [x] T027 [US5] Build frontend/src/features/payments/PaymentSetupPage.tsx [5.1, 5.2, 5.5]
 
 **Checkpoint**: The first part of quickstart scenario 5 works.
 
 ## Phase 7: User Story 4 - Pay fees online (Priority: P1)
 
-- [ ] T028 [P] [US4] Write tests for amounts, part payments, repeated, late, false and wrongly ordered messages, two workers at once, lost connections, changed dues and random accounts in backend/tests/integration/test_online_payments.py [4.1 to 4.8, FR-016 to FR-023, SC-003]
-- [ ] T029 [US4] Enter provider money in fees/online.py and fees/ledger.py, with entries without a person [FR-021, R8]
-- [ ] T030 [US4] Implement payments/attempts.py, payments/confirming.py, payments/messages.py and payments/jobs.py with their operations in payments/routes_provider.py [FR-016 to FR-020, R7, R12]
-- [ ] T031 [US4] Build frontend/src/features/family/PayPage.tsx and frontend/src/features/family/PaymentPage.tsx, and allow the provider's program on that page only in infra/proxy/Caddyfile [4.1 to 4.8, FR-022, R11]
+- [x] T028 [P] [US4] Write tests for amounts, part payments, repeated, late, false and wrongly ordered messages, two workers at once, lost connections, changed dues and random accounts in backend/tests/integration/test_online_payments.py [4.1 to 4.8, FR-016 to FR-023, SC-003]
+- [x] T029 [US4] Enter provider money in fees/online.py and fees/ledger.py, with entries without a person [FR-021, R8]
+- [x] T030 [US4] Implement payments/attempts.py, payments/confirming.py, payments/messages.py and payments/jobs.py with their operations in payments/routes_provider.py [FR-016 to FR-020, R7, R12]
+- [x] T031 [US4] Build frontend/src/features/family/PayPage.tsx and frontend/src/features/family/PaymentPage.tsx, and allow a form to the provider on that page only in infra/proxy/Caddyfile [4.1 to 4.8, FR-022, R11]
 
 **Checkpoint**: Quickstart scenario 4 works.
 
 ## Phase 8: User Story 5, second part - Check the money (Priority: P1)
 
-- [ ] T032 [P] [US5] Write tests for settlements, missing, different and unknown lines in backend/tests/integration/test_settlements.py [5.3, 5.4, FR-024, R10]
-- [ ] T033 [US5] Implement payments/settlements.py and payments/problems.py with their operations [FR-024]
-- [ ] T034 [US5] Build frontend/src/features/payments/OnlinePaymentsPage.tsx and frontend/src/features/payments/SettlementsPage.tsx [5.3, 5.4]
+- [x] T032 [P] [US5] Write tests for settlements, missing, different and unknown lines in backend/tests/integration/test_settlements.py [5.3, 5.4, FR-024, R10]
+- [x] T033 [US5] Implement payments/settlements.py and payments/problems.py with their operations [FR-024]
+- [x] T034 [US5] Build frontend/src/features/payments/OnlinePaymentsPage.tsx and frontend/src/features/payments/SettlementsPage.tsx [5.3, 5.4]
 
 **Checkpoint**: Quickstart scenario 5 works.
 
 ## Phase 9: User Story 7 - Return an online payment (Priority: P2)
 
-- [ ] T035 [P] [US7] Write tests for two people, limits, refusal by the provider, chargebacks and partial amounts in backend/tests/integration/test_online_refunds.py [7.1 to 7.3, FR-025, FR-026, R9]
-- [ ] T036 [US7] Implement payments/refunds.py, and refunds of one payment in fees/requests.py and fees/ledger.py [FR-025, FR-026]
-- [ ] T037 [US7] Offer the refund of an online payment in frontend/src/features/fees/ [7.1, 7.2]
+- [x] T035 [P] [US7] Write tests for two people, limits, refusal by the provider, chargebacks and partial amounts in backend/tests/integration/test_online_refunds.py [7.1 to 7.3, FR-025, FR-026, R9]
+- [x] T036 [US7] Implement payments/refunds.py, and refunds of one payment in fees/requests.py and fees/ledger.py [FR-025, FR-026]
+- [x] T037 [US7] Offer the refund of an online payment in frontend/src/features/fees/ [7.1, 7.2]
 
 **Checkpoint**: Quickstart scenario 7 works. Schools could now take payments, after the release gates.
 

@@ -104,7 +104,7 @@ If the message never comes, a timer asks the same question.
 | attendance | Leave requests; a child's month for families |
 | exams | A first `public.py`; release time; released cards and papers for families |
 | fees | A first `public.py`; method `online`; refunds of one payment; chargebacks; entries without a person |
-| Web server | One page may load the provider's program (R11) |
+| Web server | Only the payment page may send a form to the provider (R11) |
 | Contract test | Lists the operations that are not built yet |
 
 ## Project Structure
@@ -223,7 +223,7 @@ payment could not be returned the same way.
 | Razorpay works differently from its documentation | Medium | High | Everything about it is in one file. Tried in test mode before real use |
 | No test account when step 11 starts | Medium | Medium | Everything else is built and tested with the invented provider. What was not tried is reported |
 | PDF program does not work with Python 3.14 | Low | Medium | Trial first. Otherwise the print page |
-| The provider's program on the payment page is abused | Low | High | One separate page, security review |
+| A form on the payment page leads somewhere else | Low | High | Only the provider's address is allowed, and only there. No program of the provider runs |
 | Parents find it hard to open the account | Medium | Medium | Three fields, trial with parents, office sees who is waiting |
 | The law requires more for children's data from May 2027 | Medium | High | Legal review before real use. Notice and access are already recorded |
 

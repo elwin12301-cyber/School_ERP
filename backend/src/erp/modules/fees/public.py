@@ -13,11 +13,33 @@ from erp.core.errors import not_found
 from erp.core.request_context import Context
 from erp.modules.academics import public as academics
 from erp.modules.fees import accounts, collecting, receipt_file
-from erp.modules.fees.models import FeeEntry, Receipt
+from erp.modules.fees.ledger import PROVIDER
+from erp.modules.fees.models import Receipt
+from erp.modules.fees.online import (
+    Online,
+    enter,
+    open_dues,
+    receipts_of,
+    register,
+    undo_payment,
+    undo_refund,
+)
 from erp.modules.students import public as students
 from erp.modules.students.public import Child
 
-__all__ = ["account_of", "receipt", "receipt_as_file"]
+__all__ = [
+    "PROVIDER",
+    "Online",
+    "account_of",
+    "enter",
+    "open_dues",
+    "receipt",
+    "receipt_as_file",
+    "receipts_of",
+    "register",
+    "undo_payment",
+    "undo_refund",
+]
 
 HIDDEN = ("student_id", "payer", "reference", "cancel_reason", "copies", "cancelled")
 
@@ -83,8 +105,6 @@ def _find(ctx: Context, child: Child, receipt_id: UUID) -> Receipt:
 def receipt(ctx: Context, child: Child, receipt_id: UUID) -> dict[str, Any]:
     row = _find(ctx, child, receipt_id)
     found = collecting.describe(ctx, row)
-    if found["received_on"] is None:
-        found["received_on"] = ctx.db.get_one(FeeEntry, row.payment_id).on
     return {
         "id": found.pop("id"),
         "number": found["number"],

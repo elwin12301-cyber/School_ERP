@@ -15,6 +15,7 @@ from erp.modules.attendance import registration as attendance_registration  # no
 from erp.modules.exams import registration as exam_registration  # noqa: F401
 from erp.modules.fees import registration as fee_registration  # noqa: F401
 from erp.modules.identity import cleanup, mail  # noqa: F401  registers the job handlers
+from erp.modules.payments import jobs as payment_jobs  # noqa: F401
 from erp.modules.students import import_jobs, registration  # noqa: F401
 
 log = std_logging.getLogger("erp.worker")

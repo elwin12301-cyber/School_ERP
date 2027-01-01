@@ -96,6 +96,7 @@ CREATE TABLE payment_attempts (
   status TEXT NOT NULL,
   order_id TEXT NOT NULL,
   started_at TIMESTAMP WITH TIME ZONE NOT NULL,
+  tried BOOLEAN DEFAULT 'false' NOT NULL,
   checks INTEGER DEFAULT '0' NOT NULL,
   next_check_at TIMESTAMP WITH TIME ZONE,
   expires_at TIMESTAMP WITH TIME ZONE NOT NULL,

@@ -12,7 +12,7 @@ from erp.core.request_context import Context
 from erp.modules.academics import public as academics
 from erp.modules.fees import accounts, ledger, setup
 from erp.modules.fees import schemas as s
-from erp.modules.fees.ledger import Account
+from erp.modules.fees.ledger import Account, Due
 from erp.modules.fees.models import ChequeResult, DayClosing, FeeEntry, Receipt, ReceiptPrint
 from erp.modules.fees.rules import in_words
 from erp.modules.students import public as students
@@ -96,6 +96,26 @@ def _pay(
     if chosen is None:
         used = ledger.settle(ctx, account, money, late) if late else []
         used += ledger.settle(ctx, account, money, None)
+    receipt = give_receipt(ctx, seen, account, money, used, batch, ctx.user.full_name)
+    receipt.late_left_out, receipt.late_reason = left_out, wanted.late_fee_left_out
+    ctx.db.flush()
+    new: dict[str, Any] = {
+        "amount": wanted.amount,
+        "method": body.method,
+        "receipt": receipt.number,
+        "balance": account.balance,
+    }
+    if left_out:
+        new |= {"late_left_out": left_out, "late_reason": wanted.late_fee_left_out}
+    students.record(ctx, seen, "fee.collected", new=new)
+    return receipt
+
+
+def give_receipt(
+    ctx: Context, seen: Seen, account: Account, money: FeeEntry, used: list[tuple[Due, int]],
+    batch: UUID, collected_by: str,
+) -> Receipt:  # fmt: skip
+    """The receipt of a payment, with what it was used for."""
     ctx.db.flush()
     names = accounts.Names(ctx, [account])
     place = students.place_of(ctx, [seen]).get(seen.student.id)
@@ -115,23 +135,11 @@ def _pay(
             for d, amount in used
         ],
         "advance": free,
-        "amount": wanted.amount,
+        "amount": -money.amount,
         "balance_after": account.balance,
-        "collected_by": ctx.user.full_name,
+        "collected_by": collected_by,
     }
-    receipt = _receipt(ctx, account, money, batch, content)
-    receipt.late_left_out, receipt.late_reason = left_out, wanted.late_fee_left_out
-    ctx.db.flush()
-    new: dict[str, Any] = {
-        "amount": wanted.amount,
-        "method": body.method,
-        "receipt": receipt.number,
-        "balance": account.balance,
-    }
-    if left_out:
-        new |= {"late_left_out": left_out, "late_reason": wanted.late_fee_left_out}
-    students.record(ctx, seen, "fee.collected", new=new)
-    return receipt
+    return _receipt(ctx, account, money, batch, content)
 
 
 def _late_fees(
@@ -198,7 +206,8 @@ def _receipt(
         number=setup.number(row, position),
         content=content,
         late_left_out=0,
-        recorded_by=ctx.user.id,
+        recorded_by=money.recorded_by,
+        from_provider=money.from_provider,
         recorded_at=clock.now(),
     )
     ctx.db.add(receipt)
@@ -216,7 +225,7 @@ def describe(ctx: Context, row: Receipt) -> dict[str, Any]:
         "id": row.id,
         "number": row.number,
         "student_id": row.student_id,
-        "received_on": money.received_on,
+        "received_on": money.received_on or money.on,
         "method": money.method,
         "reference": money.reference,
         "payer": money.payer,

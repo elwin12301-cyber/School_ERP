@@ -19,6 +19,7 @@ from erp.modules.students import describe, rules, visibility
 from erp.modules.students.families import (
     Child,
     GuardianInfo,
+    at_school,
     children_of,
     contact_notes,
     guardians_of,
@@ -44,6 +45,7 @@ __all__ = [
     "Person",
     "Seen",
     "Stay",
+    "at_school",
     "change",
     "children_of",
     "chosen_subjects",

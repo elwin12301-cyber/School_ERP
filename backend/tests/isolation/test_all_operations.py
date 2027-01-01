@@ -221,6 +221,11 @@ def test_every_operation(app, world, pair):
         invented = attacker.browser.request(
             method, path.format(**missing) + wanted, headers=KEY, **sent
         )
+        if operation == "returnFromProvider":  # leads to the start page, whatever the number is
+            places = [(r.status_code, r.headers["location"], r.text) for r in (real, invented)]
+            assert places == [(303, "/", "")] * 2
+            report[operation] = "303, same as missing"
+            continue
         assert real.status_code in (403, 404), (operation, real.status_code, real.text)
         same = lambda r: (r.status_code, {**r.json(), "request_id": ""})  # noqa: E731
         assert same(real) == same(invented), operation

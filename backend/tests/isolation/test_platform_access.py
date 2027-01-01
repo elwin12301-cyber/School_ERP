@@ -11,7 +11,8 @@ from tests.isolation.test_all_operations import all_operations
 def test_platform_administrators_get_no_customer_operation(app, world):
     org = world.org()
     admin = world.platform_admin().browser
-    own = {"public", "partial", "session"}
+    # The provider proves itself with a signature, not with a session: test_online_payments.
+    own = {"public", "partial", "session", "provider"}
     spec = app.openapi()["paths"]
     rules = {op["operationId"]: op["x-permission"] for i in spec.values() for op in i.values()}
     checked = 0

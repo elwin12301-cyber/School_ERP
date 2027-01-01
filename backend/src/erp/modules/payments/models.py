@@ -109,6 +109,7 @@ class PaymentAttempt(Identified, Tenant, Base):
     status: Mapped[str] = mapped_column(default="started")
     order_id: Mapped[str]
     started_at: Mapped[datetime]
+    tried: Mapped[bool] = mapped_column(default=False, server_default="false")  # no result yet
     checks: Mapped[int] = mapped_column(default=0, server_default="0")
     next_check_at: Mapped[datetime | None]
     expires_at: Mapped[datetime]

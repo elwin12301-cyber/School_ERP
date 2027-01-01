@@ -22,6 +22,7 @@ from erp.modules.fees.models import FeeAllocation, FeeEntry
 from erp.modules.fees.rules import spread
 
 DUES = ("charge", "late_fee")
+PROVIDER = "Payment provider"  # recorded online payments, which no person enters
 
 
 @dataclass
@@ -120,6 +121,13 @@ def load(ctx: Context, school_id: UUID, places: Mapping[UUID, UUID]) -> dict[UUI
     return accounts
 
 
+def _by(ctx: Context) -> dict[str, Any]:
+    """Who records a row: a person, or nobody when the answer of a payment provider causes it."""
+    if ctx.current_user is None and ctx.label == PROVIDER:
+        return {"recorded_by": None, "from_provider": True}
+    return {"recorded_by": ctx.user.id}
+
+
 def add(ctx: Context, account: Account, kind: str, amount: int, **values: Any) -> FeeEntry:
     row = FeeEntry(
         id=uuid7(),
@@ -130,9 +138,8 @@ def add(ctx: Context, account: Account, kind: str, amount: int, **values: Any) -
         kind=kind,
         amount=amount,
         on=academics.today(ctx),
-        recorded_by=ctx.user.id,
         recorded_at=clock.now(),
-        **{"attempt": 0, **values},
+        **{"attempt": 0, **_by(ctx), **values},
     )
     ctx.db.add(row)
     account.entries.append(row)
@@ -152,8 +159,8 @@ def _allocate(ctx: Context, account: Account, payment: UUID, target: UUID, amoun
             payment_id=payment,
             charge_id=target,
             amount=amount,
-            recorded_by=ctx.user.id,
             recorded_at=clock.now(),
+            **_by(ctx),
         )
     )
     account.used[(payment, target)] += amount
@@ -243,12 +250,18 @@ def use_advance(
 
 
 def refund(ctx: Context, account: Account, amount: int, **values: Any) -> FeeEntry:
-    """Money given back, only from what is not used for dues."""
+    """Money given back at the office, only from what is not used for dues.
+
+    Money that was paid online goes back the way it came (feature 007, research R9).
+    """
     if amount > account.advance:
         raise conflict("more_than_advance")
+    office = [(e, free) for e, free in account.advances if e.method != "online"]
+    if amount > sum(free for _, free in office):
+        raise conflict("use_refund")
     row = add(ctx, account, "refund", amount, **values)
     left = amount
-    for payment, free in account.advances:
+    for payment, free in office:
         part = min(free, left)
         _allocate(ctx, account, payment.id, row.id, part)
         left -= part
@@ -259,6 +272,8 @@ def reverse(ctx: Context, account: Account, entry: FeeEntry, **values: Any) -> F
     """Cancel an entry. Both stay visible, and what depended on it is released first."""
     if entry.kind in ("reversal", "refund") or entry.id in account.reversed_ids:
         raise conflict("already_decided")
+    if entry.method == "online":  # the money really arrived
+        raise conflict("use_refund")
     if entry.kind == "payment":
         for (payment, target), used in list(account.used.items()):
             if payment == entry.id and used:
@@ -273,6 +288,82 @@ def reverse(ctx: Context, account: Account, entry: FeeEntry, **values: Any) -> F
             depends = other.charge_id == entry.id and other.id not in gone
             if depends and other.kind in ("concession", "late_fee"):
                 reverse(ctx, account, other, **values)
+    return add(ctx, account, "reversal", -entry.amount, reverses_id=entry.id, **values)
+
+
+def not_returned(account: Account, payment: FeeEntry) -> int:
+    """What is left of an online payment after refunds and chargebacks."""
+    refunds = {e.id for e in account.entries if e.kind == "refund"}
+    gone = sum(
+        a for (p, target), a in account.used.items() if p == payment.id and target in refunds
+    )
+    return -payment.amount - gone
+
+
+def returnable(account: Account, payment: FeeEntry) -> int:
+    """The most that can go back by the provider."""
+    return min(account.advance, not_returned(account, payment))
+
+
+def _take_out(
+    ctx: Context, account: Account, payment: FeeEntry, amount: int, **values: Any
+) -> FeeEntry:
+    """A refund entry paid from one payment. Needs that much of it to be free."""
+    row = add(ctx, account, "refund", amount, method="online", **values)
+    _allocate(ctx, account, payment.id, row.id, amount)
+    return row
+
+
+def _free(account: Account, payment: FeeEntry) -> int:
+    return next((left for e, left in account.advances if e.id == payment.id), 0)
+
+
+def _used_for_dues(account: Account, payment: FeeEntry) -> list[tuple[UUID, int]]:
+    """Dues paid with a payment, the latest first."""
+    dues = {d.entry.id for d in account.dues}
+    return [
+        (target, amount)
+        for (p, target), amount in reversed(list(account.used.items()))
+        if p == payment.id and target in dues and amount > 0
+    ]
+
+
+def refund_online(
+    ctx: Context, account: Account, payment: FeeEntry, amount: int, **values: Any
+) -> FeeEntry:
+    """Money that the provider will return. Dues paid with it are moved to other free money."""
+    if amount > returnable(account, payment):
+        raise conflict("more_than_advance")
+    for target, used in _used_for_dues(account, payment):
+        needed = min(used, amount - _free(account, payment))
+        if needed <= 0:
+            break
+        _allocate(ctx, account, payment.id, target, -needed)
+        for other, free in account.advances:
+            part = min(free, needed)
+            if other.id != payment.id and part:
+                _allocate(ctx, account, other.id, target, part)
+                needed -= part
+    return _take_out(ctx, account, payment, amount, **values)
+
+
+def charge_back(
+    ctx: Context, account: Account, payment: FeeEntry, amount: int, **values: Any
+) -> FeeEntry:
+    """Money that the bank took back from the school. Dues paid with it are open again."""
+    for target, used in _used_for_dues(account, payment):
+        needed = min(used, amount - _free(account, payment))
+        if needed <= 0:
+            break
+        _allocate(ctx, account, payment.id, target, -needed)
+    return _take_out(ctx, account, payment, amount, **values)
+
+
+def undo_return(ctx: Context, account: Account, entry: FeeEntry, **values: Any) -> FeeEntry:
+    """The provider refused a refund, or the school won a dispute. The money is an advance again."""
+    if entry.id in account.reversed_ids:
+        raise conflict("already_decided")
+    release(ctx, account, entry.id)
     return add(ctx, account, "reversal", -entry.amount, reverses_id=entry.id, **values)
 
 

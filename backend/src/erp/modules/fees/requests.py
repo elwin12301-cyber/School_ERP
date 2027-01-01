@@ -10,10 +10,10 @@ from erp.core import clock, idempotency, paging
 from erp.core.errors import AppError, conflict, invalid, not_found
 from erp.core.request_context import Context
 from erp.modules.access import public as access
-from erp.modules.fees import accounts, collecting, ledger
+from erp.modules.fees import accounts, collecting, ledger, online
 from erp.modules.fees import schemas as s
 from erp.modules.fees.ledger import Account, Due
-from erp.modules.fees.models import ConcessionGrant, ConcessionKind, FeeRequest
+from erp.modules.fees.models import ConcessionGrant, ConcessionKind, FeeEntry, FeeRequest
 from erp.modules.fees.rules import hundredths, part
 from erp.modules.identity import public as identity
 from erp.modules.students import public as students
@@ -35,13 +35,18 @@ def _less(row: FeeRequest, due: Due) -> int:
 def effect(account: Account, row: FeeRequest) -> int:
     """What the request is worth now. Refuses what is impossible."""
     if row.kind == "refund":
-        if (row.amount or 0) > account.advance:
+        most = account.advance
+        if row.method == "online":
+            most = ledger.returnable(account, _online_payment(account, row))
+        if (row.amount or 0) > most:
             raise conflict("more_than_advance")
         return row.amount or 0
     if row.kind == "reversal":
         entry = account.entry(row.entry_id) if row.entry_id else None
         if entry is None or entry.id in account.reversed_ids:
             raise conflict("already_decided")
+        if entry.method == "online":
+            raise conflict("use_refund")
         return abs(entry.amount)
     total = 0
     for due in _dues(account, row):
@@ -52,9 +57,23 @@ def effect(account: Account, row: FeeRequest) -> int:
     return total
 
 
+def _online_payment(account: Account, row: FeeRequest) -> FeeEntry:
+    entry = account.entry(row.entry_id) if row.entry_id else None
+    if entry is None or entry.kind != "payment" or entry.method != "online":
+        raise invalid("entry_id", "unknown")
+    return entry
+
+
 def _summary(ctx: Context, account: Account, row: FeeRequest) -> str:
     """In words, for the person who decides."""
     names = accounts.Names(ctx, [account])
+    if row.kind == "refund" and row.method == "online":
+        entry = account.entry(row.entry_id) if row.entry_id else None
+        return (
+            f"Refund of the online payment of {entry.on.day} {entry.on:%b %Y}"
+            if entry
+            else "Refund"
+        )
     if row.kind == "refund":
         return f"Refund by {(row.method or '').replace('_', ' ')}"
     if row.kind == "reversal":
@@ -149,7 +168,9 @@ def ask(ctx: Context, student_id: UUID, key: str, body: s.RequestCreate) -> Any:
     elif body.kind == "refund":
         if body.amount is None or body.method is None:
             raise invalid("amount" if body.amount is None else "method", "required")
-        if body.method != "cash" and not body.reference:
+        if body.method == "online":
+            row.entry_id = body.entry_id
+        elif body.method != "cash" and not body.reference:
             raise invalid("reference", "required")
         row.amount, row.method, row.reference = body.amount, body.method, body.reference
     else:
@@ -257,6 +278,11 @@ def decide(ctx: Context, fee_request_id: UUID, body: s.Decision) -> Any:
 
 def _carry_out(ctx: Context, account: Account, row: FeeRequest) -> None:
     values: dict[str, Any] = {"request_id": row.id, "reason": row.reason}
+    if row.kind == "refund" and row.method == "online":
+        payment = _online_payment(account, row)
+        refund = ledger.refund_online(ctx, account, payment, row.amount or 0, **values)
+        online.send_back(ctx, row.id, payment, refund)
+        return
     if row.kind == "refund":
         # The money leaves the box of the person who asked, and so belongs to their day.
         collecting.require_open_day(ctx, row.school_id, row.asked_by)

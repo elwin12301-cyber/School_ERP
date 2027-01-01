@@ -137,7 +137,16 @@ function Account({ account }: { account: FeeAccount }) {
                         {t("fees.cheque.title")}
                       </Button>
                     )}
-                    {asks && ["payment", "charge", "late_fee", "concession"].includes(e.kind) && (
+                    {asks && e.kind === "payment" && e.method === "online" && account.advance > 0 && (
+                      <Button
+                        kind="quiet"
+                        aria-label={t("fees.ask.returnNamed", { amount: money(Math.abs(e.amount)) })}
+                        onPress={() => ask({ kind: "refund", entry: e })}
+                      >
+                        {t("fees.ask.refund")}
+                      </Button>
+                    )}
+                    {asks && e.method !== "online" && ["payment", "charge", "late_fee", "concession"].includes(e.kind) && (
                       <Button
                         kind="quiet"
                         aria-label={t("fees.ask.reverseNamed", { what: t(`fees.kinds.${e.kind}`), amount: money(Math.abs(e.amount)) })}

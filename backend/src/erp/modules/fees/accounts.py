@@ -26,8 +26,6 @@ from erp.modules.identity import public as identity
 from erp.modules.students import public as students
 from erp.modules.students.public import Seen
 
-PROVIDER = "Payment provider"  # recorded online payments, which no person enters
-
 
 def see(ctx: Context, student_id: UUID) -> Seen:
     """A student whose fees the person may see. The account is that of the school they reach."""
@@ -198,7 +196,7 @@ def _entries(ctx: Context, account: Account, names: Names) -> list[dict[str, Any
                 "reversed": e.id in gone,
                 "cleared": cheques.get(e.id) == "cleared" if e.method == "cheque" else None,
                 "reason": e.reason,
-                "by": people[e.recorded_by].full_name if e.recorded_by else PROVIDER,
+                "by": people[e.recorded_by].full_name if e.recorded_by else ledger.PROVIDER,
                 "at": e.recorded_at,
             }
         )

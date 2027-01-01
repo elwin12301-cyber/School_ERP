@@ -14,6 +14,8 @@ import { FAMILY, useFamily } from "./data";
 import { ExamPapersPage } from "./ExamPapersPage";
 import { FeesPage } from "./FeesPage";
 import { LeavePage } from "./LeavePage";
+import { PaymentPage } from "./PaymentPage";
+import { PayPage } from "./PayPage";
 import { ReceiptPage } from "./ReceiptPage";
 import { CardPage, ResultsPage } from "./ResultsPages";
 
@@ -44,6 +46,8 @@ function AfterNotice() {
             <Route path="family/:child/exams" element={<ExamPapersPage />} />
             <Route path="family/:child/fees" element={<FeesPage />} />
             <Route path="family/:child/receipts/:receipt" element={<ReceiptPage />} />
+            <Route path="family/pay/:child" element={<PayPage />} />
+            <Route path="family/pay/:child/:payment" element={<PaymentPage />} />
             <Route path="family/:child/leave" element={<LeavePage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

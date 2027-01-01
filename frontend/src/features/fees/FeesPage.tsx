@@ -32,6 +32,7 @@ export function FeesPage() {
     ["/fees/overdue", "fees.overdue.title", true],
     ["/fees/requests", "fees.requests.title", true],
     ["/fees/reports", "fees.reports.title", true],
+    ["/fees/online", "onlinePay.title", canAnywhere("payment.view")],
     ["/fees/my-day", "fees.day.title", canAnywhere("fee.collect")],
     ["/fees/charge", "fees.charge.title", canAnywhere("fee.charge")],
     ["/fees/setup", "fees.setup.title", true],

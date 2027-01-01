@@ -704,7 +704,7 @@ export interface components {
             /** Format: date */
             due_on: string | null;
             /** @enum {string|null} */
-            method: "cash" | "cheque" | "upi" | "card_machine" | "bank_transfer" | null;
+            method: "cash" | "cheque" | "upi" | "card_machine" | "bank_transfer" | "online" | null;
             reference: string | null;
             /** Format: uuid */
             receipt_id: string | null;
@@ -815,7 +815,7 @@ export interface components {
             /** Format: date */
             received_on: string;
             /** @enum {string} */
-            method: "cash" | "cheque" | "upi" | "card_machine" | "bank_transfer";
+            method: "cash" | "cheque" | "upi" | "card_machine" | "bank_transfer" | "online";
             reference: string | null;
             payer: string | null;
             lines: components["schemas"]["ReceiptLine"][];
@@ -892,7 +892,7 @@ export interface components {
              */
             entry_id?: string | null;
             /** @enum {string|null} */
-            method?: "cash" | "cheque" | "upi" | "card_machine" | "bank_transfer" | null;
+            method?: "cash" | "cheque" | "upi" | "card_machine" | "bank_transfer" | "online" | null;
             reference?: string | null;
         };
         FeeRequest: {

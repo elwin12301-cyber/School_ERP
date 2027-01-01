@@ -27,11 +27,16 @@
 	handle {
 		root * /srv
 		header {
-			Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 			X-Content-Type-Options nosniff
 			Referrer-Policy same-origin
 			-Server
 		}
+		# Only on the payment page may a form go to the payment provider's own page. No program of the
+		# provider runs in ours (feature 007, research R11). Exactly one of the two rules applies.
+		@pay path /family/pay/*
+		@rest not path /family/pay/*
+		header @pay Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://api.razorpay.com"
+		header @rest Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 		@assets path /assets/*
 		header @assets Cache-Control "public, max-age=31536000, immutable"
 		try_files {path} /index.html

@@ -168,6 +168,29 @@ def get_child_fees(ctx: Ctx, student_id: UUID) -> object:
     return money.view(ctx, student_id)
 
 
+@router.post(
+    CHILD + "/payments",
+    operation_id="startPayment",
+    openapi_extra=allow("guardian"),
+    status_code=201,
+    response_model=s.Payment,
+)
+def start_payment(ctx: Ctx, student_id: UUID, body: s.PaymentStart, idempotency_key: Key) -> object:
+    """Start to pay. The server decides the amount."""
+    return money.pay(ctx, student_id, idempotency_key, body)
+
+
+@router.get(
+    CHILD + "/payments/{attempt_id}",
+    operation_id="getPayment",
+    openapi_extra=allow("guardian"),
+    response_model=s.Payment,
+)
+def get_payment(ctx: Ctx, student_id: UUID, attempt_id: UUID) -> object:
+    """State of a payment. Asks the provider if there is no answer yet."""
+    return money.payment(ctx, student_id, attempt_id)
+
+
 @router.get(
     CHILD + "/receipts/{receipt_id}",
     operation_id="getChildReceipt",

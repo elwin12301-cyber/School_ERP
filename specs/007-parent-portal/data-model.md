@@ -67,7 +67,7 @@ stateDiagram-v2
 |---|---|---|
 | payment_accounts (versioned) | school_id, provider, key_id, encrypted secrets, earlier message secret and its end, test, status (`unchecked`, `working`, `replaced`), checked_at | One that is not `replaced` for each school. Replaced ones stay for refunds |
 | payment_settings (versioned) | school_id, online, part_payments, lowest_amount | `online` needs a working account |
-| payment_attempts | account_id, school_id, student_id, user_id, amount, lines (dues and amounts), status, order_id, next_check_at, expires_at | Order unique in the account. Amount above 0 and equal to its lines |
+| payment_attempts | account_id, school_id, student_id, user_id, amount, lines (dues and amounts), status, tried (the provider knows a payment without a result yet), order_id, next_check_at, expires_at | Order unique in the account. Amount above 0 and equal to its lines |
 | provider_messages | account_id, event_id, kind, order_id, received_at, done_at | Event unique in the account. Only proved ones are stored. No card or contact details |
 | online_payments (add only) | attempt_id, account_id, provider_payment_id, entry_id, amount, way (such as `upi`), paid_at, confirmed_at | Provider's number unique in the account. One entry each |
 | online_refunds (versioned) | online_payment_id, request_id, kind (`refund`, `chargeback`), entry_id, amount, status, provider_refund_id, sent_at, done_at | The sum not cancelled is not above the payment |

@@ -103,6 +103,8 @@ of their documentation on 2027-01-01. They are tested against the provider's tes
 - **Most that can be returned**: the smaller of the advance and what is left of that payment.
 - **Chargeback**: Dues paid with that money are opened again, and a linked entry takes the amount out. This also works for
   part of a payment or after a partial refund. If the school wins the dispute, it is cancelled by another entry.
+  The entry is made when the provider has taken the money, which can be later than the bank's first question. The
+  difference is listed for the accountant from the first question on.
 
 ## R10. Settlements (FR-024)
 
@@ -114,12 +116,18 @@ of their documentation on 2027-01-01. They are tested against the provider's tes
 
 ## R11. The payment page (FR-022)
 
-- **Finding**: Razorpay's documented way loads its program `checkout.js` from its own address into the page. A way without
-  it was not confirmed.
-- **Decision**: One page, `/family/pay/…`, does only this. Only there may the browser load the provider's program. All other
-  pages keep the strict rule that blocks programs from elsewhere.
-- **Risk**: The provider's program runs beside a signed-in guardian session. It cannot read the session itself, and staff
-  cannot open this page. This is the usual practice, and is part of the security review.
+- **Finding** (changed while building): Razorpay documents two ways. Its program `checkout.js` runs inside our page, or a
+  plain form sends the browser to Razorpay's own page
+  ([source](https://razorpay.com/docs/payments/payment-gateway/web-integration/hosted/integration-steps)).
+- **Decision**: The plain form. No program of the provider ever runs beside a signed-in guardian session. The pages
+  `/family/pay/…` may send a form to `https://api.razorpay.com`, and nothing else is opened. All other pages keep the
+  strict rule without an exception.
+- **Money is taken at once**: The order says so itself
+  ([source](https://razorpay.com/docs/payments/payments/capture-settings/api)), so it does not depend on a setting that the
+  school might have on the provider's page.
+- **Not sent**: The guardian's phone number and email address, although Razorpay's table calls them mandatory to fill in
+  before. The guardian enters what is needed there. **To be proved with a test account (T045)**, together with the addresses
+  to which Razorpay leads the browser on the way.
 
 ## R12. Messages that arrive without a person
 

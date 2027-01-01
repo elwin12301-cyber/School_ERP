@@ -951,12 +951,12 @@ export interface components {
             checkout: components["schemas"]["Checkout"] | null;
         };
         Checkout: {
-            /** @enum {string} */
-            provider: "razorpay" | "invented";
-            key_id: string;
-            order_id: string;
-            return_address: string;
-            school_name: string;
+            /** @description The provider’s own page */
+            address: string;
+            /** @description Sent to that page as a form */
+            fields: {
+                [key: string]: string;
+            };
         };
         LeaveRequest: {
             /** Format: uuid */
@@ -1013,6 +1013,7 @@ export interface components {
         PaymentSetup: {
             /** Format: uuid */
             school_id: string;
+            providers: ("razorpay" | "invented")[];
             /** @enum {string|null} */
             provider: "razorpay" | "invented" | null;
             key_ending: string | null;

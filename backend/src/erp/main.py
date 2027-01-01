@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from starlette.exceptions import HTTPException
 
+from erp.adapters.payments import invented
 from erp.core import logging
 from erp.core.database import engine
 from erp.core.errors import AppError, messages
@@ -35,6 +36,9 @@ from erp.modules.identity import (
     routes_users,
 )
 from erp.modules.organizations import routes as organization_routes
+from erp.modules.payments import jobs as payment_jobs  # noqa: F401  sends refunds for fees
+from erp.modules.payments import routes_provider as payments_provider
+from erp.modules.payments import routes_staff as payments_staff
 from erp.modules.platform_admin import routes as platform_routes
 from erp.modules.portal import routes_access as portal_access
 from erp.modules.portal import routes_family as portal_family
@@ -80,6 +84,8 @@ ROUTERS = (
     exam_setup.router,
     exam_marks.router,
     exam_results.router,
+    payments_staff.router,
+    payments_provider.router,
     portal_access.router,
     portal_family.router,
 )
@@ -113,6 +119,8 @@ def create_app() -> FastAPI:
     )
     for router in ROUTERS:
         app.include_router(router, prefix="/api/v1")
+    if development:
+        app.include_router(invented.page)
 
     @app.middleware("http")
     async def finish_response(

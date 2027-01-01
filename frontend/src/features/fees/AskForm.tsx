@@ -6,7 +6,7 @@ import { useAction } from "../../app/actions";
 import { Button, CheckField, Dialog, FieldGroup, Form, Notice, SelectField, TextField } from "../../components";
 import { FEES, inRupees, MethodField, MoneyField, toPaise, useConcessionKinds, useMoney, useOnce } from "./data";
 
-export type Asked = { kind: "concession" } | { kind: "refund" } | { kind: "reversal"; entry: FeeEntry };
+export type Asked = { kind: "concession" } | { kind: "refund"; entry?: FeeEntry } | { kind: "reversal"; entry: FeeEntry };
 type Props = { account: FeeAccount; asked: Asked; onClose: () => void };
 
 /** Asks for something that a second person must approve. */
@@ -18,6 +18,9 @@ export function AskForm({ account, asked, onClose }: Props) {
   const [size, setSize] = useState<"percent" | "amount">("percent");
   const [charges, setCharges] = useState<readonly string[]>(account.dues.map((d) => d.charge_id));
   const [method, setMethod] = useState<FeeMethod>("cash");
+  // Money that was paid online goes back by the provider, not by the office.
+  const online = asked.kind === "refund" ? asked.entry : undefined;
+  const most = online ? Math.min(account.advance, Math.abs(online.amount)) : account.advance;
   const save = useAction(
     (v: Record<string, string>) => {
       const common = { kind: asked.kind, reason: v.reason ?? "" };
@@ -25,7 +28,11 @@ export function AskForm({ account, asked, onClose }: Props) {
         asked.kind === "reversal"
           ? { ...common, entry_id: asked.entry.id }
           : asked.kind === "refund"
-            ? { ...common, amount: toPaise(v.amount), method, reference: v.reference?.trim() || null }
+            ? {
+                ...common,
+                amount: toPaise(v.amount),
+                ...(online ? { method: "online" as const, entry_id: online.id } : { method, reference: v.reference?.trim() || null }),
+              }
             : {
                 ...common,
                 concession_kind_id: v.concession_kind_id || null,
@@ -58,15 +65,16 @@ export function AskForm({ account, asked, onClose }: Props) {
         )}
         {asked.kind === "refund" && (
           <>
+            {online && <p>{t("fees.ask.returnText")}</p>}
             <MoneyField
               name="amount"
               label={t("fees.amount")}
-              hint={t("fees.ask.refundHint", { amount: money(account.advance) })}
-              defaultValue={inRupees(account.advance)}
+              hint={t("fees.ask.refundHint", { amount: money(most) })}
+              defaultValue={inRupees(most)}
               isRequired
             />
-            <MethodField value={method} onChange={setMethod} />
-            {method !== "cash" && <TextField name="reference" label={t(`fees.references.${method}`)} isRequired maxLength={60} />}
+            {!online && <MethodField value={method} onChange={setMethod} />}
+            {!online && method !== "cash" && <TextField name="reference" label={t(`fees.references.${method}`)} isRequired maxLength={60} />}
           </>
         )}
         {asked.kind === "concession" &&

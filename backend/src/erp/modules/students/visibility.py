@@ -209,14 +209,18 @@ def require_open(ctx: Context, school_id: UUID, campus_id: UUID) -> None:
         raise conflict("status_conflict")
 
 
-def change(ctx: Context, student_id: UUID, code: str, *, own_history: bool = False) -> Seen:
+def change(
+    ctx: Context, student_id: UUID, code: str, *, own_history: bool = False, closed: bool = False
+) -> Seen:
     """Before any change to a student. Two changes to one student wait for each other.
 
-    A school the student has left for another one may correct only its own history.
+    A school the student has left for another one may correct only its own history. `closed`: also
+    at a suspended school, for what protects the child.
     """
     seen = see(ctx, student_id)
     access.require(ctx.grants, code, seen.scope)
-    require_open(ctx, seen.admission.school_id, seen.admission.campus_id)
+    if not closed:
+        require_open(ctx, seen.admission.school_id, seen.admission.campus_id)
     ctx.db.flush()
     ctx.db.execute(select(Student.id).where(Student.id == student_id).with_for_update())
     ctx.db.expire_all()  # read again whatever was read before waiting

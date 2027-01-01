@@ -23,6 +23,7 @@ def distinct[T](values: list[T]) -> list[T]:
 
 class PaymentSetup(Output):
     school_id: UUID
+    providers: list[Literal["razorpay", "invented"]]  # that this installation offers
     provider: Literal["razorpay", "invented"] | None
     key_ending: str | None
     test: bool | None

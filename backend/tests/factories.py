@@ -662,10 +662,11 @@ class Org:
                     note="Private note", asked_by=family.id,
                 )
             )  # fmt: skip
+            hidden = mfa.cipher().encrypt(b"secret")
             account = add(
                 pa.PaymentAccount(
                     **inside, provider="invented", key_id=f"key_{label}", test=True,
-                    key_secret=b"x", message_secret=b"x", status="working", checked_at=now,
+                    key_secret=hidden, message_secret=hidden, status="working", checked_at=now,
                 )
             )  # fmt: skip
             terms = {"online": True, "part_payments": False}
@@ -944,7 +945,7 @@ def fee_bodies(own: Records) -> dict[str, Any]:
 def portal_bodies(child: Records) -> dict[str, Any]:
     """Valid bodies for every portal and payment operation with an identifier."""
     day = str(clock.now().date())
-    account = {"provider": "invented", "key_id": "invented_key", "key_secret": "secret"}
+    account = {"provider": "invented", "key_id": "inv_test_key", "key_secret": "secret"}
     return {
         "savePortalNotice": {"number": 1, "text": "Taken over by somebody else."},
         "giveSectionPortalAccess": {"fees": True},

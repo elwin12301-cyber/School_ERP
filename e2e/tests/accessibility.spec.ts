@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
-import { addStaff, addStudents, chargeClass, fillMarks, publish, readyExams, readyFees, readyPlan, call, day, expect, mfaCode, must, readySchool, signIn, site, test } from "./support";
+import { addStaff, addStudents, chargeClass, fillMarks, openLetter, publish, readyExams, readyFees, readyPayments, readyPlan, call, day, expect, mfaCode, must, readySchool, settle, signIn, site, test, writeNotice } from "./support";
 
 async function checkScreen(page: Page, name: string) {
   await expect(page.getByText("Loading", { exact: true })).toHaveCount(0);
@@ -474,6 +474,82 @@ test("exam screens", async ({ page, customer }) => {
   ];
   for (const [path, button] of dialogs) {
     await page.goto(site(customer.slug) + path);
+    await page.getByRole("button", { name: button }).first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await checkScreen(page, `${path} ${button}`);
+  }
+});
+
+test("screens of the parent portal and online payment", async ({ page, customer }) => {
+  test.setTimeout(500_000);
+  const at = (path: string) => site(customer.slug) + path;
+  await page.goto(at("/letter"));
+  await checkScreen(page, "letter");
+  await signIn(page, customer.slug, customer.admin);
+  const ready = await readySchool(page);
+  const [child, other] = await addStudents(page, ready.section, ["கவிதா குமார்", "मीरा शर्मा"]);
+  const scene = await readyExams(page, ready);
+  const subjects = await readyPlan(page, ready, scene);
+  await fillMarks(page, ready.section.id, scene.half.id, subjects, [[80, 70], [45, 50]]);
+  await publish(page, ready.section.id, scene.half.id);
+  await readyFees(page, ready);
+  await chargeClass(page, ready);
+  await page.goto(at("/fees/online/setup"));
+  await checkScreen(page, "no payment account");
+  await page.goto(at("/"));
+  await writeNotice(page, ready.school.id);
+  const key = await readyPayments(page, ready.school.id, customer.slug);
+  const family = await openLetter(page, customer.slug, ready.school.id, child!.id);
+  const home = `/family/${child!.id}`;
+  const show = async (path: string) => {
+    await family.goto(at(path));
+    await checkScreen(family, path);
+  };
+
+  const [result] = await must(family, "GET", `/family/children/${child!.id}/results`);
+  for (const path of ["/", "/account", home, ...["attendance", "results", `results/${result.report_card_id}`, "exams", "fees", "leave"].map((x) => `${home}/${x}`)]) {
+    await show(path);
+  }
+  const pay = `/family/pay/${child!.id}`;
+  await show(pay);
+  for (const [answer, text] of [["Cancel", "not finished yet"], ["Give no answer yet", "being checked"], ["Pay", "Thank you"]] as const) {
+    await family.goto(at(pay));
+    await family.getByRole("button", { name: /^Pay ₹/ }).click();
+    const again = family.getByRole("button", { name: "Pay all the same" });
+    const provider = family.getByRole("button", { name: answer, exact: true });
+    await expect(again.or(provider)).toBeVisible();
+    if (await again.isVisible()) {
+      await checkScreen(family, "a payment is running");
+      await family.goto(at(pay));
+      await family.getByRole("button", { name: /^Pay ₹/ }).click();
+      await again.click();
+    }
+    await provider.click();
+    await expect(family.getByText(text, { exact: false }).first()).toBeVisible();
+    await checkScreen(family, `payment: ${text}`);
+  }
+  const { receipts } = await must(family, "GET", `/family/children/${child!.id}/fees`);
+  await show(`${home}/receipts/${receipts[0].id}`);
+
+  settle(key);
+  const list = `/schools/${ready.school.id}/settlements`;
+  await page.goto(at("/"));
+  await expect.poll(async () => (await must(page, "GET", list)).items.length, { timeout: 30_000 }).toBe(1);
+  const [settlement] = (await must(page, "GET", list)).items;
+  const access = `/students/sections/${ready.section.id}/portal`;
+  for (const path of ["/fees/online", "/fees/online/setup", "/fees/online/settlements", `/fees/online/settlements/${settlement.id}`,
+    "/attendance/requests", `/students/${child!.id}/portal`, access]) {
+    await page.goto(at(path));
+    await checkScreen(page, path);
+  }
+  const dialogs: [string, string | RegExp][] = [
+    ["/fees/online", /^Close:/],
+    [`/students/${other!.id}/portal`, /^Give access/],
+    [`/students/${child!.id}/portal`, /^Withdraw access/],
+    [access, "Give access to this class"],
+  ];
+  for (const [path, button] of dialogs) {
+    await page.goto(at(path));
     await page.getByRole("button", { name: button }).first().click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await checkScreen(page, `${path} ${button}`);

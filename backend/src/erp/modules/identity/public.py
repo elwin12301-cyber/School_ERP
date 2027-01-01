@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from erp.modules.identity import passwords, sessions
 from erp.modules.identity.accounts import active_ids, request_invitation, search_active
 from erp.modules.identity.accounts import create as _create
+from erp.modules.identity.mfa import cipher
 from erp.modules.identity.models import RecoveryCode, TotpCredential, User
 from erp.modules.identity.sessions import SessionInfo, UserInfo, organization_of, user_info
 from erp.modules.identity.sessions import load as load_session
@@ -21,6 +22,7 @@ __all__ = [
     "SessionInfo",
     "UserInfo",
     "active_ids",
+    "cipher",
     "create_user",
     "end_sessions",
     "get_users",

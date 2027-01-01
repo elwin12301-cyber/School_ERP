@@ -1,6 +1,6 @@
 # School ERP
 
-A multi-tenant ERP for Indian schools. Six features are in place:
+A multi-tenant ERP for Indian schools. Seven features are in place:
 
 | Feature | What it offers | Documents |
 |---|---|---|
@@ -10,6 +10,7 @@ A multi-tenant ERP for Indian schools. Six features are in place:
 | 004 Student attendance | Marking on a phone, school days, absences, corrections, leave, monthly registers and percentages | [Specification](specs/004-student-attendance/spec.md), [plan](specs/004-student-attendance/plan.md), [API](specs/004-student-attendance/contracts/openapi.yaml), [reviews](specs/004-student-attendance/reviews/) |
 | 005 Fees | Fee plans, charging, collecting with receipts, overdue fees, concessions, corrections, closing the day and reports | [Specification](specs/005-fees/spec.md), [plan](specs/005-fees/plan.md), [API](specs/005-fees/contracts/openapi.yaml), [reviews](specs/005-fees/reviews/) |
 | 006 Exams and report cards | Exams and plans of each class, grades, marks, checking and publishing, report cards, corrections, remarks, timetable and result sheets | [Specification](specs/006-exams-report-cards/spec.md), [plan](specs/006-exams-report-cards/plan.md), [API](specs/006-exams-report-cards/contracts/openapi.yaml), [reviews](specs/006-exams-report-cards/reviews/) |
+| 007 Parent portal and online payment | Access for parents by a printed letter, attendance, results, exams, fees and leave on a phone, online payment with Razorpay, refunds and bank transfers | [Specification](specs/007-parent-portal/spec.md), [plan](specs/007-parent-portal/plan.md), [API](specs/007-parent-portal/contracts/openapi.yaml), [reviews](specs/007-parent-portal/reviews/) |
 
 Every change follows the [constitution](.specify/memory/constitution.md).
 
@@ -48,6 +49,7 @@ use "Onboard a customer". Invitation emails arrive at <http://localhost:8025>.
 | Time attendance | `docker compose exec api python -m tests.load.attendance_timing` |
 | Time fees | `docker compose exec api python -m tests.load.fee_timing` |
 | Time exams | `docker compose exec api python -m tests.load.exam_timing` |
+| Time the parent portal | `docker compose exec api python -m tests.load.portal_timing` |
 | Create a demonstration school | `npm --prefix e2e run demo` (set `DEMO` for another address) |
 | Fill in the login of demonstration schools | set `ERP_DEMO_SLUGS`, `ERP_DEMO_USERNAME` and `ERP_DEMO_PASSWORD` in `.env`, then `docker compose up -d api` |
 | Create a migration | `docker compose exec api alembic revision -m "what changes"` |
@@ -119,7 +121,7 @@ class", which shows what will happen before anything is saved.
 - **Nothing is ever deleted.** A wrong receipt or charge is cancelled by a second entry, and both stay visible.
 - **A second person must approve** every concession, cancellation and refund. Each school therefore needs an
   accountant and also a principal or administrator.
-- Parents cannot pay online yet. That comes with the parent portal.
+- Parents can pay online once the school has connected its own payment account. See "Parent portal".
 - Changing a plan never changes what was already charged. "Students to check" lists the differences.
 - Late fees are only suggested. Staff add them, or give a reason for leaving them out.
 - The system does not check tax or the fee limits of your state.
@@ -142,12 +144,42 @@ of, and how much it counts. A finished plan can be copied to other classes.
   card is issued, and the earlier one is kept.
 - The suggested grades are examples. Enter the marks, pass marks and grades that your board and state require.
 - Absent counts as 0. Exempt is left out. Grace marks and "best of" rules are not supported.
-- The system does not promote or hold back anyone, and does not send results to families.
+- The system does not promote or hold back anyone, and sends no messages. Parents with access see
+  published results in the portal.
 
 ### When updating a system that already has customers
 
 - `erp migrate` gives the new permissions to the standard roles. Custom roles do not change.
 - Before the first exam, assign each subject to a teacher in academic setup. Teachers see only their own mark sheets.
+
+## Parent portal
+
+1. Open "Students" and write the privacy notice for families. Without it nobody gets access. Ask a lawyer to check it.
+2. Open a class and choose "Portal access". Give access, then print the letters. Each letter has a code that works once,
+   for seven days, and only together with the last four digits of the parent's phone number.
+3. Parents open the school's address, choose "I have a letter from the school" and set their own password.
+
+- Parents see only their own children, and only results that were published. The principal can set a later time.
+- Access to fees can be turned off for one parent. Access can be withdrawn at any time and ends at once.
+- A parent who forgot the password gets a new letter. The system sends no text messages.
+
+### Online payment
+
+**Do not take real money yet.** Razorpay has not been tried with a real test account. See the
+[validation](specs/007-parent-portal/reviews/validation.md).
+
+Each school uses its own Razorpay account, and the money goes directly to the school. An organization administrator
+opens "Fees", "Online payments", "Online payment setup", enters the keys, and enters the address shown there as the webhook
+on Razorpay's page. Then turn on "Families can pay online".
+
+- Only Razorpay's own answer enters a payment. A parent's screen or a message alone is never enough.
+- Money paid online goes back only through Razorpay, after a second person has approved it.
+- Every night the transfers to the bank are compared with the accounts. Look at "Differences" each morning.
+- On a development system, "Invented provider" plays through payments without any money. Production does not offer it.
+
+### When updating a system that already has customers
+
+- `erp migrate` gives the new permissions to the standard roles. Custom roles do not change.
 
 ## Platform administrator accounts
 

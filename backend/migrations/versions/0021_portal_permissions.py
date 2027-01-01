@@ -1,4 +1,4 @@
-"""Permissions for the portal and payments, given to the standard roles of new and existing customers."""
+"""Permissions for the portal and payments, given to the standard roles of every customer."""
 
 from alembic import op
 from sqlalchemy import text

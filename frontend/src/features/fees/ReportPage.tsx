@@ -42,7 +42,7 @@ export function ReportPage() {
   if (!found.school) return <NotFound />;
   const label = (text: string) => {
     if (group === "day") return dates.date(text);
-    const method = METHODS.find((m) => m === text);
+    const method = [...METHODS, "online" as const].find((m) => m === text);
     return group === "method" && method ? t(`fees.methods.${method}`) : text;
   };
   return (

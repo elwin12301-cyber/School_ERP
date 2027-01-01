@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { addCustomer, call, day, expect, fillMarks, mailLink, must, mfaCode, PASSWORD, publish, signIn, site, test } from "../tests/support";
+import { addCustomer, call, day, expect, fillMarks, mailLink, must, mfaCode, openLetter, PASSWORD, publish, readyPayments, signIn, site, test, writeNotice } from "../tests/support";
 
 // Creates one demonstration customer. Every name is invented. Never add real students.
 const FIRST = "Aarav Ananya Bhavya Charan Deepa Divya Farhan Gauri Harini Imran Jaya Karthik Kavya Lakshmi Manoj Meera Nikhil Nila Omkar Pooja Rahul Riya Sanjay Tara".split(" ");
@@ -192,5 +192,12 @@ test("create a demonstration school", async ({ platform, page }) => {
       version: 0, papers: taught.map((s, i) => ({ class_subject_id: s.id, on: day(60 + i * 2), starts_at: "09:30", ends_at: "12:30", room: null, title: null })),
     });
   }
-  console.log(`\nDEMO ${site(slug)}\nADMIN demo.admin\nTEACHER demo.teacher\nACCOUNTANT demo.accountant (authenticator key ${secret})\nPRINCIPAL demo.principal (authenticator key ${principalKey})\nPASSWORD ${PASSWORD}\n`);
+  // A parent with access: one result, dues to pay online with the invented provider, and a request for leave.
+  await writeNotice(page, school.id);
+  await readyPayments(page, school.id, slug);
+  const child = children[40]; // in Class 8 B, with an open instalment
+  const family = await openLetter(page, slug, school.id, child!);
+  const { username } = await must(family, "GET", "/me");
+  await must(family, "POST", `/family/children/${child}/leave-requests`, { first_day: day(3), last_day: day(4), kind: "family", note: "A wedding in the family" }, { "Idempotency-Key": crypto.randomUUID() });
+  console.log(`\nDEMO ${site(slug)}\nADMIN demo.admin\nTEACHER demo.teacher\nACCOUNTANT demo.accountant (authenticator key ${secret})\nPRINCIPAL demo.principal (authenticator key ${principalKey})\nPARENT ${username}\nPASSWORD ${PASSWORD}\n`);
 });
