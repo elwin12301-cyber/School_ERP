@@ -1,0 +1,2607 @@
+openapi: 3.1.0
+info:
+  title: 'School ERP API: parent portal and online payment'
+  version: 1.0.0
+  description: |
+    The rules of the feature 001 contract apply to every operation here.
+
+    - `x-permission` values, the access rules `guardian` and `provider`, and new error codes are in permissions.md.
+    - Amounts are whole paise in Indian rupees.
+    - Family operations return 404 for every child without access, the same as for a child that does not exist.
+    - A payment is `confirmed` only after the provider itself has answered. Nothing sent by a browser can confirm it.
+    - The requests of feature 005 also accept the method `online` for a refund, with `entry_id` naming the payment.
+servers:
+- url: https://{address}.platform.example.com/api/v1
+  variables:
+    address:
+      default: example-trust
+security:
+- session: []
+paths:
+  /schools/{school_id}/portal-notice:
+    get:
+      operationId: getPortalNotice
+      summary: The privacy notice shown to guardians
+      tags:
+      - Access
+      x-permission: portal.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalNotice'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: savePortalNotice
+      summary: Write a new version
+      tags:
+      - Access
+      x-permission: portal.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortalNoticeSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalNotice'
+        default:
+          $ref: '#/components/responses/Error'
+  /sections/{section_id}/portal-access:
+    get:
+      operationId: listSectionPortalAccess
+      summary: Guardians of a section and the state of each
+      tags:
+      - Access
+      x-permission: portal.view
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PortalAccess'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: giveSectionPortalAccess
+      summary: Give access to all main contacts, or preview it
+      tags:
+      - Access
+      x-permission: portal.manage
+      parameters:
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SectionAccessGive'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SectionAccessResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/portal-access:
+    get:
+      operationId: listStudentPortalAccess
+      summary: Guardians of a student
+      tags:
+      - Access
+      x-permission: portal.view
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PortalAccess'
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/guardians/{guardian_id}/portal-access:
+    put:
+      operationId: savePortalAccess
+      summary: Give access, or turn fees on or off
+      tags:
+      - Access
+      x-permission: portal.manage
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: guardian_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortalAccessSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalAccess'
+        default:
+          $ref: '#/components/responses/Error'
+  /students/{student_id}/guardians/{guardian_id}/portal-access/end:
+    post:
+      operationId: endPortalAccess
+      summary: Withdraw access at once
+      tags:
+      - Access
+      x-permission: portal.manage
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: guardian_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortalAccessEnd'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalAccess'
+        default:
+          $ref: '#/components/responses/Error'
+  /portal-letters:
+    post:
+      operationId: createPortalLetters
+      summary: Make letters. Earlier unused letters stop working
+      tags:
+      - Access
+      x-permission: portal.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LettersCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Letter'
+        default:
+          $ref: '#/components/responses/Error'
+  /portal-letters/check:
+    post:
+      operationId: checkPortalLetter
+      summary: Whether a letter is valid
+      tags:
+      - Access
+      x-permission: public
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LetterCheck'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LetterFound'
+        default:
+          $ref: '#/components/responses/Error'
+      security: []
+  /portal-letters/use:
+    post:
+      operationId: usePortalLetter
+      summary: Choose a password and sign in
+      tags:
+      - Access
+      x-permission: public
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LetterUse'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInState'
+        default:
+          $ref: '#/components/responses/Error'
+      security: []
+  /family:
+    get:
+      operationId: getFamily
+      summary: Own children, and notices to read
+      tags:
+      - Family
+      x-permission: guardian
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Family'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/notice-readings:
+    post:
+      operationId: readPortalNotice
+      summary: Record that a notice was shown
+      tags:
+      - Family
+      x-permission: guardian
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeReading'
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}:
+    get:
+      operationId: getChild
+      summary: What matters now
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildOverview'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/photo:
+    get:
+      operationId: getChildPhoto
+      summary: Photograph
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/attendance:
+    get:
+      operationId: getChildAttendance
+      summary: One month, and the percentage of the year
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: month
+        in: query
+        schema:
+          type: string
+          pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyAttendance'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/results:
+    get:
+      operationId: listChildResults
+      summary: Released report cards, newest first
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FamilyResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/results/{report_card_id}:
+    get:
+      operationId: getChildReportCard
+      summary: One report card
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: report_card_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyCard'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/results/{report_card_id}/file:
+    get:
+      operationId: downloadChildReportCard
+      summary: The report card as a PDF file
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: report_card_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/exam-papers:
+    get:
+      operationId: listChildExamPapers
+      summary: Coming papers that the child takes
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FamilyPaper'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/leave-requests:
+    get:
+      operationId: listChildLeaveRequests
+      summary: Requests of this child
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FamilyLeave'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: askChildLeave
+      summary: Ask for leave
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyLeaveCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyLeave'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/leave-requests/{leave_request_id}/withdraw:
+    post:
+      operationId: withdrawChildLeave
+      summary: Take back an unanswered request
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: leave_request_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyLeave'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/fees:
+    get:
+      operationId: getChildFees
+      summary: Dues, advance and receipts
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyFees'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/receipts/{receipt_id}:
+    get:
+      operationId: getChildReceipt
+      summary: One receipt
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: receipt_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/receipts/{receipt_id}/file:
+    get:
+      operationId: downloadChildReceipt
+      summary: The receipt as a PDF file
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: receipt_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/payments:
+    post:
+      operationId: startPayment
+      summary: Start to pay. The server decides the amount
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentStart'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/payments/{attempt_id}:
+    get:
+      operationId: getPayment
+      summary: State of a payment. Asks the provider if there is no answer yet
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: attempt_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        default:
+          $ref: '#/components/responses/Error'
+  /campuses/{campus_id}/leave-requests:
+    get:
+      operationId: listLeaveRequests
+      summary: Requests that the person may see
+      tags:
+      - Leave requests
+      x-permission: attendance.mark
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - waiting
+          - accepted
+          - refused
+          - withdrawn
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequestPage'
+        default:
+          $ref: '#/components/responses/Error'
+  /leave-requests/{leave_request_id}/decision:
+    post:
+      operationId: decideLeaveRequest
+      summary: Accept, which records the leave, or refuse
+      tags:
+      - Leave requests
+      x-permission: attendance.mark
+      parameters:
+      - name: leave_request_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveDecision'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequest'
+        default:
+          $ref: '#/components/responses/Error'
+  /publications/{publication_id}/release:
+    get:
+      operationId: getResultRelease
+      summary: When families see the results
+      tags:
+      - Results
+      x-permission: result.view
+      parameters:
+      - name: publication_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Release'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveResultRelease
+      summary: Choose it, until the time has passed
+      tags:
+      - Results
+      x-permission: result.publish
+      parameters:
+      - name: publication_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Release'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/payment-setup:
+    get:
+      operationId: getPaymentSetup
+      summary: The connected account, without secrets
+      tags:
+      - Payments
+      x-permission: payment.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentSetup'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/payment-account:
+    put:
+      operationId: savePaymentAccount
+      summary: Connect or replace the account. Checked with the provider first
+      tags:
+      - Payments
+      x-permission: payment.settings
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentAccountSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentSetup'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/payment-settings:
+    patch:
+      operationId: savePaymentSettings
+      summary: Turn online payment on or off; part payments
+      tags:
+      - Payments
+      x-permission: payment.settings
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentSettingsSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentSetup'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/online-payments:
+    get:
+      operationId: listOnlinePayments
+      summary: Payments and attempts, newest first
+      tags:
+      - Payments
+      x-permission: payment.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - started
+          - confirmed
+          - failed
+          - expired
+      - name: first_day
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: last_day
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: student_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnlinePaymentPage'
+        default:
+          $ref: '#/components/responses/Error'
+  /payment-attempts/{attempt_id}/check:
+    post:
+      operationId: checkPayment
+      summary: Ask the provider now
+      tags:
+      - Payments
+      x-permission: payment.view
+      parameters:
+      - name: attempt_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnlinePayment'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/settlements:
+    get:
+      operationId: listSettlements
+      summary: Transfers to the bank, newest first
+      tags:
+      - Payments
+      x-permission: payment.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettlementPage'
+        default:
+          $ref: '#/components/responses/Error'
+  /settlements/{settlement_id}:
+    get:
+      operationId: getSettlement
+      summary: Lines of a transfer
+      tags:
+      - Payments
+      x-permission: payment.view
+      parameters:
+      - name: settlement_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettlementDetail'
+        default:
+          $ref: '#/components/responses/Error'
+  /schools/{school_id}/payment-problems:
+    get:
+      operationId: listPaymentProblems
+      summary: Differences for a person to look at
+      tags:
+      - Payments
+      x-permission: payment.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - open
+          - done
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemPage'
+        default:
+          $ref: '#/components/responses/Error'
+  /payment-problems/{problem_id}/close:
+    post:
+      operationId: closePaymentProblem
+      summary: Close with a note. Changes no money
+      tags:
+      - Payments
+      x-permission: fee.collect
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProblemClose'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Error'
+  /provider-messages/{account_id}:
+    post:
+      operationId: receiveProviderMessage
+      summary: A signed message. The body is the provider’s own
+      tags:
+      - Provider
+      x-permission: provider
+      parameters:
+      - name: account_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+      security: []
+  /payment-returns/{attempt_id}:
+    post:
+      operationId: returnFromProvider
+      summary: The guardian comes back. Starts a check and leads to the payment page
+      tags:
+      - Provider
+      x-permission: provider
+      parameters:
+      - name: attempt_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '303':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+      security: []
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: __Host-session
+  responses:
+    Error:
+      description: Refused
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    PortalNotice:
+      type: object
+      properties:
+        school_id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+          description: 0 until first written
+        text:
+          type: string
+        written_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - school_id
+      - number
+      - text
+      - written_at
+    PortalNoticeSave:
+      type: object
+      properties:
+        number:
+          type: integer
+          minimum: 0
+          description: The one shown to the person
+        text:
+          type: string
+          minLength: 20
+          maxLength: 20000
+      required:
+      - number
+      - text
+      additionalProperties: false
+    PortalAccess:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        guardian_id:
+          type: string
+          format: uuid
+        guardian_name:
+          type: string
+        relationship:
+          type: string
+        is_main:
+          type: boolean
+        state:
+          type: string
+          enum:
+          - no_access
+          - waiting
+          - active
+          - withdrawn
+          - ended
+        fees:
+          type: boolean
+        username:
+          type:
+          - string
+          - 'null'
+        last_sign_in:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        adult:
+          type: boolean
+          description: The student is 18 or older
+        phone_missing:
+          type: boolean
+        version:
+          type: integer
+          description: 0 until access is first given
+      required:
+      - student_id
+      - student_name
+      - guardian_id
+      - guardian_name
+      - relationship
+      - is_main
+      - state
+      - fees
+      - username
+      - last_sign_in
+      - adult
+      - phone_missing
+      - version
+    PortalAccessSave:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        fees:
+          type: boolean
+        note_seen:
+          type: boolean
+          description: Required if a restricted note exists
+      required:
+      - version
+      - fees
+      additionalProperties: false
+    PortalAccessEnd:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - version
+      additionalProperties: false
+    SectionAccessGive:
+      type: object
+      properties:
+        fees:
+          type: boolean
+        preview:
+          type: boolean
+          default: false
+          description: Return the result without saving anything
+      required:
+      - fees
+      additionalProperties: false
+    SectionAccessResult:
+      type: object
+      properties:
+        saved:
+          type: boolean
+        given:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalAccess'
+        left_out:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeftOut'
+      required:
+      - saved
+      - given
+      - left_out
+    LeftOut:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        reason:
+          type: string
+          enum:
+          - already_given
+          - no_main_contact
+          - phone_missing
+          - restricted_note
+      required:
+      - student_id
+      - student_name
+      - reason
+    LettersCreate:
+      type: object
+      properties:
+        guardian_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 100
+          minItems: 1
+          uniqueItems: true
+        school_id:
+          type: string
+          format: uuid
+      required:
+      - guardian_ids
+      - school_id
+      additionalProperties: false
+    Letter:
+      type: object
+      properties:
+        guardian_id:
+          type: string
+          format: uuid
+        guardian_name:
+          type: string
+        school_name:
+          type: string
+        address:
+          type: string
+          description: Web address to open
+        username:
+          type: string
+        code:
+          type: string
+          description: Shown only in this answer
+        children:
+          type: array
+          items:
+            type: string
+          description: First names only
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - guardian_id
+      - guardian_name
+      - school_name
+      - address
+      - username
+      - code
+      - children
+      - expires_at
+    LetterCheck:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 12
+          maxLength: 20
+        phone_digits:
+          type: string
+          pattern: ^[0-9]{4}$
+      required:
+      - code
+      - phone_digits
+      additionalProperties: false
+    LetterFound:
+      type: object
+      properties:
+        guardian_name:
+          type: string
+        username:
+          type: string
+        has_password:
+          type: boolean
+          description: The letter replaces a forgotten password
+      required:
+      - guardian_name
+      - username
+      - has_password
+    LetterUse:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 12
+          maxLength: 20
+        phone_digits:
+          type: string
+          pattern: ^[0-9]{4}$
+        password:
+          type: string
+          minLength: 1
+          maxLength: 200
+        username:
+          type: string
+          minLength: 3
+          maxLength: 50
+      required:
+      - code
+      - phone_digits
+      - password
+      additionalProperties: false
+    SignInState:
+      type: object
+      properties:
+        next:
+          type:
+          - string
+          - 'null'
+      required:
+      - next
+    Family:
+      type: object
+      properties:
+        full_name:
+          type: string
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/Child'
+        notices:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalNotice'
+          description: Must be shown before anything else
+      required:
+      - full_name
+      - children
+      - notices
+    Child:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        school_name:
+          type: string
+        class_name:
+          type:
+          - string
+          - 'null'
+        section_name:
+          type:
+          - string
+          - 'null'
+        photo:
+          type: boolean
+        fees:
+          type: boolean
+        access_until:
+          type:
+          - string
+          - 'null'
+          format: date
+      required:
+      - student_id
+      - full_name
+      - school_name
+      - class_name
+      - section_name
+      - photo
+      - fees
+      - access_until
+    NoticeReading:
+      type: object
+      properties:
+        school_id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+          minimum: 1
+      required:
+      - school_id
+      - number
+      additionalProperties: false
+    ChildOverview:
+      type: object
+      properties:
+        child:
+          $ref: '#/components/schemas/Child'
+        today:
+          type:
+          - string
+          - 'null'
+          enum:
+          - present
+          - absent
+          - late
+          - half_day
+          - leave
+          description: Null if not recorded
+        attendance_percent:
+          type:
+          - number
+          - 'null'
+        newest_result:
+          anyOf:
+          - $ref: '#/components/schemas/FamilyResult'
+          - type: 'null'
+        next_paper:
+          anyOf:
+          - $ref: '#/components/schemas/FamilyPaper'
+          - type: 'null'
+        due:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: Null without fee access
+        overdue:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: Paise
+        leave_waiting:
+          type: integer
+      required:
+      - child
+      - today
+      - attendance_percent
+      - newest_result
+      - next_paper
+      - due
+      - overdue
+      - leave_waiting
+    FamilyDay:
+      type: object
+      properties:
+        'on':
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - present
+          - absent
+          - late
+          - half_day
+          - leave
+          - not_recorded
+          - day_off
+      required:
+      - 'on'
+      - status
+    FamilyAttendance:
+      type: object
+      properties:
+        month:
+          type: string
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyDay'
+        attended:
+          type: number
+        held:
+          type: integer
+        percent:
+          type:
+          - number
+          - 'null'
+      required:
+      - month
+      - days
+      - attended
+      - held
+      - percent
+    FamilyResult:
+      type: object
+      properties:
+        report_card_id:
+          type: string
+          format: uuid
+        year_name:
+          type: string
+        period_name:
+          type: string
+        issued_at:
+          type: string
+          format: date-time
+        revised:
+          type: boolean
+      required:
+      - report_card_id
+      - year_name
+      - period_name
+      - issued_at
+      - revised
+    FamilyCard:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        revised:
+          type: boolean
+        issued_at:
+          type: string
+          format: date-time
+        content:
+          type: object
+          description: The report card as issued, as in the contract of feature 006, without what the school does
+            not print
+      required:
+      - id
+      - revised
+      - issued_at
+      - content
+    FamilyPaper:
+      type: object
+      properties:
+        exam_name:
+          type: string
+        subject_name:
+          type: string
+        title:
+          type:
+          - string
+          - 'null'
+        'on':
+          type: string
+          format: date
+        starts_at:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        ends_at:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        room:
+          type:
+          - string
+          - 'null'
+      required:
+      - exam_name
+      - subject_name
+      - title
+      - 'on'
+      - starts_at
+      - ends_at
+      - room
+    FamilyLeave:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        first_day:
+          type: string
+          format: date
+        last_day:
+          type: string
+          format: date
+        kind:
+          type: string
+          enum:
+          - illness
+          - family
+          - travel
+          - religious
+          - other
+        note:
+          type:
+          - string
+          - 'null'
+        status:
+          type: string
+          enum:
+          - waiting
+          - accepted
+          - refused
+          - withdrawn
+        answer:
+          type:
+          - string
+          - 'null'
+        asked_by_me:
+          type: boolean
+        asked_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - first_day
+      - last_day
+      - kind
+      - note
+      - status
+      - answer
+      - asked_by_me
+      - asked_at
+    FamilyLeaveCreate:
+      type: object
+      properties:
+        first_day:
+          type: string
+          format: date
+        last_day:
+          type: string
+          format: date
+        kind:
+          type: string
+          enum:
+          - illness
+          - family
+          - travel
+          - religious
+          - other
+        note:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 500
+      required:
+      - first_day
+      - last_day
+      - kind
+      additionalProperties: false
+    FamilyDue:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        due_on:
+          type: string
+          format: date
+        amount:
+          type: integer
+          minimum: 0
+          description: Paise
+        concession:
+          type: integer
+          minimum: 0
+          description: Paise
+        paid:
+          type: integer
+          minimum: 0
+          description: Paise
+        open:
+          type: integer
+          minimum: 0
+          description: Paise
+        overdue:
+          type: boolean
+        being_checked:
+          type: boolean
+          description: A payment for it has no answer yet
+      required:
+      - id
+      - name
+      - due_on
+      - amount
+      - concession
+      - paid
+      - open
+      - overdue
+      - being_checked
+    FamilyReceiptLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        'on':
+          type: string
+          format: date
+        amount:
+          type: integer
+          minimum: 0
+          description: Paise
+        method:
+          type: string
+        cancelled:
+          type: boolean
+      required:
+      - id
+      - number
+      - 'on'
+      - amount
+      - method
+      - cancelled
+    FamilyRefund:
+      type: object
+      properties:
+        amount:
+          type: integer
+          minimum: 0
+          description: Paise
+        'on':
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - sending
+          - sent
+          - done
+          - refused
+      required:
+      - amount
+      - 'on'
+      - status
+    FamilyFees:
+      type: object
+      properties:
+        dues:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyDue'
+        open:
+          type: integer
+          minimum: 0
+          description: Paise
+        advance:
+          type: integer
+          minimum: 0
+          description: Paise
+        receipts:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyReceiptLine'
+        refunds:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyRefund'
+        online:
+          type: boolean
+          description: The school takes online payments now
+        lowest_amount:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: Null if only full instalments can be paid
+      required:
+      - dues
+      - open
+      - advance
+      - receipts
+      - refunds
+      - online
+      - lowest_amount
+    FamilyReceipt:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        cancelled:
+          type: boolean
+        content:
+          type: object
+          description: As printed, as in the contract of feature 005
+      required:
+      - id
+      - number
+      - cancelled
+      - content
+    PaymentStart:
+      type: object
+      properties:
+        due_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+          minItems: 1
+          uniqueItems: true
+        expected:
+          type: integer
+          minimum: 1
+          description: The total that was shown
+        amount:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          description: For a part payment
+        again:
+          type: boolean
+          description: Pay although another payment is being checked
+      required:
+      - due_ids
+      - expected
+      additionalProperties: false
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          minimum: 1
+          description: Paise. 1250050 means ₹12,500.50
+        status:
+          type: string
+          enum:
+          - started
+          - confirmed
+          - failed
+          - expired
+        started_at:
+          type: string
+          format: date-time
+        receipt_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        checkout:
+          anyOf:
+          - $ref: '#/components/schemas/Checkout'
+          - type: 'null'
+          description: Only while it can still be paid
+      required:
+      - id
+      - student_id
+      - amount
+      - status
+      - started_at
+      - receipt_id
+      - checkout
+    Checkout:
+      type: object
+      properties:
+        provider:
+          type: string
+          enum:
+          - razorpay
+          - invented
+        key_id:
+          type: string
+        order_id:
+          type: string
+        return_address:
+          type: string
+        school_name:
+          type: string
+      required:
+      - provider
+      - key_id
+      - order_id
+      - return_address
+      - school_name
+    LeaveRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        class_name:
+          type: string
+        section_name:
+          type:
+          - string
+          - 'null'
+        first_day:
+          type: string
+          format: date
+        last_day:
+          type: string
+          format: date
+        kind:
+          type: string
+          enum:
+          - illness
+          - family
+          - travel
+          - religious
+          - other
+        note:
+          type:
+          - string
+          - 'null'
+        asked_by:
+          type: string
+        asked_at:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+          - waiting
+          - accepted
+          - refused
+          - withdrawn
+        decided_by:
+          type:
+          - string
+          - 'null'
+        answer:
+          type:
+          - string
+          - 'null'
+        may_decide:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - id
+      - student_id
+      - full_name
+      - class_name
+      - section_name
+      - first_day
+      - last_day
+      - kind
+      - note
+      - asked_by
+      - asked_at
+      - status
+      - decided_by
+      - answer
+      - may_decide
+      - version
+    LeaveRequestPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveRequest'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - items
+      - next_cursor
+    LeaveDecision:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        accept:
+          type: boolean
+        answer:
+          type:
+          - string
+          - 'null'
+          minLength: 3
+          maxLength: 500
+          description: Required to refuse
+        reason:
+          type:
+          - string
+          - 'null'
+          minLength: 3
+          maxLength: 500
+          description: Required if old absences change
+      required:
+      - version
+      - accept
+      additionalProperties: false
+    Release:
+      type: object
+      properties:
+        publication_id:
+          type: string
+          format: uuid
+        release_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        version:
+          type: integer
+      required:
+      - publication_id
+      - release_at
+      - version
+    ReleaseSave:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        release_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Null shows the results at once
+      required:
+      - version
+      - release_at
+      additionalProperties: false
+    PaymentSetup:
+      type: object
+      properties:
+        school_id:
+          type: string
+          format: uuid
+        provider:
+          type:
+          - string
+          - 'null'
+          enum:
+          - razorpay
+          - invented
+        key_ending:
+          type:
+          - string
+          - 'null'
+        test:
+          type:
+          - boolean
+          - 'null'
+        status:
+          type: string
+          enum:
+          - none
+          - unchecked
+          - working
+        checked_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        message_address:
+          type:
+          - string
+          - 'null'
+          description: To be entered on the provider’s page
+        last_message_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        online:
+          type: boolean
+        part_payments:
+          type: boolean
+        lowest_amount:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: Paise
+        version:
+          type: integer
+      required:
+      - school_id
+      - provider
+      - key_ending
+      - test
+      - status
+      - checked_at
+      - message_address
+      - last_message_at
+      - online
+      - part_payments
+      - lowest_amount
+      - version
+    PaymentAccountSave:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        provider:
+          type: string
+          enum:
+          - razorpay
+          - invented
+        key_id:
+          type: string
+          minLength: 1
+          maxLength: 200
+        key_secret:
+          type: string
+          minLength: 1
+          maxLength: 200
+          writeOnly: true
+        message_secret:
+          type: string
+          minLength: 1
+          maxLength: 200
+          writeOnly: true
+      required:
+      - version
+      - provider
+      - key_id
+      - key_secret
+      - message_secret
+      additionalProperties: false
+    PaymentSettingsSave:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        online:
+          type: boolean
+        part_payments:
+          type: boolean
+        lowest_amount:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          description: Paise. 1250050 means ₹12,500.50
+      required:
+      - version
+      additionalProperties: false
+    OnlinePayment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        attempt_id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        class_name:
+          type:
+          - string
+          - 'null'
+        amount:
+          type: integer
+          minimum: 1
+          description: Paise. 1250050 means ₹12,500.50
+        status:
+          type: string
+          enum:
+          - started
+          - confirmed
+          - failed
+          - expired
+        way:
+          type:
+          - string
+          - 'null'
+          enum:
+          - upi
+          - card
+          - net_banking
+          - wallet
+          - other
+        started_at:
+          type: string
+          format: date-time
+        paid_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        confirmed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        provider_number:
+          type:
+          - string
+          - 'null'
+        receipt_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        receipt_number:
+          type:
+          - string
+          - 'null'
+        refunded:
+          type: integer
+          minimum: 0
+          description: Paise
+        settled_on:
+          type:
+          - string
+          - 'null'
+          format: date
+      required:
+      - id
+      - attempt_id
+      - student_id
+      - full_name
+      - class_name
+      - amount
+      - status
+      - way
+      - started_at
+      - paid_at
+      - confirmed_at
+      - provider_number
+      - receipt_id
+      - receipt_number
+      - refunded
+      - settled_on
+    OnlinePaymentPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OnlinePayment'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - items
+      - next_cursor
+    Settlement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        'on':
+          type: string
+          format: date
+        bank_reference:
+          type:
+          - string
+          - 'null'
+        payments:
+          type: integer
+          minimum: 0
+          description: Paise
+        refunds:
+          type: integer
+          minimum: 0
+          description: Paise
+        charges:
+          type: integer
+          minimum: 0
+          description: Paise
+        tax:
+          type: integer
+          minimum: 0
+          description: Paise
+        amount:
+          type: integer
+          description: Paise sent to the bank
+        problems:
+          type: integer
+      required:
+      - id
+      - 'on'
+      - bank_reference
+      - payments
+      - refunds
+      - charges
+      - tax
+      - amount
+      - problems
+    SettlementPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Settlement'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - items
+      - next_cursor
+    SettlementLine:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - payment
+          - refund
+          - other
+        provider_number:
+          type: string
+        amount:
+          type: integer
+        charge:
+          type: integer
+          minimum: 0
+          description: Paise
+        tax:
+          type: integer
+          minimum: 0
+          description: Paise
+        student_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        full_name:
+          type:
+          - string
+          - 'null'
+        receipt_number:
+          type:
+          - string
+          - 'null'
+        matched:
+          type: boolean
+      required:
+      - kind
+      - provider_number
+      - amount
+      - charge
+      - tax
+      - student_id
+      - full_name
+      - receipt_number
+      - matched
+    SettlementDetail:
+      type: object
+      properties:
+        settlement:
+          $ref: '#/components/schemas/Settlement'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/SettlementLine'
+      required:
+      - settlement
+      - lines
+    Problem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - not_in_accounts
+          - not_settled
+          - other_amount
+          - unknown_line
+          - chargeback
+          - refund_refused
+        student_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        full_name:
+          type:
+          - string
+          - 'null'
+        provider_number:
+          type:
+          - string
+          - 'null'
+        amount:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: Paise
+        found_at:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+          - open
+          - done
+        note:
+          type:
+          - string
+          - 'null'
+        done_by:
+          type:
+          - string
+          - 'null'
+        version:
+          type: integer
+      required:
+      - id
+      - kind
+      - student_id
+      - full_name
+      - provider_number
+      - amount
+      - found_at
+      - status
+      - note
+      - done_by
+      - version
+    ProblemPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Problem'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - items
+      - next_cursor
+    ProblemClose:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        note:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required:
+      - version
+      - note
+      additionalProperties: false
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - code
+      - message
+      - request_id
+      - fields
