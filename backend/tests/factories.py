@@ -802,6 +802,7 @@ class Org:
             "round_id": round_,
             "young_class_id": young,
             "senior_class_id": old,
+            "round_class_id": old,
             "application_id": application,
             "applicant_guardian_id": guardian,
             "applicant_document_id": document,
@@ -1032,6 +1033,29 @@ def fee_bodies(own: Records) -> dict[str, Any]:
     }
 
 
+def admission_bodies(own: Records) -> dict[str, Any]:
+    """Valid bodies for every admission operation with an identifier."""
+    setup = own.setup
+    dates = {"opens_on": str(setup.first), "closes_on": str(setup.last)}
+    return {
+        "saveAdmissionSettings": {"version": 1, "offer_days": 3},
+        "saveAdmissionNotice": {"number": 1, "text": "Taken over by somebody else."},
+        "createAdmissionRound": {
+            "campus_id": str(setup.campus_id),
+            "year_id": str(setup.year_id),
+            "name": "Taken over",
+            **dates,
+        },
+        "updateAdmissionRound": {"version": 1, "name": "Taken over"},
+        "saveRoundClass": {
+            "version": 0,
+            "class_id": str(setup.class_id),
+            "seats": 1,
+            "young": False,
+        },
+    }
+
+
 def portal_bodies(child: Records) -> dict[str, Any]:
     """Valid bodies for every portal and payment operation with an identifier."""
     day = str(clock.now().date())
@@ -1164,6 +1188,7 @@ __all__ = [
     "World",
     "academic_bodies",
     "academic_ids",
+    "admission_bodies",
     "attendance_bodies",
     "attendance_query",
     "code",

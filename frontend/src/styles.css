@@ -329,3 +329,5 @@ textarea { font: inherit; color: inherit; background: var(--sheet); border: 1px 
   .modal { animation: open 0.15s ease-out; }
   @keyframes open { from { transform: translateY(0.75rem); opacity: 0; } }
 }
+.prewrap { white-space: pre-wrap; }
+.round { display: grid; gap: 0.5rem; }

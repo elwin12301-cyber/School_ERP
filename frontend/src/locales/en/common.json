@@ -93,7 +93,8 @@
     "changed": "This changed meanwhile. Reload the page.",
     "full_only": "This school accepts only the full amount.",
     "above_total": "This is more than what you chose to pay.",
-    "below_lowest": "This is less than the lowest amount."
+    "below_lowest": "This is less than the lowest amount.",
+    "no_classes": "Add a class with at least one seat first."
   },
   "status": {
     "active": "Active",
@@ -156,7 +157,9 @@
     "replaced": "Replaced",
     "accepted": "Accepted",
     "no_access": "No access",
-    "ended": "Ended"
+    "ended": "Ended",
+    "draft": "Draft",
+    "open": "Open"
   },
   "nav": {
     "skip": "Skip to content",
@@ -176,7 +179,8 @@
     "students": "Students",
     "attendance": "Attendance",
     "fees": "Fees",
-    "exams": "Exams"
+    "exams": "Exams",
+    "admissions": "Admissions"
   },
   "overview": {
     "title": "Hello, {{name}}",
@@ -2767,6 +2771,97 @@
         "other": "Other"
       },
       "less": "less {{amount}}"
+    }
+  },
+  "admissions": {
+    "title": "Admissions",
+    "save": "Save",
+    "saved": "Saved.",
+    "between": "Write a number from {{least}} to {{most}}.",
+    "off": "Admissions is off for this school. Turn it on below to add rounds.",
+    "offNoRight": "Admissions is off for this school.",
+    "settings": {
+      "title": "Settings",
+      "enabled": "Use admissions for this school",
+      "enabled_hint": "Families see nothing until you open a round.",
+      "offer_days": "Days to answer an offer",
+      "offer_days_hint": "After this the seat is free again.",
+      "keep_months": "Months to keep applications that were not admitted",
+      "keep_months_hint": "Names, files and contacts are then deleted.",
+      "number_prefix": "Start of application numbers",
+      "number_prefix_hint": "For example ADM."
+    },
+    "notice": {
+      "title": "Privacy notice for applicants",
+      "hint": "Families read this before they enter anything. A round cannot open without it. Have it checked by someone who knows the law.",
+      "none": "No notice is written yet.",
+      "write": "Write the notice",
+      "change": "Write a new version",
+      "text": "Text of the notice",
+      "version": "Version {{number}}, written on {{on}}."
+    },
+    "rounds": {
+      "title": "Admission rounds",
+      "none": "There is no round yet.",
+      "add": "Add a round",
+      "edit": "Change name and dates",
+      "nameHint": "For example Admissions 2027.",
+      "campus": "Campus",
+      "year": "Academic year",
+      "opensOn": "First day for applications",
+      "closesOn": "Last day for applications",
+      "open": "Open round",
+      "close": "Close round",
+      "openNamed": "Open {{name}}?",
+      "closeNamed": "Close {{name}}?",
+      "openHint": "Families can apply between the first and last day.",
+      "closeHint": "Families can no longer apply. Applications received stay.",
+      "delete": "Delete round",
+      "deleteNamed": "Delete {{name}}?",
+      "deleteHint": "The round and its classes are removed. A round with applications cannot be deleted.",
+      "deleted": "Round deleted."
+    },
+    "classes": {
+      "none": "No class is in this round yet.",
+      "add": "Add a class",
+      "addTo": "Add a class to {{name}}",
+      "class": "Class",
+      "seats": "Seats",
+      "seatCount_one": "{{count}} seat",
+      "seatCount_other": "{{count}} seats",
+      "documentCount_one": "{{count}} document asked",
+      "documentCount_other": "{{count}} documents asked",
+      "young": "Is this one of classes 1 to 8?",
+      "youngHint": "The law allows no test or interview for these classes.",
+      "choose": "Choose",
+      "yes": "Yes",
+      "no": "No",
+      "noTest": "no test or interview",
+      "minAge": "Lowest age",
+      "maxAge": "Highest age",
+      "years": "Years",
+      "months": "Months",
+      "referenceDate": "Age is counted on",
+      "referenceDateHint": "Needed when an age is set. Use the date your state sets.",
+      "previousClass": "Class that must be passed before",
+      "documents": "Documents to ask for",
+      "applicationFee": "Application fee",
+      "applicationFeeRequired": "The application fee must be paid before the application is considered",
+      "applicationFeeOf": "application fee {{amount}}",
+      "admissionFee": "Admission fee",
+      "admissionFeeHint": "Charge only what your state allows. Capitation fees are forbidden.",
+      "admissionFeeOf": "admission fee {{amount}}",
+      "removeNamed": "Remove {{name}}",
+      "removeHint": "A class that someone applied to cannot be removed."
+    },
+    "documents": {
+      "birth_certificate": "Birth certificate",
+      "previous_report": "Last report card",
+      "transfer_certificate": "Transfer certificate",
+      "photograph": "Photograph of the child",
+      "address_proof": "Proof of address",
+      "category_certificate": "Category certificate",
+      "other": "Another document"
     }
   }
 }

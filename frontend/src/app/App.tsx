@@ -23,6 +23,7 @@ import { LeaveRequestsPage } from "../features/attendance/LeaveRequestsPage";
 import { AuditPage } from "../features/audit/AuditPage";
 import { NotFound } from "../features/errors/NotFound";
 import { Suspended } from "../features/errors/Suspended";
+import { AdmissionSetup } from "../features/admissions/AdmissionSetup";
 import { AssessmentsPage } from "../features/exams/AssessmentsPage";
 import { CorrectionsPage } from "../features/exams/CorrectionsPage";
 import { ExamSetup } from "../features/exams/ExamSetup";
@@ -215,6 +216,7 @@ function SignedIn() {
             element={<Allowed code="attendance.view" page={<MonthPage />} />}
           />
           <Route path="attendance/sections/:id/:on" element={<Allowed code="attendance.view" page={<RegisterPage />} />} />
+          <Route path="admissions" element={<Allowed code="admission.view" page={<AdmissionSetup />} />} />
           <Route path="exams" element={<Allowed code="exam.view" page={<ExamsPage />} />} />
           <Route path="exams/setup" element={<Allowed code="exam.view" page={<ExamSetup />} />} />
           <Route path="exams/plans/:id/:classId" element={<Allowed code="exam.view" page={<PlanPage />} />} />

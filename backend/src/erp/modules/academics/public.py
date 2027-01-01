@@ -41,6 +41,7 @@ __all__ = [
     "change_section",
     "change_year",
     "class_ids",
+    "class_names",
     "class_subjects",
     "class_teachers",
     "classes_of",
@@ -364,6 +365,13 @@ def classes_of(ctx: Context, year: YearInfo) -> list[tuple[UUID, str]]:
 
 def class_ids(ctx: Context, school_id: UUID) -> set[UUID]:
     return set(ctx.db.scalars(select(SchoolClass.id).where(SchoolClass.school_id == school_id)))
+
+
+def class_names(ctx: Context, school_id: UUID, *, active: bool = False) -> dict[UUID, str]:
+    query = select(SchoolClass.id, SchoolClass.name).where(SchoolClass.school_id == school_id)
+    if active:
+        query = query.where(SchoolClass.status == "active")
+    return {id_: name for id_, name in ctx.db.execute(query.order_by(SchoolClass.position))}
 
 
 def combinations_with(ctx: Context, class_subject_id: UUID) -> set[UUID]:

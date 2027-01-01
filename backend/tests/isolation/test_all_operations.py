@@ -8,6 +8,7 @@ from uuid import uuid7
 import pytest
 
 from erp.core.request_context import OPEN_ACCESS
+from erp.modules.admissions.models import TABLES as ADMISSION_TABLES
 from erp.modules.attendance.models import TABLES as ATTENDANCE_TABLES
 from erp.modules.exams.models import TABLES as EXAM_TABLES
 from erp.modules.fees.models import TABLES as FEE_TABLES
@@ -20,6 +21,7 @@ from tests.factories import (
     PASSWORD,
     academic_bodies,
     academic_ids,
+    admission_bodies,
     attendance_bodies,
     attendance_query,
     exam_bodies,
@@ -134,9 +136,9 @@ def test_every_operation(app, world, pair):
     victim = b.person("teacher", 0, name="Private Victim")
     assignment = victim.browser.get("/me").json()["assignments"][0]["id"]
     theirs = b.academics()
-    record = b.portal(b.exams(b.fees(b.attendance(b.student(theirs)))))
+    record = b.admissions(b.portal(b.exams(b.fees(b.attendance(b.student(theirs))))))
     mine = a.academics()
-    own = a.portal(a.exams(a.fees(a.student(mine, "Own Child"))))
+    own = a.admissions(a.portal(a.exams(a.fees(a.student(mine, "Own Child")))))
     foreign = {
         **academic_ids(theirs),
         **record.ids,
@@ -158,6 +160,7 @@ def test_every_operation(app, world, pair):
         **fee_bodies(own),
         **exam_bodies(own),
         **portal_bodies(own),
+        **admission_bodies(own),
         "assignRole": {"role_id": str(a.role("teacher")), "scope_type": "organization"},
     }
     forms = student_files(own)
@@ -258,6 +261,7 @@ def state(org):
                 *EXAM_TABLES,
                 *PORTAL_TABLES,
                 *PAYMENT_TABLES,
+                *ADMISSION_TABLES,
             )
         }
 
@@ -265,7 +269,9 @@ def state(org):
 def test_a_guardian_reaches_only_what_is_made_for_guardians(app, world):
     """Everything of staff refuses a guardian, also about the guardian's own child (FR-005)."""
     org = world.org()
-    child = org.portal(org.exams(org.fees(org.attendance(org.student(org.academics())))))
+    child = org.admissions(
+        org.portal(org.exams(org.fees(org.attendance(org.student(org.academics())))))
+    )
     family = org.guardian(child, link=True)
     ids = {
         **academic_ids(child.setup),
@@ -278,6 +284,7 @@ def test_a_guardian_reaches_only_what_is_made_for_guardians(app, world):
         "session_id": uuid7(),
     }
     bodies = {**BODIES, **student_bodies(child), **fee_bodies(child), **portal_bodies(child)}
+    bodies |= admission_bodies(child)
     before, checked = state(org), 0
     for path, item in app.openapi()["paths"].items():
         for method, op in item.items():

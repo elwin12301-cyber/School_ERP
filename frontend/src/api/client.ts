@@ -1,5 +1,6 @@
 import createClient from "openapi-fetch";
 
+import type { components as AdmissionComponents, paths as AdmissionPaths } from "./admissions";
 import type { components as AcademicComponents, paths as AcademicPaths } from "./academics";
 import type { components as AttendanceComponents, paths as AttendancePaths } from "./attendance";
 import type { components as ExamComponents, paths as ExamPaths } from "./exams";
@@ -21,6 +22,11 @@ export type PlatformOrganization = Schemas["PlatformOrganization"];
 export type AuditEvent = Schemas["AuditEvent"];
 export type SignInContext = Schemas["SignInContext"];
 export type SignInResult = Schemas["SignInResult"];
+type Admissions = AdmissionComponents["schemas"];
+export type AdmissionSettings = Admissions["Settings"];
+export type AdmissionRound = Admissions["Round"];
+export type RoundClass = Admissions["RoundClass"];
+export type AdmissionDocument = RoundClass["documents"] extends (infer K)[] | undefined ? K : never;
 type Academic = AcademicComponents["schemas"];
 export type AcademicYear = Academic["AcademicYear"];
 export type YearProgress = Academic["YearProgress"];
@@ -133,7 +139,7 @@ export class ApiError extends Error {
   }
 }
 
-export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths & FeePaths & ExamPaths & PortalPaths>({
+export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths & FeePaths & ExamPaths & PortalPaths & AdmissionPaths>({
   baseUrl: `${window.location.origin}/api/v1`,
   fetch: (request) => window.fetch(request),
 });

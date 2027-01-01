@@ -30,9 +30,9 @@ suspended places where it changes something, and have a case in the two isolatio
 
 ## Phase 3: User Story 1 - Open admissions (P1)
 
-- [ ] T006 [P] [US1] Tests for settings, notice, rounds, classes and young classes in backend/tests/integration/test_admission_rounds.py [1.1-1.5]
-- [ ] T007 [US1] Implement admissions/rounds.py with routes and schemas [FR-001 to FR-004, FR-042, R8]
-- [ ] T008 [US1] Build the settings and rounds screens in frontend/src/features/admissions/ [1.1-1.5]
+- [x] T006 [P] [US1] Tests for settings, notice, rounds, classes and young classes in backend/tests/integration/test_admission_rounds.py [1.1-1.5]
+- [x] T007 [US1] Implement admissions/rounds.py with routes and schemas [FR-001 to FR-004, FR-042, R8]
+- [x] T008 [US1] Build the settings and rounds screens in frontend/src/features/admissions/ [1.1-1.5]
 
 ## Phase 4: User Story 2 - Apply (P1)
 
