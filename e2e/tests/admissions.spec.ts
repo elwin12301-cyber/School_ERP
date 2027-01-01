@@ -15,6 +15,7 @@ test("turning admissions on and opening a round", async ({ page, customer }) => 
   await signIn(page, customer.slug, customer.admin);
   await readySchool(page);
   await go(page, "Admissions");
+  await page.getByRole("link", { name: "Admission setup" }).click();
   await test.step("admissions is off at first", async () => {
     await page.getByText("Use admissions for this school").click();
     await press(page, "Save");
@@ -48,5 +49,41 @@ test("turning admissions on and opening a round", async ({ page, customer }) => 
     await finish(page, "Open round");
     await expect(page.getByRole("button", { name: "Close round" })).toBeVisible();
     await shot(page, "admission-setup");
+  });
+  const office = page.url();
+  let number = "";
+  await test.step("a family applies without an account", async () => {
+    await page.goto(new URL("/admissions", office).href);
+    await expect(page.getByText("We use these details only to decide on this application.")).toBeVisible();
+    await page.getByText("I have read this, and I am the child's parent or legal guardian.").click();
+    await page.getByLabel("Child's name").fill("Meera Iyer");
+    await page.getByLabel("Date of birth").fill(day(-7 * 365));
+    await page.getByLabel("Gender").selectOption("female");
+    await page.getByRole("group", { name: "Parent or guardian 1" }).getByLabel("Name").fill("Lakshmi Iyer");
+    await page.getByLabel("Phone number").fill("9876543210");
+    await shot(page, "apply-form");
+    await press(page, "Send application");
+    await expect(page.getByRole("heading", { name: "Application sent" })).toBeVisible();
+    await shot(page, "apply-sent");
+    await press(page, "Continue to add documents");
+    await expect(page.getByText("Something is still missing. See below.")).toBeVisible();
+    number = (await page.getByRole("heading", { level: 1 }).innerText()).replace("Application ", "");
+    await page.getByLabel("File", { exact: true }).setInputFiles({ name: "birth.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%%EOF\n") });
+    await press(page, "Add file");
+    await expect(page.getByText("The school received your application.")).toBeVisible();
+    await shot(page, "apply-mine");
+    await press(page, "Leave");
+    await expect(page.getByRole("button", { name: "I already applied" })).toBeVisible();
+  });
+  await test.step("the office checks the application", async () => {
+    await page.goto(new URL("/applications", office).href);
+    await shot(page, "applications");
+    await page.getByRole("link", { name: number }).click();
+    await expect(page.getByRole("heading", { name: "Meera Iyer" })).toBeVisible();
+    await press(page, "Mark Birth certificate as checked");
+    await expect(page.getByText("Checked by the school")).toBeVisible();
+    await press(page, "Mark application as checked");
+    await expect(page.getByRole("button", { name: "Mark as not checked" })).toBeVisible();
+    await shot(page, "application");
   });
 });

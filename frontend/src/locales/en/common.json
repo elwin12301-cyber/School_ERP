@@ -18,7 +18,8 @@
     "changedNow": "Someone else saved this while you were editing. These are the newer values. What you typed is still below. Save again to replace them.",
     "remove": "Remove",
     "about": "Look at: {{item}}",
-    "back": "Back"
+    "back": "Back",
+    "close": "Close"
   },
   "errors": {
     "offline": "The server cannot be reached. Check your connection and try again.",
@@ -94,7 +95,9 @@
     "full_only": "This school accepts only the full amount.",
     "above_total": "This is more than what you chose to pay.",
     "below_lowest": "This is less than the lowest amount.",
-    "no_classes": "Add a class with at least one seat first."
+    "no_classes": "Add a class with at least one seat first.",
+    "too_many": "No more files can be added.",
+    "possible_duplicate": "This may be recorded already."
   },
   "status": {
     "active": "Active",
@@ -159,7 +162,11 @@
     "no_access": "No access",
     "ended": "Ended",
     "draft": "Draft",
-    "open": "Open"
+    "open": "Open",
+    "offered": "Offered",
+    "waiting_list": "Waiting list",
+    "admitted": "Admitted",
+    "not_selected": "Not selected"
   },
   "nav": {
     "skip": "Skip to content",
@@ -180,7 +187,8 @@
     "attendance": "Attendance",
     "fees": "Fees",
     "exams": "Exams",
-    "admissions": "Admissions"
+    "admissions": "Admissions",
+    "applications": "Admissions"
   },
   "overview": {
     "title": "Hello, {{name}}",
@@ -2862,6 +2870,181 @@
       "address_proof": "Proof of address",
       "category_certificate": "Category certificate",
       "other": "Another document"
+    },
+    "setupLink": "Admission setup",
+    "back": "Back to applications",
+    "list": {
+      "title": "Applications",
+      "enter": "Enter an application",
+      "publicAddress": "Families apply at",
+      "round": "Round",
+      "state": "State",
+      "documents": "Documents",
+      "all": "All",
+      "missingOnly": "Something is missing",
+      "completeOnly": "Nothing is missing",
+      "search": "Name or application number",
+      "find": "Find",
+      "none": "No application matches.",
+      "number": "Number",
+      "toDo": "To do",
+      "missingCount_one": "{{count}} document missing",
+      "missingCount_other": "{{count}} documents missing",
+      "unmetCount_one": "{{count}} check not met",
+      "unmetCount_other": "{{count}} checks not met",
+      "unchecked": "not checked yet",
+      "noRound": "Open a round with classes first.",
+      "readNotice": "Read this notice to the parent before you enter anything.",
+      "source": "How it came in",
+      "lateReason": "Reason for a late application",
+      "lateReasonHint": "Needed after the last day of the round.",
+      "sendAnyway": "It is a different child. Save it anyway."
+    },
+    "sources": {
+      "family": "Sent online by the family",
+      "office": "Entered at the office",
+      "state": "Sent by the state"
+    },
+    "one": {
+      "duplicate": "Another application has the same name and date of birth.",
+      "other": "See other application {{number}}",
+      "family": "Parents and guardians",
+      "checks": "Checks",
+      "checksHint": "A check never refuses anyone by itself. Accept one that is not met by giving a reason. A missing birth certificate or transfer certificate never stops an application.",
+      "wantedFound": "Asked: {{wanted}}. Found: {{found}}.",
+      "nothing": "nothing",
+      "accept": "Accept anyway",
+      "acceptNamed": "Accept the {{name}} check anyway",
+      "acceptHint": "Your reason is kept with the application.",
+      "accepted": "Accepted: {{reason}}",
+      "asked": "The family was asked for: {{list}}",
+      "noFiles": "No file yet.",
+      "open": "Download",
+      "openNamed": "Download {{name}}",
+      "checked": "Mark checked",
+      "checkedNamed": "Mark {{name}} as checked",
+      "markChecked": "Mark application as checked",
+      "uncheck": "Mark as not checked",
+      "edit": "Correct details",
+      "ask": "Ask for a document",
+      "note": "What to tell the family",
+      "noteHint": "Families read this on their application page.",
+      "newCode": "Give a new code",
+      "codeHint": "Use this when a family lost its code. The old code stops working.",
+      "codeOnce": "Give this code to the family of {{number}}. It is shown only now."
+    },
+    "checks": {
+      "age": "Age",
+      "previous_class": "Previous class",
+      "documents": "Documents"
+    },
+    "outcomes": {
+      "met": "met",
+      "not_met": "not met",
+      "not_known": "not known"
+    }
+  },
+  "apply": {
+    "title": "Admissions",
+    "closed": "No applications are being taken now. Ask the school office.",
+    "form": "Apply for a child",
+    "school": "School",
+    "class": "Class",
+    "classOf": "{{name}}, {{campus}}, {{year}}",
+    "privacy": "What the school does with your details",
+    "parent": "I have read this, and I am the child's parent or legal guardian.",
+    "send": "Send application",
+    "choose": "Choose",
+    "number": "Application number",
+    "code": "Application code",
+    "ask": {
+      "until": "Apply until {{date}}.",
+      "minAge": "at least {{age}}",
+      "maxAge": "at most {{age}}",
+      "age": "Age on {{date}}: {{ages}}.",
+      "previous": "Passed before: {{name}}.",
+      "documents": "Documents: {{list}}.",
+      "applicationFee": "Application fee: {{amount}}.",
+      "admissionFee": "Admission fee, if a place is offered: {{amount}}."
+    },
+    "age": {
+      "years_one": "{{count}} year",
+      "years_other": "{{count}} years",
+      "both": "{{years}} years {{months}} months"
+    },
+    "child": {
+      "full_name": "Child's name",
+      "full_name_hint": "As on the birth certificate.",
+      "born_on": "Date of birth",
+      "gender": "Gender",
+      "previous_school": "Previous school",
+      "previous_class": "Class passed at the previous school",
+      "address": "Home address",
+      "mother_tongue": "Mother tongue",
+      "nationality": "Nationality",
+      "social_category": "Social category"
+    },
+    "genders": {
+      "female": "Girl",
+      "male": "Boy",
+      "other": "Other"
+    },
+    "guardian": {
+      "title": "Parent or guardian {{number}}",
+      "add": "Add another parent or guardian",
+      "name": "Name",
+      "relationship": "Relation to the child",
+      "phone": "Phone number",
+      "email": "Email address",
+      "occupation": "Occupation"
+    },
+    "relationships": {
+      "mother": "Mother",
+      "father": "Father",
+      "guardian": "Guardian"
+    },
+    "comeBack": {
+      "button": "I already applied",
+      "title": "See your application",
+      "open": "Open my application"
+    },
+    "sent": {
+      "title": "Application sent",
+      "keep": "Write down or print these now. The code cannot be shown again. You need both to see your application.",
+      "print": "Print",
+      "next": "Continue to add documents"
+    },
+    "mine": {
+      "title": "Application {{number}}",
+      "leave": "Leave",
+      "answerBy": "Answer by",
+      "missing": "Still needed",
+      "fees": "Fees",
+      "payAtOffice": "Pay at the school office.",
+      "withdraw": "Withdraw application",
+      "withdrawHint": "The application is then no longer considered. This cannot be undone."
+    },
+    "files": {
+      "title": "Documents",
+      "add": "Add file",
+      "added": "File added.",
+      "kind": "What it is",
+      "file": "File",
+      "hint": "PDF or picture, up to 10 MB.",
+      "received": "Received",
+      "checked": "Checked by the school"
+    },
+    "states": {
+      "received": "The school received your application.",
+      "missing": "Something is still missing. See below.",
+      "checking": "The school checked your application. A decision follows.",
+      "waiting_list": "Your child is on the waiting list.",
+      "offer": "A place is offered to your child.",
+      "offer_expired": "The last day to answer has passed. Ask the school office.",
+      "accepted": "You accepted the place.",
+      "admitted": "Your child is admitted.",
+      "not_selected": "Your child was not selected.",
+      "withdrawn": "This application was withdrawn."
     }
   }
 }

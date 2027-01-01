@@ -38,13 +38,13 @@ suspended places where it changes something, and have a case in the two isolatio
 
 - [x] T009 [P] [US2] Tests for the public page, sending, codes, limits, files and office entry in backend/tests/integration/test_admission_applying.py [2.1-2.7, SC-004, EC]
 - [x] T010 [US2] Implement admissions/reach.py, applying.py and office entry in applications.py [FR-005 to FR-012, R1, R2]
-- [ ] T011 [US2] Build the public pages in frontend/src/features/apply/ and allow larger uploads in infra/proxy/Caddyfile [2.1-2.6]
+- [x] T011 [US2] Build the public pages in frontend/src/features/apply/ and allow larger uploads in infra/proxy/Caddyfile [2.1-2.6]
 
 ## Phase 5: User Story 3 - Check (P1)
 
-- [ ] T012 [P] [US3] Tests for checks, overrides, document requests, changes and new codes in backend/tests/integration/test_admission_checking.py [3.1-3.5]
-- [ ] T013 [US3] Implement the checks and office changes in admissions/applications.py [FR-013, FR-014]
-- [ ] T014 [US3] Build the application list and page in frontend/src/features/admissions/ [3.1-3.5]
+- [x] T012 [P] [US3] Tests for checks, overrides, document requests, changes and new codes in backend/tests/integration/test_admission_checking.py [3.1-3.5]
+- [x] T013 [US3] Implement the checks and office changes in admissions/applications.py [FR-013, FR-014]
+- [x] T014 [US3] Build the application list and page in frontend/src/features/admissions/ [3.1-3.5]
 
 ## Phase 6: User Story 4 - Decide and offer (P1)
 

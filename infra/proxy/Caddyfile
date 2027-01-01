@@ -11,7 +11,7 @@
 		respond "ok"
 	}
 	# Photographs, documents and import files. The API reads only a few of these at a time.
-	@files path_regexp ^/api/v1/(students/[^/]+/(photo|documents)|campuses/[^/]+/student-imports)$
+	@files path_regexp ^/api/v1/(students/[^/]+/(photo|documents)|campuses/[^/]+/student-imports|apply/application/documents|admission-applications/[^/]+/documents)$
 	handle @files {
 		request_body {
 			max_size 11MB

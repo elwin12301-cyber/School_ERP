@@ -24,6 +24,10 @@ import { AuditPage } from "../features/audit/AuditPage";
 import { NotFound } from "../features/errors/NotFound";
 import { Suspended } from "../features/errors/Suspended";
 import { AdmissionSetup } from "../features/admissions/AdmissionSetup";
+import { ApplicationPage } from "../features/admissions/ApplicationPage";
+import { Applications } from "../features/admissions/Applications";
+import { EnterApplication } from "../features/admissions/EnterApplication";
+import { ApplyPage } from "../features/apply/ApplyPage";
 import { AssessmentsPage } from "../features/exams/AssessmentsPage";
 import { CorrectionsPage } from "../features/exams/CorrectionsPage";
 import { ExamSetup } from "../features/exams/ExamSetup";
@@ -125,6 +129,8 @@ function Screens() {
         <Route path="google" element={<GoogleReturn />} />
         <Route path="forgot-password" element={<ForgotPassword />} />
       </Route>
+      {/* For families without an account: no session is read here. */}
+      <Route path="admissions" element={<ApplyPage />} />
       <Route path="*" element={<SignedIn />} />
     </Routes>
   );
@@ -216,7 +222,10 @@ function SignedIn() {
             element={<Allowed code="attendance.view" page={<MonthPage />} />}
           />
           <Route path="attendance/sections/:id/:on" element={<Allowed code="attendance.view" page={<RegisterPage />} />} />
-          <Route path="admissions" element={<Allowed code="admission.view" page={<AdmissionSetup />} />} />
+          <Route path="applications" element={<Allowed code="admission.view" page={<Applications />} />} />
+          <Route path="applications/setup" element={<Allowed code="admission.view" page={<AdmissionSetup />} />} />
+          <Route path="applications/new" element={<Allowed code="admission.handle" page={<EnterApplication />} />} />
+          <Route path="applications/:id" element={<Allowed code="admission.view" page={<ApplicationPage />} />} />
           <Route path="exams" element={<Allowed code="exam.view" page={<ExamsPage />} />} />
           <Route path="exams/setup" element={<Allowed code="exam.view" page={<ExamSetup />} />} />
           <Route path="exams/plans/:id/:classId" element={<Allowed code="exam.view" page={<PlanPage />} />} />
