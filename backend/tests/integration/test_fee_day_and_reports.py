@@ -2,6 +2,7 @@
 
 import io
 import random
+import re
 
 import openpyxl
 import pytest
@@ -64,7 +65,8 @@ def test_nobody_else_sees_fees(org, admin):
         for path in paths:
             assert person.browser.get(path).status_code == 403
     own = admin.as_person(teacher)
-    assert "fee" not in own.browser.get(f"/students/{student}").text.lower()
+    shown = own.browser.get(f"/students/{student}").text.lower()
+    assert "fee" not in re.sub(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", "", shown)
     elsewhere = admin.as_person(org.person("accountant", 0, 1))
     elsewhere.get(paths[0], 404)
     reader = admin.as_person(org.person(org.custom_role("audit.view"), 0))

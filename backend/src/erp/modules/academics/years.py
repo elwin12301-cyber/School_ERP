@@ -191,7 +191,7 @@ def update(
         _save_terms(ctx, year.id, saved, terms)
         saved = terms_of(ctx, year.id)
     ctx.db.flush()
-    if dates != (year.starts_on, year.ends_on):
+    if terms is not None or dates != (year.starts_on, year.ends_on):
         registry.dates_changed(ctx, year.id, dates)
     old, new = changes(before, _values(year, saved))
     if new:

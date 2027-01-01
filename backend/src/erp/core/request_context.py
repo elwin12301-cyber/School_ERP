@@ -41,6 +41,7 @@ UNIQUE_CODES = {
     "uq_schools_organization_id_name": "name_taken",
     "uq_campuses_organization_id_school_id_name": "name_taken",
     "uq_roles_organization_id_name": "name_taken",
+    "fk_exams_organization_id_term_id": "in_use",
     "uq_role_assignments_grant": "already_assigned",
     "uq_google_links_organization_id_google_sub": "google_already_linked",
     **dict.fromkeys(

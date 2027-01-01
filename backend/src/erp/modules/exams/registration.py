@@ -34,12 +34,18 @@ class ExamAnswers:
         return 0
 
     def dates_changed(self, ctx: Context, year_id: UUID, old: tuple[date, date]) -> None:
-        """Exams must stay inside the year."""
+        """Exams must stay inside the year, and inside their term."""
         year = academics.find_year(ctx, year_id)
         query = select(func.min(Exam.starts_on), func.max(Exam.ends_on))
         first, last = ctx.db.execute(query.where(Exam.year_id == year_id)).one()
         if first and (first < year.starts_on or last > year.ends_on):
             raise conflict("in_use")
+        terms = {t.id: t for t in academics.terms_of(ctx, year_id)}
+        inside = select(Exam).where(Exam.year_id == year_id, Exam.term_id.is_not(None))
+        for exam in ctx.db.scalars(inside):
+            term = terms[exam.term_id] if exam.term_id else year
+            if exam.starts_on < term.starts_on or exam.ends_on > term.ends_on:
+                raise conflict("in_use")
 
     def became_current(self, ctx: Context, year_id: UUID) -> None:
         """Results of an earlier year stay as they are."""

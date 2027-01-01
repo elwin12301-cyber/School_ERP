@@ -236,6 +236,8 @@ def change_section(
         if ctx.grants.allows("academic.view", scope):
             raise access.denied(code, scope)
         raise not_found()
+    if found.school_id not in ctx.grants.hierarchy.active_schools:
+        raise conflict("school_suspended")
     if found.campus_id not in ctx.grants.hierarchy.active_campuses:
         raise conflict("status_conflict")
     _open(ctx, found.school_id, found.year.id, shared)

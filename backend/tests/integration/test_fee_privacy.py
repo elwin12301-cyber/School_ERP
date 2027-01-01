@@ -1,16 +1,18 @@
 """Every operation leaves an event and stops at closed places (FR-025, FR-026, SC-006)."""
 
 from erp.core.tenancy import tenant_transaction
+from erp.modules.exams import routes_setup
 from tests.factories import KEY, attendance_query, fee_bodies
 from tests.isolation.test_all_operations import all_operations
 from tests.student_api import day
 
+EXAMS = {r.operation_id for r in routes_setup.router.routes}  # they also use the tag "Setup"
 TAGS = {"Setup", "Charges", "Accounts", "Requests", "Following up", "Day and reports"}
 
 
 def changing(app):
     tags = {
-        op["operationId"]: op["tags"][0]
+        op["operationId"]: "Exams" if op["operationId"] in EXAMS else op["tags"][0]
         for item in app.openapi()["paths"].values()
         for op in item.values()
     }
