@@ -31,7 +31,7 @@ of a section in under 1 minute (SC-004)
 
 **Constraints**: Results exact and repeatable; published results never change; WCAG 2.2 AA; all text translatable
 
-**Scale/Scope**: 36 requirements, 19 tables, 39 API operations, 11 permissions, about 11 screens
+**Scale/Scope**: 36 requirements, 21 tables, 39 API operations, 11 permissions, about 11 screens
 
 There are no unresolved clarifications. Decisions and alternatives are in [research.md](research.md).
 
@@ -118,7 +118,7 @@ specs/006-exams-report-cards/
 backend/
 ├── migrations/versions/  # 0017_exams.py, 0018_exam_permissions.py
 ├── src/erp/modules/exams/
-│   ├── models.py          # the 19 tables
+│   ├── models.py          # the 21 tables
 │   ├── rules.py           # pure rules: percentages, weights, rounding, grades, passing, ranks
 │   ├── setup.py           # settings, scales, areas, exams
 │   ├── plans.py           # assessment plans, copying, what a change affects

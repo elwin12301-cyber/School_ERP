@@ -29,7 +29,7 @@ something, and have a case in the two isolation tests. Use invented data only.
 - [ ] T003 [P] Write tests for percentages, weights, rounding, grade edges, passing, absent, exempt and ranks, and a random comparison with a second calculation, in backend/tests/unit/test_exam_rules.py [FR-003, FR-014, SC-003, R1, R2, R3, R4]
 - [ ] T004 [P] Write tests that direct database writes cannot change an issued card, store an impossible mark, cross-link rows or decide one's own request in backend/tests/isolation/test_exam_tables.py [FR-008, FR-016, FR-020, FR-033]
 - [ ] T005 [P] Extend the upgrade test and the two isolation tests with exams in backend/tests/integration/test_permission_upgrade.py, backend/tests/factories.py and backend/tests/isolation/ [FR-033, FR-034, SC-005]
-- [ ] T006 Define the 19 tables in exams/models.py and backend/src/erp/core/models.py, and create them in backend/migrations/versions/0017_exams.py [data-model.md]
+- [ ] T006 Define the 21 tables in exams/models.py and backend/src/erp/core/models.py, and create them in backend/migrations/versions/0017_exams.py [data-model.md]
 - [ ] T007 Add the eleven permissions in backend/src/erp/modules/access/catalogue.py and backend/migrations/versions/0018_exam_permissions.py [FR-030, FR-034, R13]
 - [ ] T008 [P] Implement the pure rules in exams/rules.py [FR-003, FR-014, R1 to R4]
 - [ ] T009 [P] Publish students by subject in students/public.py, terms and own subjects in academics/public.py, and attended days in attendance/public.py [FR-009, FR-019, R5, R12]

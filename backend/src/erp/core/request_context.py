@@ -85,6 +85,20 @@ UNIQUE_CODES = {
     "uq_fee_entries_reverses": "already_decided",
     "uq_day_closings_day": "day_closed",
     "pk_cheque_results": "already_decided",
+    **dict.fromkeys(
+        (
+            "uq_grading_scales_name",
+            "uq_grade_bands_grade",
+            "uq_co_scholastic_areas_name",
+            "uq_exams_name",
+            "uq_exam_parts_name",
+        ),
+        "name_taken",
+    ),
+    "uq_mark_sheets_sheet": "changed",
+    "uq_student_assessments_period": "changed",
+    "uq_result_corrections_waiting": "correction_waiting",
+    "uq_report_cards_revision": "changed",
 }
 
 

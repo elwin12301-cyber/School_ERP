@@ -46,11 +46,25 @@ CUSTOMER_PERMISSIONS = (
     "fee.request",
     "fee.approve",
     "fee.export",
+    "exam.view",
+    "exam.settings",
+    "exam.schedule",
+    "mark.enter",
+    "mark.enter_all",
+    "result.view",
+    "result.view_all",
+    "result.publish",
+    "result.correct",
+    "result.approve",
+    "result.export",
 )
 
 STUDENT_PERMISSIONS = tuple(c for c in CUSTOMER_PERMISSIONS if c.startswith("student."))
 ATTENDANCE_PERMISSIONS = tuple(c for c in CUSTOMER_PERMISSIONS if c.startswith("attendance."))
 FEE_PERMISSIONS = tuple(c for c in CUSTOMER_PERMISSIONS if c.startswith("fee."))
+EXAM_PERMISSIONS = tuple(
+    c for c in CUSTOMER_PERMISSIONS if c.startswith(("exam.", "mark.", "result."))
+)
 
 STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
     ORGANIZATION_ADMINISTRATOR: ("Organization administrator", CUSTOMER_PERMISSIONS),
@@ -74,6 +88,7 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             *STUDENT_PERMISSIONS,
             *ATTENDANCE_PERMISSIONS,
             *FEE_PERMISSIONS,
+            *(c for c in EXAM_PERMISSIONS if c not in ("result.publish", "result.approve")),
         ),
     ),
     "principal": (
@@ -94,11 +109,24 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "fee.request",
             "fee.approve",
             "fee.export",
+            "exam.view",
+            "exam.schedule",
+            *(c for c in EXAM_PERMISSIONS if c.startswith("result.")),
         ),
     ),
     "teacher": (
         "Teacher",
-        ("school.view", "academic.view", "student.view", "attendance.view", "attendance.mark"),
+        (
+            "school.view",
+            "academic.view",
+            "student.view",
+            "attendance.view",
+            "attendance.mark",
+            "exam.view",
+            "mark.enter",
+            "result.view",
+            "result.correct",
+        ),
     ),
     "accountant": (
         "Accountant",

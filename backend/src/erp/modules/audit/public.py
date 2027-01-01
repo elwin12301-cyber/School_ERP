@@ -74,6 +74,21 @@ _FEE = {
     "late_reason",
     "summary",
 }
+_RESULT = {
+    "year",
+    "class",
+    "section",
+    "exam",
+    "period",
+    "subject",
+    "students",
+    "reason",
+    "note",
+    "what",
+    "value",
+    "cards",
+    "rows",
+}
 _RESTRICTED = {"contact_note", "pen", "apaar_id", "social_category"}
 
 # Every action, with the only fields that may be stored for it. Anything else is dropped, so a
@@ -229,6 +244,28 @@ FIELDS: dict[str, set[str]] = {
     "fee.follow_up": {"result", "note", "promised_on"},
     "fee_day.closed": {"on", "expected_cash", "counted_cash", "note"},
     "fee_list.downloaded": {"from", "to", "rows", "kind", "class"},
+    "exam_settings.updated": {"card", "ranks", "areas_required", "remarks_required"},
+    "grading_scale.created": {"name", "kind", "grades", "status"},
+    "grading_scale.updated": {"name", "grades", "status"},
+    "co_scholastic_area.created": {"name", "status"},
+    "co_scholastic_area.updated": {"name", "status"},
+    "exam.created": {"year", "name", "starts_on", "ends_on"},
+    "exam.updated": {"year", "name", "starts_on", "ends_on", "term", "position"},
+    "exam.deleted": {"year", "name"},
+    "assessment_plan.updated": {"year", "class", "scale", "exams", "pass_percent", "sheets"},
+    "assessment_plan.copied": {"year", "class", "from"},
+    "exam_timetable.updated": {"exam", "class", "papers"},
+    "marks.started": _RESULT,
+    "marks.submitted": _RESULT,
+    "marks.returned": _RESULT,
+    "marks.student_added": _RESULT,
+    "assessment.saved": _RESULT,
+    "result.published": _RESULT,
+    "result.downloaded": _RESULT,
+    "result.correction_asked": _RESULT,
+    "result.correction_approved": _RESULT,
+    "result.correction_refused": _RESULT,
+    "result.correction_withdrawn": _RESULT,
     "access.denied": {"permission", "operation", "role", "scope_type", "reason"},
     "isolation.address_mismatch": {"operation"},
     "isolation.origin_mismatch": {"operation"},
@@ -256,6 +293,9 @@ _READ = {
     "fee_plan": "fee.view",
     "fee_settings": "fee.view",
     "fee_list": "fee.view",
+    "marks": "result.view_all",
+    "assessment": "result.view_all",
+    "result": "result.view_all",
 }
 _READ_FIELDS = {"person": "student.view_all", "address": "student.view_contacts"}
 

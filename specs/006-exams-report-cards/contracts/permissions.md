@@ -37,7 +37,7 @@ Custom roles do not change.
   `result.view`, as shown by their names. `result.publish` also needs `result.view_all`.
 - Names are shown only to people who may see the student in feature 003.
 - Before publishing, marks are visible only to the subject's teacher and to people with `mark.enter_all` or
-  `result.view_all`. A class teacher sees whether sheets are complete, not the marks of other teachers.
+  `result.view_all`. A class teacher does not see the marks of other teachers.
 - Nobody may decide a correction that they asked for, whatever their role. The database refuses it too.
 - Correcting a result of a closed year also needs the permission to reopen a year.
 - The timetable belongs to the whole school, so `exam.schedule` and `exam.settings` given at campus scope have no effect.
@@ -54,6 +54,7 @@ Custom roles do not change.
 | `sheet_submitted` | 409 | The sheet was submitted. Someone who may publish must return it first |
 | `marks_missing` | 409 | Students without a mark are named |
 | `sheets_missing` | 409 | Sheets that must be submitted before publishing |
+| `remarks_missing` | 409 | The school requires grades or remarks that are missing |
 | `preview_changed` | 409 | Something changed since the preview, so it must be looked at again |
 | `already_published` | 409 | Every student of the section already has this result |
 | `papers_overlap` | 409 | Two papers of a class are at the same time |

@@ -1,4 +1,4 @@
-"""What student records may use from academics."""
+"""What other modules may use from academics."""
 
 from collections.abc import Collection
 from dataclasses import dataclass
@@ -20,6 +20,7 @@ from erp.modules.academics.models import (
     SchoolClass,
     Section,
     TeacherAssignment,
+    Term,
     YearClass,
 )
 from erp.modules.academics.registry import Answers, register
@@ -30,15 +31,20 @@ from erp.modules.identity import public as identity
 
 __all__ = [
     "Answers",
+    "ClassInfo",
     "SectionInfo",
+    "SubjectInfo",
     "SubjectsInfo",
+    "TermInfo",
     "Work",
     "YearInfo",
     "change_section",
     "change_year",
     "class_ids",
+    "class_subjects",
     "class_teachers",
     "classes_of",
+    "combination_subjects",
     "combinations_with",
     "find_year",
     "lock",
@@ -46,8 +52,11 @@ __all__ = [
     "register",
     "section_ids",
     "sections",
+    "subject_teachers",
     "subjects",
+    "terms_of",
     "today",
+    "year_classes",
     "years_of",
 ]
 
@@ -90,6 +99,34 @@ class Work:
     section_id: UUID
     class_teacher: bool
     optional_subject: UUID | None  # reaches only the students who take it
+    class_subject_id: UUID | None = None  # none for a class teacher
+
+
+@dataclass(frozen=True)
+class TermInfo:
+    id: UUID
+    name: str
+    starts_on: date
+    ends_on: date
+
+
+@dataclass(frozen=True)
+class ClassInfo:
+    """A class as one year offers it."""
+
+    id: UUID  # of the class in this year
+    class_id: UUID
+    name: str
+
+
+@dataclass(frozen=True)
+class SubjectInfo:
+    id: UUID  # of the subject in this class and year
+    year_class_id: UUID
+    subject_id: UUID
+    name: str
+    compulsory: bool
+    active: bool
 
 
 @dataclass(frozen=True)
@@ -171,11 +208,11 @@ def section_ids(
     return {row[0].id: _section(*row) for row in ctx.db.execute(query)}
 
 
-def _open(ctx: Context, school_id: UUID, year_id: UUID) -> YearInfo:
+def _open(ctx: Context, school_id: UUID, year_id: UUID, shared: bool = False) -> YearInfo:
     """Lock the academic setup of the school, so that the year cannot close meanwhile."""
     if school_id not in ctx.grants.hierarchy.active_schools:
         raise conflict("school_suspended")
-    lock(ctx, school_id)
+    lock(ctx, school_id, shared=shared)
     year = find_year(ctx, year_id)
     rules.check_status("edit", year.status)
     return year
@@ -187,7 +224,9 @@ def change_year(ctx: Context, year_id: UUID) -> YearInfo:
     return _open(ctx, year.school_id, year_id)
 
 
-def change_section(ctx: Context, section_id: UUID, code: str) -> SectionInfo:
+def change_section(
+    ctx: Context, section_id: UUID, code: str, *, shared: bool = False
+) -> SectionInfo:
     """A section where this person may use `code`, in an open year, with the school locked."""
     found = sections(ctx, [section_id]).get(section_id)
     if found is None:
@@ -199,7 +238,7 @@ def change_section(ctx: Context, section_id: UUID, code: str) -> SectionInfo:
         raise not_found()
     if found.campus_id not in ctx.grants.hierarchy.active_campuses:
         raise conflict("status_conflict")
-    _open(ctx, found.school_id, found.year.id)
+    _open(ctx, found.school_id, found.year.id, shared)
     return sections(ctx, [section_id])[section_id]
 
 
@@ -225,6 +264,7 @@ def own_work(ctx: Context) -> list[Work]:
             section.id,
             assignment.class_subject_id is None,
             assignment.class_subject_id if requirement == "optional" else None,
+            assignment.class_subject_id,
         )
         for assignment, section, requirement in found
         if ctx.grants.allows("student.view", access.campus(section.school_id, section.campus_id))
@@ -252,6 +292,66 @@ def class_teachers(
         for section, user in rows
         if user in able[places[section]]
     }
+
+
+def subject_teachers(
+    ctx: Context, section_ids: Collection[UUID], on: date
+) -> dict[tuple[UUID, UUID], str]:
+    """Names of whoever teaches a subject in a section on a day. Keys are section and subject."""
+    row = TeacherAssignment
+    rows = ctx.db.execute(
+        select(row.section_id, row.class_subject_id, row.user_id).where(
+            row.section_id.in_(section_ids),
+            row.class_subject_id.is_not(None),
+            row.starts_on <= on,
+            or_(row.ends_on.is_(None), row.ends_on >= on),
+        )
+    ).all()
+    people = identity.get_users(ctx.db, {user for _, _, user in rows})
+    found: dict[tuple[UUID, UUID], list[str]] = {}
+    for section, subject, user in rows:
+        if subject is None:
+            continue
+        found.setdefault((section, subject), []).append(people[user].full_name)
+    return {key: ", ".join(sorted(names)) for key, names in found.items()}
+
+
+def terms_of(ctx: Context, year_id: UUID) -> list[TermInfo]:
+    query = select(Term).where(Term.year_id == year_id).order_by(Term.starts_on)
+    return [TermInfo(t.id, t.name, t.starts_on, t.ends_on) for t in ctx.db.scalars(query)]
+
+
+def year_classes(ctx: Context, year_id: UUID) -> list[ClassInfo]:
+    row = YearClass
+    query = select(row).where(row.year_id == year_id).order_by(row.position, row.class_name)
+    return [ClassInfo(c.id, c.class_id, c.class_name) for c in ctx.db.scalars(query)]
+
+
+def class_subjects(ctx: Context, year_class_ids: Collection[UUID]) -> list[SubjectInfo]:
+    """Every subject of the classes, also those no longer offered, by name."""
+    row = ClassSubject
+    query = select(row).where(row.year_class_id.in_(year_class_ids)).order_by(row.subject_name)
+    return [
+        SubjectInfo(
+            c.id,
+            c.year_class_id,
+            c.subject_id,
+            c.subject_name,
+            c.requirement == "compulsory",
+            c.status == "active",
+        )
+        for c in ctx.db.scalars(query)
+    ]
+
+
+def combination_subjects(ctx: Context, year_class_ids: Collection[UUID]) -> dict[UUID, set[UUID]]:
+    """Subjects of each combination, also of those no longer offered."""
+    link = CombinationSubject
+    query = select(link).where(link.year_class_id.in_(year_class_ids))
+    found: dict[UUID, set[UUID]] = {}
+    for row in ctx.db.scalars(query):
+        found.setdefault(row.combination_id, set()).add(row.class_subject_id)
+    return found
 
 
 def classes_of(ctx: Context, year: YearInfo) -> list[tuple[UUID, str]]:

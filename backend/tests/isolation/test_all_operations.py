@@ -8,6 +8,7 @@ from uuid import uuid7
 import pytest
 
 from erp.modules.attendance.models import TABLES as ATTENDANCE_TABLES
+from erp.modules.exams.models import TABLES as EXAM_TABLES
 from erp.modules.fees.models import TABLES as FEE_TABLES
 from erp.modules.students.models import TABLES as STUDENT_TABLES
 from tests.factories import (
@@ -18,6 +19,8 @@ from tests.factories import (
     academic_ids,
     attendance_bodies,
     attendance_query,
+    exam_bodies,
+    exam_query,
     fee_bodies,
     onboarding,
     student_bodies,
@@ -41,6 +44,7 @@ LISTS = {
     "getAcademicSuggestions",
     "listOwnTeaching",
     "listOwnRegisters",
+    "listOwnMarkSheets",
 }
 # Changes to the caller's own account or organization, with no way to name another one. Tokens and
 # codes from another customer are covered by test_foreign_tokens.
@@ -121,9 +125,9 @@ def test_every_operation(app, world, pair):
     victim = b.person("teacher", 0, name="Private Victim")
     assignment = victim.browser.get("/me").json()["assignments"][0]["id"]
     theirs = b.academics()
-    record = b.fees(b.attendance(b.student(theirs)))
+    record = b.exams(b.fees(b.attendance(b.student(theirs))))
     mine = a.academics()
-    own = a.fees(a.student(mine, "Own Child"))
+    own = a.exams(a.fees(a.student(mine, "Own Child")))
     foreign = {
         **academic_ids(theirs),
         **record.ids,
@@ -143,6 +147,7 @@ def test_every_operation(app, world, pair):
         **student_bodies(own),
         **attendance_bodies(own),
         **fee_bodies(own),
+        **exam_bodies(own),
         "assignRole": {"role_id": str(a.role("teacher")), "scope_type": "organization"},
     }
     forms = student_files(own)
@@ -189,7 +194,7 @@ def test_every_operation(app, world, pair):
         if path.startswith("/teacher-assignments"):
             foreign["assignment_id"] = theirs.assignment_id
         sent = forms.get(operation) or {"json": json}
-        wanted = attendance_query(operation, theirs)
+        wanted = attendance_query(operation, theirs) or exam_query(operation, record.ids)
         real = attacker.browser.request(
             method, path.format(**foreign) + wanted, headers=KEY, **sent
         )
@@ -225,6 +230,7 @@ def state(org):
                 *STUDENT_TABLES,
                 *ATTENDANCE_TABLES,
                 *FEE_TABLES,
+                *EXAM_TABLES,
             )
         }
 

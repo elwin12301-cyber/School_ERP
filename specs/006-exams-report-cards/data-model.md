@@ -39,7 +39,7 @@ erDiagram
 | plan_exams | plan_id, exam_id, weight | Same year. The weights of a plan add up to 100, checked when saved |
 | exam_parts | plan_exam_id, class_subject_id, name, maximum, pass_mark, position | Maximum above 0. Pass mark not above maximum. Name unique in subject and exam |
 | plan_areas | plan_id, area_id, position | Same school |
-| exam_papers | exam_id, year_class_id, class_subject_id, title, on, starts_at, ends_at, room | Inside the exam's dates. No student has two papers at the same time |
+| exam_timetables (versioned), exam_papers | exam_id, year_class_id, class_subject_id, title, on, starts_at, ends_at, room | Inside the exam's dates. No student has two papers at the same time |
 
 Two optional subjects may be at the same time only if no student of the class takes both. The database rule therefore
 covers compulsory subjects, and the application checks optional ones.
@@ -59,25 +59,26 @@ stateDiagram-v2
   submitted --> [*]: published, no more changes
 ```
 
-### marks
+### exam_marks
 
 | Field | Rules |
 |---|---|
 | exam_id, student_id, exam_part_id | Unique. One mark for each student and part, whatever the section |
 | mark_sheet_id | The sheet it was entered on |
-| state | `mark`, `absent` or `exempt` |
+| state | `mark`, `absent`, `exempt`, or `empty` for a mark that was taken away |
 | value | Required for `mark`, otherwise empty. 0 to the maximum, checked by a database rule |
 | version, entered_by, entered_at | For R10 |
 
-A missing row means "not entered". It is never read as zero.
+A missing row or `empty` means "not entered". It is never read as zero.
 
 ### Other
 
 | Table | Fields | Rules |
 |---|---|---|
 | extra_exam_students | exam_id, student_id, section_id, reason, added_by | Unique for exam and student (R5) |
-| area_grades (versioned) | student_id, year_class_id, period kind and id, area_id, grade | Unique. The grade is one of the scale |
-| student_remarks (versioned) | student_id, year_class_id, period kind and id, text (up to 500 characters) | Unique |
+| exam_mark_changes (add only) | mark_sheet_id, student_id, exam_part_id, action, old, new, note, by, at | Who entered, changed, submitted and returned what |
+| student_assessments (versioned) | student_id, year_class_id, period kind and id, remark (up to 500 characters) | Unique for student and period |
+| area_grades | assessment_id, area_id, grade | One for each area. The grade is one of the scale |
 
 ## Publishing
 
@@ -121,8 +122,8 @@ Always true, checked with the student's marks locked:
 | Requirements | Where |
 |---|---|
 | FR-001 to FR-006 | exams, assessment_plans and their parts, grading_scales |
-| FR-007 to FR-011 | mark_sheets, marks, extra_exam_students |
-| FR-012 | area_grades, student_remarks |
+| FR-007 to FR-011 | mark_sheets, exam_marks, extra_exam_students |
+| FR-012 | student_assessments, area_grades |
 | FR-013 to FR-019 | publications, report_cards. No promotion and no exam eligibility |
 | FR-020, FR-021 | result_corrections, report card revisions |
 | FR-022, FR-036 | No AI and no messages in this feature |

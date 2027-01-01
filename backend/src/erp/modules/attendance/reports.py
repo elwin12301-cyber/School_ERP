@@ -4,6 +4,7 @@ Everything is worked out when shown. A mark counts if its date is a school day f
 and the student has a place there on that date now.
 """
 
+from collections.abc import Collection
 from datetime import date
 from typing import Any
 from uuid import UUID
@@ -166,6 +167,53 @@ def student(ctx: Context, student_id: UUID, year_id: UUID) -> Any:
     return {"student_id": student_id, "year_id": year_id, **totals, "days": found}
 
 
+def _ignored(
+    ctx: Context, year_id: UUID, days: rules.SchoolDays, sections: dict[UUID, SectionInfo]
+) -> list[UUID]:
+    """Few registers fall on days that stopped being school days, so they are left out by name."""
+    rows = ctx.db.execute(
+        select(Register.id, Register.section_id, Register.on).where(Register.year_id == year_id)
+    ).all()
+    return [
+        id_
+        for id_, section_id, on in rows
+        if reach.day_kind(days, sections[section_id], on)[0] != "school_day"
+    ]
+
+
+def totals(
+    ctx: Context, year: academics.YearInfo, student_ids: Collection[UUID], until: date
+) -> dict[UUID, dict[str, Any]]:
+    """Attended and held days from the start of a year. The caller has checked who may see them."""
+    days = reach.school_days(ctx, year)
+    ignored = _ignored(ctx, year.id, days, academics.section_ids(ctx, year.id))
+    query = (
+        select(
+            Mark.student_id,
+            func.sum(case(rules.HALVES, value=Mark.status, else_=0)),
+            func.count(),
+        )
+        .join(Register, Register.id == Mark.register_id)
+        .where(
+            Register.year_id == year.id,
+            Register.on <= until,
+            Mark.student_id.in_(student_ids),
+            students.had_place(Mark.student_id, Register.section_id, Register.on),
+        )
+        .group_by(Mark.student_id)
+    )
+    if ignored:
+        query = query.where(Register.id.not_in(ignored))
+    return {
+        student_id: {
+            "attended": half_days / 2,
+            "held": held,
+            "percent": rules.percentage(half_days, held),
+        }
+        for student_id, half_days, held in ctx.db.execute(query)
+    }
+
+
 def low(ctx: Context, campus_id: UUID, year_id: UUID, class_id: UUID | None = None) -> Any:
     """Present students below the school's limit, lowest first."""
     year = academics.find_year(ctx, year_id)
@@ -185,15 +233,7 @@ def low(ctx: Context, campus_id: UUID, year_id: UUID, class_id: UUID | None = No
     now = min(max(academics.today(ctx), year.starts_on), year.ends_on)
     present = students.present_students(ctx, campus_id, now, list(chosen))
     days = reach.school_days(ctx, year)
-    # Few registers fall on days that stopped being school days, so they are left out by name.
-    rows = ctx.db.execute(
-        select(Register.id, Register.section_id, Register.on).where(Register.year_id == year_id)
-    ).all()
-    ignored = [
-        id_
-        for id_, section_id, on in rows
-        if reach.day_kind(days, everywhere[section_id], on)[0] != "school_day"
-    ]
+    ignored = _ignored(ctx, year_id, days, everywhere)
     attended = func.sum(case(rules.HALVES, value=Mark.status, else_=0))
     query = (
         select(Mark.student_id, attended, func.count())

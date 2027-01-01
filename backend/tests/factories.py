@@ -16,6 +16,7 @@ from erp.modules.academics import models as a
 from erp.modules.access import public as access
 from erp.modules.access.models import Role, RolePermission
 from erp.modules.attendance import models as at
+from erp.modules.exams import models as ex
 from erp.modules.fees import models as fe
 from erp.modules.identity import accounts, cleanup, mail, mfa, passwords, sessions
 from erp.modules.identity.models import Session, TotpCredential, User
@@ -451,6 +452,140 @@ class Org:
         }
         return child
 
+    def exams(self, child: Records) -> Records:
+        """A plan, a submitted sheet with a mark, a published card and a waiting correction."""
+        setup, by = child.setup, child.setup.teacher.id
+        common = {"organization_id": self.id}
+        inside = {**common, "school_id": setup.school_id}
+        label, now = secrets.token_hex(4), clock.now()
+        with tenant_transaction(self.id) as db:
+
+            def add(row: Any) -> UUID:
+                db.add(row)
+                db.flush()
+                return getattr(row, "id", None)  # type: ignore[return-value]
+
+            year_class = db.get_one(a.Section, setup.section_id).year_class_id
+            of_class = {**common, "year_class_id": year_class}
+            scales = {}
+            for kind in ("scholastic", "co_scholastic"):
+                scale = add(ex.GradingScale(**inside, name=f"Scale {label}", kind=kind))
+                scales[kind] = scale
+                for position, (grade, start) in enumerate((("A", 50), ("B", 0))):
+                    band = {"scale_id": scale, "position": position, "grade": grade}
+                    add(ex.GradeBand(**inside, **band, from_percent=start))
+            area = add(ex.CoScholasticArea(**inside, name=f"Area {label}"))
+            dates = {"starts_on": setup.first, "ends_on": setup.first + timedelta(days=9)}
+            exam = add(
+                ex.Exam(
+                    **inside, **dates, year_id=setup.year_id, term_id=setup.term_id,
+                    name=f"Exam {label}", position=1,
+                )
+            )  # fmt: skip
+            if db.get(ex.AssessmentPlan, year_class) is None:
+                add(
+                    ex.AssessmentPlan(
+                        **inside, year_class_id=year_class, year_id=setup.year_id,
+                        scale_id=scales["scholastic"], area_scale_id=scales["co_scholastic"],
+                        pass_percent=3300, decimals=0,
+                    )
+                )  # fmt: skip
+                subject = {"class_subject_id": setup.class_subject_id, "position": 0}
+                add(ex.PlanSubject(**of_class, **subject, counted=True))
+            weighed = {"exam_id": exam, "weight": 10000, "year_id": setup.year_id}
+            add(ex.PlanExam(**of_class, **weighed))
+            add(ex.PlanArea(**of_class, school_id=setup.school_id, area_id=area, position=0))
+            marked = {**common, "exam_id": exam, "class_subject_id": setup.class_subject_id}
+            part = add(
+                ex.ExamPart(
+                    **marked, year_class_id=year_class, name="Theory", maximum=10000, position=0
+                )
+            )
+            add(ex.ExamPapers(**of_class, exam_id=exam))
+            times = {"on": setup.first, "starts_at": "09:00", "ends_at": "10:00"}
+            add(ex.ExamPaper(**marked, **times, year_class_id=year_class))
+            sheet = add(
+                ex.MarkSheet(
+                    **marked, year_class_id=year_class, section_id=setup.section_id,
+                    status="submitted", submitted_by=by, submitted_at=now,
+                )
+            )  # fmt: skip
+            person = {"student_id": child.student}
+            value = {"state": "mark", "value": 4500, "entered_by": by, "entered_at": now}
+            add(ex.ExamMark(**marked, **person, **value, exam_part_id=part, mark_sheet_id=sheet))
+            add(
+                ex.MarkChange(
+                    **common, **person, mark_sheet_id=sheet, part="Theory", action="entered",
+                    new="45", by=by, at=now,
+                )
+            )  # fmt: skip
+            period = {"kind": "exam", "period_id": exam}
+            assessment = add(
+                ex.StudentAssessment(**of_class, **person, **period, remark="Private remark")
+            )
+            graded = {"assessment_id": assessment, "area_id": area, "grade": "A"}
+            add(ex.AreaGrade(**inside, **graded))
+            subject = str(setup.class_subject_id)
+            found = {"id": str(part), "name": "Theory", "maximum": 10000, "pass_mark": None}
+            kept = {
+                "kind": "exam", "pass_percent": 3300, "decimals": 0, "ranks": False,
+                "bands": [{"grade": "A", "from_percent": 50}, {"grade": "B", "from_percent": 0}],
+                "subjects": [{"id": subject, "name": "Subject", "counted": True}],
+                "exams": [{"id": str(exam), "name": "Exam", "weight": 10000,
+                           "subjects": {subject: [found]}}],
+                "areas": [{"id": str(area), "name": "Area"}], "area_grades": ["A", "B"],
+                "card": dict.fromkeys(
+                    ("marks", "grades", "attendance", "areas", "remarks", "ranks"), True
+                ),
+                "scale_ids": [],
+                "students": {str(child.student): {"takes": [subject], "applies": [str(exam)]}},
+            }  # fmt: skip
+            publication = add(
+                ex.Publication(
+                    **inside, **period, campus_id=setup.campus_id, year_id=setup.year_id,
+                    year_class_id=year_class, section_id=setup.section_id, exam_id=exam,
+                    period_name="Exam", exam_ids=[exam], scale_ids=list(scales.values()),
+                    rules=kept, published_by=by,
+                )
+            )  # fmt: skip
+            content = {
+                "school_name": "School", "campus_name": "Campus", "year_name": "Year",
+                "period_name": "Exam", "full_name": "Private Child", "admission_number": "1",
+                "class_name": "Class", "section_name": "A", "roll_number": None,
+                "subjects": [], "percent": 45, "grade": "B", "passed": True, "rank": None,
+                "attendance": None, "remark": "Private remark", "left_out": [],
+                "areas": [{"area_id": str(area), "name": "Area", "grade": "A"}],
+            }  # fmt: skip
+            card = add(
+                ex.ReportCard(
+                    **common, **person, **period, publication_id=publication, revision=1,
+                    content=content,
+                )
+            )  # fmt: skip
+            correction = add(
+                ex.ResultCorrection(
+                    **inside, **person, campus_id=setup.campus_id, report_card_id=card,
+                    kind="remark", target=f"remark:exam:{exam}", what="Remark",
+                    old="Private remark", new="Better", reason="Private reason", asked_by=by,
+                    details={"kind": "exam", "period_id": str(exam)},
+                )
+            )  # fmt: skip
+            if db.get(ex.ExamSettings, setup.school_id) is None:
+                options = {"ranks": False, "areas_required": False, "remarks_required": False}
+                add(ex.ExamSettings(**inside, **options, card=kept["card"]))
+        child.ids |= {
+            "exam_id": exam,
+            "grading_scale_id": scales["scholastic"],
+            "area_id": area,
+            "class_subject_id": setup.class_subject_id,
+            "part_id": part,
+            "sheet_id": sheet,
+            "publication_id": publication,
+            "report_card_id": card,
+            "correction_id": correction,
+        }
+        return child
+
     def events(self, action: str | None = None) -> list[Any]:
         with tenant_transaction(self.id) as db:
             rows = db.execute(text("SELECT * FROM audit_events ORDER BY occurred_at, id")).all()
@@ -668,6 +803,65 @@ def fee_bodies(own: Records) -> dict[str, Any]:
     }
 
 
+def exam_bodies(own: Records) -> dict[str, Any]:
+    """A valid body for every exam operation that takes one, using the caller's own items."""
+    v, ids = {"version": 1}, {k: str(i) for k, i in own.ids.items()}
+    first, year = str(own.setup.first), str(own.setup.year_id)
+    period = {"kind": "exam", "period_id": ids["exam_id"]}
+    band = {"grade": "A", "from_percent": 0, "description": None}
+    subject = {"class_subject_id": ids["class_subject_id"]}
+    parts = [{"name": "Theory", "maximum": 100}]
+    exam = {"exam_id": ids["exam_id"], "weight": 100, "subjects": [{**subject, "parts": parts}]}
+    times = {"on": first, "starts_at": "09:00", "ends_at": "10:00"}
+    student = {"student_id": ids["student_id"], "version": 0}
+    return {
+        "updateExamSettings": {**v, "ranks": True},
+        "createGradingScale": {"name": "Taken over", "kind": "scholastic", "bands": [band]},
+        "updateGradingScale": {**v, "name": "Taken over"},
+        "createCoScholasticArea": {"name": "Taken over"},
+        "updateCoScholasticArea": {**v, "name": "Taken over"},
+        "createExam": {"name": "Taken over", "starts_on": first, "ends_on": first},
+        "updateExam": {**v, "name": "Taken over"},
+        "saveAssessmentPlan": {
+            **v,
+            "scale_id": ids["grading_scale_id"],
+            "pass_percent": 33,
+            "decimals": 0,
+            "subjects": [{**subject, "counted": True}],
+            "exams": [exam],
+        },
+        "copyAssessmentPlan": {"to_year_id": year, "to_class_ids": [str(own.setup.class_id)]},
+        "saveExamPapers": {**v, "papers": [{**subject, **times}]},
+        "saveMarks": {"students": [{**student, "marks": []}]},
+        "submitMarkSheet": v,
+        "returnMarkSheet": {**v, "note": "taking over"},
+        "addExtraExamStudent": {
+            "student_id": ids["student_id"],
+            "section_id": str(own.setup.section_id),
+            "reason": "taking over",
+        },
+        "saveAssessments": {**period, "students": [{**student, "remark": "Taken over"}]},
+        "publishResults": {**period, "digest": "x"},
+        "askCorrection": {"kind": "remark", "remark": "Taken over", "reason": "taking over"},
+        "decideCorrection": {**v, "approve": True},
+    }
+
+
+def exam_query(operation: str, ids: dict[str, Any]) -> str:
+    """The part of an address that an exam operation cannot do without."""
+    if operation == "getExamProgress":
+        return f"?exam_id={ids['exam_id']}"
+    if operation in (
+        "getAssessments",
+        "previewResults",
+        "getResultSheet",
+        "downloadResultSheet",
+        "listReportCards",
+    ):
+        return f"?kind=exam&period_id={ids['exam_id']}"
+    return ""
+
+
 KEY = {"Idempotency-Key": "an-identifier-for-tests"}
 
 
@@ -724,6 +918,8 @@ __all__ = [
     "attendance_bodies",
     "attendance_query",
     "code",
+    "exam_bodies",
+    "exam_query",
     "fee_bodies",
     "onboarding",
     "set_organization",

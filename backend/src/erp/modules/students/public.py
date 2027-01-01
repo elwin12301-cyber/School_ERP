@@ -1,4 +1,4 @@
-"""What attendance may use from student records.
+"""What other modules may use from student records.
 
 Whoever sees a name here may see that student in feature 003. The rules stay in `visibility`.
 """
@@ -17,7 +17,13 @@ from erp.modules.academics.public import SectionInfo
 from erp.modules.access import public as access
 from erp.modules.students import describe, rules, visibility
 from erp.modules.students.files import SPREADSHEET, download
-from erp.modules.students.models import Admission, Enrolment, Student
+from erp.modules.students.models import (
+    Admission,
+    ChosenSubject,
+    Enrolment,
+    Student,
+    SubjectChoice,
+)
 from erp.modules.students.visibility import Seen, change, many, record, see
 
 __all__ = [
@@ -26,6 +32,7 @@ __all__ = [
     "Seen",
     "Stay",
     "change",
+    "chosen_subjects",
     "contacts_of",
     "download",
     "had_place",
@@ -33,6 +40,7 @@ __all__ = [
     "lock",
     "main_contacts",
     "many",
+    "named",
     "people_of",
     "place_of",
     "present_students",
@@ -63,6 +71,7 @@ class Person:
     name: str
     photo: str | None
     contacts: bool
+    number: str = ""  # of the admission
 
 
 def stays(ctx: Context, section_ids: Collection[UUID], first: date, last: date) -> list[Stay]:
@@ -102,6 +111,51 @@ def people_of(ctx: Context, section: SectionInfo, found: Collection[Stay]) -> di
         )
         for s in ordered
     }
+
+
+def named(ctx: Context, section: SectionInfo, student_ids: Collection[UUID]) -> dict[UUID, Person]:
+    """Those of the students whom the person may see, as they were known in the section's year."""
+    if not student_ids:
+        return {}
+    scope = access.campus(section.school_id, section.campus_id)
+    if ctx.grants.allows("student.view_all", scope):
+        rows = ctx.db.execute(
+            select(Student, Admission)
+            .join(Enrolment, Enrolment.student_id == Student.id)
+            .join(Admission, Admission.id == Enrolment.admission_id)
+            .where(Student.id.in_(student_ids), Enrolment.year_id == section.year.id)
+            .order_by(Enrolment.starts_on)
+        ).all()
+        latest = {student.id: (student, admission) for student, admission in rows}
+        seen = visibility.rights(ctx, list(latest.values()))
+    else:
+        seen = list(visibility.many(ctx, student_ids).values())
+    ordered = sorted(seen, key=lambda s: rules.search_form(s.name))
+    return {
+        s.student.id: Person(s.student.id, s.name, None, s.contacts, s.admission.number)
+        for s in ordered
+    }
+
+
+def chosen_subjects(
+    ctx: Context, year_class_ids: Collection[UUID], student_ids: Collection[UUID]
+) -> dict[tuple[UUID, UUID], set[UUID]]:
+    """What students take besides the compulsory subjects. Keys are class and student."""
+    row = SubjectChoice
+    choices = ctx.db.scalars(
+        select(row).where(row.year_class_id.in_(year_class_ids), row.student_id.in_(student_ids))
+    ).all()
+    combined = academics.combination_subjects(ctx, year_class_ids)
+    found = {
+        c.id: set(combined.get(c.combination_id, ())) if c.combination_id else set()
+        for c in choices
+    }
+    chosen = select(ChosenSubject.choice_id, ChosenSubject.class_subject_id).where(
+        ChosenSubject.choice_id.in_(found)
+    )
+    for choice_id, subject_id in ctx.db.execute(chosen):
+        found[choice_id].add(subject_id)
+    return {(c.year_class_id, c.student_id): found[c.id] for c in choices}
 
 
 def main_contacts(ctx: Context, people: Collection[Person]) -> dict[UUID, dict[str, Any]]:

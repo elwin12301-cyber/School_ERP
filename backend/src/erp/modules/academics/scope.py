@@ -45,14 +45,18 @@ def require_active_school(ctx: Context, school_id: UUID) -> None:
         raise conflict("school_suspended")
 
 
-def lock(ctx: Context, school_id: UUID) -> None:
+def lock(ctx: Context, school_id: UUID, *, shared: bool = False) -> None:
     """One academic change at a time in a school, until the transaction ends.
 
     Without it, a change could be saved in a year that closes at the same moment, or a renamed class
     could miss a year being created.
+
+    Work that only needs the setup to stay as it is takes a shared lock. Any number of people can
+    hold it together, but no academic change happens meanwhile.
     """
+    kind = "pg_advisory_xact_lock_shared" if shared else "pg_advisory_xact_lock"
     ctx.db.execute(
-        text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+        text(f"SELECT {kind}(hashtextextended(:k, 0))"),
         {"k": f"academics:{school_id}"},
     )
     ctx.db.expire_all()  # read again whatever was read before waiting

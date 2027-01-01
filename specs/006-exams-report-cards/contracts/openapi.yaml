@@ -516,7 +516,7 @@ paths:
       summary: Students and marks
       tags:
       - Marks
-      x-permission: mark.enter
+      x-permission: result.view
       parameters:
       - name: exam_id
         in: path
@@ -1968,6 +1968,8 @@ components:
           - mark
           - absent
           - exempt
+          - empty
+          description: empty takes a mark away
         value:
           type:
           - integer
@@ -2104,6 +2106,7 @@ components:
           - changed
           - above_maximum
           - not_listed
+          - published
         part_id:
           type:
           - string
@@ -2390,6 +2393,9 @@ components:
     PartResult:
       type: object
       properties:
+        part_id:
+          type: string
+          format: uuid
         name:
           type: string
         maximum:
@@ -2406,7 +2412,10 @@ components:
           - mark
           - absent
           - exempt
+          - missing
+          description: missing appears only in a preview
       required:
+      - part_id
       - name
       - maximum
       - obtained
@@ -2469,6 +2478,9 @@ components:
     AreaResult:
       type: object
       properties:
+        area_id:
+          type: string
+          format: uuid
         name:
           type: string
         grade:
@@ -2476,6 +2488,7 @@ components:
           - string
           - 'null'
       required:
+      - area_id
       - name
       - grade
     Attendance:

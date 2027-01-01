@@ -32,6 +32,11 @@ FEES = {
     f"fee.{name}"
     for name in ("view", "settings", "charge", "collect", "request", "approve", "export")
 }
+EXAMS = {
+    *(f"exam.{name}" for name in ("view", "settings", "schedule")),
+    *("mark.enter", "mark.enter_all"),
+    *(f"result.{x}" for x in ("view", "view_all", "publish", "correct", "approve", "export")),
+}
 NEW = {
     "academic.view",
     "academic.manage",
@@ -51,6 +56,7 @@ def migrations(monkeypatch):
         "0010_student_permissions",
         "0013_attendance_permissions",
         "0015_fee_permissions",
+        "0018_exam_permissions",
     ):
         path = ROOT / "migrations" / "versions" / f"{name}.py"
         spec = importlib.util.spec_from_file_location(name, path)
@@ -83,13 +89,13 @@ def test_standard_roles_grow_and_custom_roles_do_not(world, migrations):
         for table, column in (("role_permissions", "permission_code"), ("permissions", "code")):
             db.execute(
                 text(f"DELETE FROM {table} WHERE {column} = ANY(:c)"),
-                {"c": list(NEW | STUDENTS | ATTENDANCE | FEES)},
+                {"c": list(NEW | STUDENTS | ATTENDANCE | FEES | EXAMS)},
             )
         for table in ("roles", "role_permissions"):
             db.execute(text(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY"))
         before = codes(db, org.id)
         assert not any(
-            (NEW | STUDENTS | ATTENDANCE | FEES) & granted for granted in before.values()
+            (NEW | STUDENTS | ATTENDANCE | FEES | EXAMS) & granted for granted in before.values()
         )
 
         with Operations.context(MigrationContext.configure(db)):
@@ -173,6 +179,19 @@ def test_the_fee_permissions_match_the_contract():
     assert not any(held.values())
 
 
+def test_the_exam_permissions_match_the_contract():
+    path = Path(get_specs()) / "006-exams-report-cards" / "contracts" / "permissions.md"
+    documented = set(re.findall(r"^\| `([a-z]+\.[a-z_]+)`", path.read_text("utf-8"), re.M))
+    assert documented == EXAMS
+    held = {key: EXAMS & set(granted) for key, (_, granted) in STANDARD_ROLES.items()}
+    assert held.pop("organization_administrator") == EXAMS
+    assert held.pop("school_administrator") == EXAMS - {"result.publish", "result.approve"}
+    results = {x for x in EXAMS if x.startswith("result.")}
+    assert held.pop("principal") == results | {"exam.view", "exam.schedule"}
+    assert held.pop("teacher") == {"exam.view", "mark.enter", "result.view", "result.correct"}
+    assert not any(held.values())
+
+
 def get_specs() -> str:
     import os
 
@@ -187,5 +206,6 @@ def test_a_refused_role_names_what_is_missing(world):
     answer = actor.browser.post(f"/users/{teacher.id}/assignments", json=body)
     assert answer.status_code == 403
     assert answer.json()["fields"] == {
-        "missing_permissions": "academic.view, attendance.mark, attendance.view, student.view"
+        "missing_permissions": "academic.view, attendance.mark, attendance.view, exam.view, "
+        "mark.enter, result.correct, result.view, student.view"
     }
