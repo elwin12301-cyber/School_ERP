@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
-import { addStaff, addStudents, chargeClass, readyFees, call, day, expect, mfaCode, must, readySchool, signIn, site, test } from "./support";
+import { addStaff, addStudents, chargeClass, fillMarks, publish, readyExams, readyFees, readyPlan, call, day, expect, mfaCode, must, readySchool, signIn, site, test } from "./support";
 
 async function checkScreen(page: Page, name: string) {
   await expect(page.getByText("Loading", { exact: true })).toHaveCount(0);
@@ -410,6 +410,67 @@ test("fee screens", async ({ page, customer }) => {
     [one, "Cheque result"],
     [one, /^Ask to cancel/],
     [one, "Record a call"],
+  ];
+  for (const [path, button] of dialogs) {
+    await page.goto(site(customer.slug) + path);
+    await page.getByRole("button", { name: button }).first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await checkScreen(page, `${path} ${button}`);
+  }
+});
+
+test("exam screens", async ({ page, customer }) => {
+  test.setTimeout(400_000);
+  await signIn(page, customer.slug, customer.admin);
+  const ready = await readySchool(page);
+  const [child] = await addStudents(page, ready.section, ["கவிதா குமார்", "मीरा शर्मा", "فاطمہ خان"]);
+  for (const path of ["/exams", "/exams/setup", "/exams/timetable"]) {
+    await page.goto(site(customer.slug) + path);
+    await checkScreen(page, `${path}, empty`);
+  }
+  await page.goto(site(customer.slug));
+  const scene = await readyExams(page, ready);
+  const subjects = await readyPlan(page, ready, scene);
+  const me = await must(page, "GET", "/me");
+  for (const class_subject_id of [null, subjects[0]?.id]) {
+    await must(page, "POST", `/sections/${ready.section.id}/teachers`, { user_id: me.user?.id ?? me.id, starts_on: day(-60), class_subject_id });
+  }
+  const papers = subjects.map((s, i) => ({ class_subject_id: s.id, on: day(10 + i), starts_at: "09:00", ends_at: "12:00", room: "Hall", title: null }));
+  await must(page, "PUT", `/exams/${scene.annual.id}/timetable/${ready.item.id}`, { version: 0, papers });
+  const section = `/exams/sections/${ready.section.id}`;
+  const half = `${section}/exam/${scene.half.id}`;
+  const sheet = `/exams/${scene.half.id}/sections/${ready.section.id}/subjects/${subjects[0]?.id}`;
+  const see = async (paths: string[], when: string) => {
+    for (const path of paths) {
+      await page.goto(site(customer.slug) + path);
+      await checkScreen(page, `${path}, ${when}`);
+    }
+  };
+  await see([sheet, `${half}/preview`, `${half}/remarks`], "before marks");
+  await page.goto(site(customer.slug) + sheet);
+  await page.getByRole("textbox").first().fill("999");
+  await checkScreen(page, "a mark above the maximum");
+  await page.goto("about:blank");
+  await page.goto(site(customer.slug));
+  await fillMarks(page, ready.section.id, scene.half.id, subjects, [[80, 75], [45, 20], [null, 60]]);
+  await see([sheet, `${half}/preview`, "/exams/progress"], "submitted");
+  await page.goto(site(customer.slug));
+  const [card] = await publish(page, ready.section.id, scene.half.id);
+  const part = card.content.subjects[0].exams[0].parts[0];
+  await must(page, "POST", `/report-cards/${card.id}/corrections`, { kind: "mark", part_id: part.part_id, state: "absent", value: null, reason: "Mixed up" }, { "Idempotency-Key": crypto.randomUUID() });
+  await see(["/exams", "/exams/setup", `/exams/plans/${ready.year.id}/${ready.item.id}`, "/exams/progress", "/exams/corrections",
+    `/exams/timetable?exam=${scene.annual.id}`, section, `${half}/preview`, `${half}/remarks`, `${half}/cards`, `${half}/results`,
+    `/exams/students/${child?.id}`, `/exams/cards/${card.id}`, `/students/${child?.id}`], "published");
+  const dialogs: [string, string | RegExp][] = [
+    ["/exams/setup", "Add grades"],
+    ["/exams/setup", "Edit Main"],
+    ["/exams/setup", "Add exam"],
+    ["/exams/setup", "Edit Annual"],
+    ["/exams/setup", "Remove Annual"],
+    ["/exams/setup", "Add area"],
+    [`/exams/plans/${ready.year.id}/${ready.item.id}`, "Copy to other classes"],
+    [`/exams/timetable?exam=${scene.annual.id}`, "Edit papers of Class 8"],
+    [`${half}/results`, /^Correct a result of/],
   ];
   for (const [path, button] of dialogs) {
     await page.goto(site(customer.slug) + path);

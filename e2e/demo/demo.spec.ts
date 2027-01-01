@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { addCustomer, call, day, expect, mailLink, must, mfaCode, PASSWORD, signIn, site, test } from "../tests/support";
+import { addCustomer, call, day, expect, fillMarks, mailLink, must, mfaCode, PASSWORD, publish, signIn, site, test } from "../tests/support";
 
 // Creates one demonstration customer. Every name is invented. Never add real students.
 const FIRST = "Aarav Ananya Bhavya Charan Deepa Divya Farhan Gauri Harini Imran Jaya Karthik Kavya Lakshmi Manoj Meera Nikhil Nila Omkar Pooja Rahul Riya Sanjay Tara".split(" ");
@@ -16,7 +16,7 @@ async function join(page: Page, slug: string, person: { email: string }) {
 }
 
 test("create a demonstration school", async ({ platform, page }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(600_000);
   // A second demonstration needs another address: DEMO=demo2 npm run demo
   const slug = process.env.DEMO ?? "demo";
   const customer = await addCustomer(platform, slug, "Sunrise Trust (demo)", "Sunrise School");
@@ -136,5 +136,61 @@ test("create a demonstration school", async ({ platform, page }) => {
     kind: "concession", concession_kind_id: kind.id, percent: 50, later_charges: false,
     charge_ids: dues.map((d: { charge_id: string }) => d.charge_id), reason: "Won the district competition",
   }, { "Idempotency-Key": crypto.randomUUID() });
-  console.log(`\nDEMO ${site(slug)}\nADMIN demo.admin\nTEACHER demo.teacher\nACCOUNTANT demo.accountant (authenticator key ${secret})\nPASSWORD ${PASSWORD}\n`);
+  // Exams: one is published, one waits for the principal in Class 8 A, and the teacher can enter marks for a third.
+  const principal = await add("demo.principal", "Revathi Nair", "Principal", { scope_type: "school", school_id: school.id });
+  const { secret: principalKey } = await must(principal.page, "POST", "/me/mfa/enrol");
+  await must(principal.page, "POST", "/me/mfa/confirm", { code: mfaCode(principalKey) });
+  const grades = (name: string, kind: string, bands: [string, number][]) =>
+    must(page, "POST", `${url}/grading-scales`, { name, kind, bands: bands.map(([grade, from_percent]) => ({ grade, from_percent, description: null })) });
+  const scale = await grades("Example grades", "scholastic", [["A1", 91], ["A2", 81], ["B1", 71], ["B2", 61], ["C1", 51], ["C2", 41], ["D", 33], ["E", 0]]);
+  const areaScale = await grades("Example grades for areas", "co_scholastic", [["A", 0], ["B", 0], ["C", 0]]);
+  const areas: { id: string }[] = [];
+  for (const name of ["Discipline", "Art education"]) areas.push(await must(page, "POST", `${url}/co-scholastic-areas`, { name }));
+  const exams = [];
+  for (const [name, from, to, term] of [["Unit test 1", -150, -147, 0], ["Half-yearly", -80, -70, 0], ["Unit test 2", -20, -17, 1], ["Annual", 60, 70, 1]] as const) {
+    exams.push(await must(page, "POST", `/academic-years/${year.id}/exams`, { name, starts_on: day(from), ends_on: day(to), term_id: year.terms[term].id }));
+  }
+  const inYear: { class_id: string; subjects: { id: string; name: string; requirement: string }[] }[] = await must(page, "GET", `/academic-years/${year.id}/classes`);
+  for (const [c, item] of inYear.entries()) {
+    const taught = item.subjects.filter((s) => s.requirement === "compulsory");
+    await must(page, "PUT", `/academic-years/${year.id}/assessment-plans/${item.class_id}`, {
+      version: 0, scale_id: scale.id, area_scale_id: areaScale.id, area_ids: areas.map((a) => a.id), pass_percent: 33, decimals: 0,
+      subjects: item.subjects.map((s) => ({ class_subject_id: s.id, counted: s.requirement === "compulsory" })),
+      exams: exams.map((exam, i) => ({
+        exam_id: exam.id, weight: [10, 30, 10, 50][i],
+        subjects: taught.map((s) => ({
+          class_subject_id: s.id,
+          parts: i % 2 === 0 ? [{ name: "Theory", maximum: 2_500, pass_mark: null }]
+            : s.name === "Science" ? [{ name: "Theory", maximum: 8_000, pass_mark: 2_600 }, { name: "Practical", maximum: 2_000, pass_mark: null }]
+              : [{ name: "Theory", maximum: 10_000, pass_mark: null }],
+        })),
+      })),
+    });
+    const marks = (section: number, exam: number) => Array.from({ length: 8 }, (_, i) =>
+      taught.map((_, n) => (i === 6 && n === exam ? null : i === 3 && n === 1 ? 28 : 44 + ((i * 17 + n * 11 + section * 5 + exam * 7) % 52))));
+    for (const n of [c * 2, c * 2 + 1]) {
+      const section = sections[n].id;
+      for (const e of [0, 1]) {
+        await fillMarks(page, section, exams[e].id, taught, marks(n, e));
+        const { students } = await must(page, "GET", `/sections/${section}/assessments?kind=exam&period_id=${exams[e].id}`);
+        await must(page, "PUT", `/sections/${section}/assessments`, {
+          kind: "exam", period_id: exams[e].id,
+          students: students.map((s: { student_id: string }, i: number) => ({
+            student_id: s.student_id, version: 0, grades: areas.map((a, k) => ({ area_id: a.id, grade: "AAB"[(i + k) % 3] })),
+            remark: ["Works with care.", "Takes part well in class.", "Should practise reading every day."][i % 3],
+          })),
+        });
+        if (e === 0 || n !== 4) await publish(page, section, exams[e].id);
+      }
+      if (c === 2) {
+        const maths = taught.find((s) => s.name === "Mathematics")?.id;
+        await must(page, "POST", `/sections/${section}/teachers`, { user_id: teacher.id, starts_on: day(-30), class_subject_id: maths });
+        await fillMarks(page, section, exams[2].id, taught.filter((s) => s.id !== maths), marks(n, 2));
+      }
+    }
+    await must(page, "PUT", `/exams/${exams[3].id}/timetable/${item.class_id}`, {
+      version: 0, papers: taught.map((s, i) => ({ class_subject_id: s.id, on: day(60 + i * 2), starts_at: "09:30", ends_at: "12:30", room: null, title: null })),
+    });
+  }
+  console.log(`\nDEMO ${site(slug)}\nADMIN demo.admin\nTEACHER demo.teacher\nACCOUNTANT demo.accountant (authenticator key ${secret})\nPRINCIPAL demo.principal (authenticator key ${principalKey})\nPASSWORD ${PASSWORD}\n`);
 });

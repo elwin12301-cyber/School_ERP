@@ -1,6 +1,6 @@
 # Validation Guide: Exams and Report Cards
 
-**Status**: Not built yet. This is how the finished feature will be checked.
+**Status**: Built. Results are in [validation](reviews/validation.md).
 
 ## Prerequisites and start
 

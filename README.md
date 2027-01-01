@@ -1,6 +1,6 @@
 # School ERP
 
-A multi-tenant ERP for Indian schools. Five features are in place:
+A multi-tenant ERP for Indian schools. Six features are in place:
 
 | Feature | What it offers | Documents |
 |---|---|---|
@@ -9,6 +9,7 @@ A multi-tenant ERP for Indian schools. Five features are in place:
 | 003 Student records | Students, guardians, places in classes, search, import from Excel, promotion, leaving and transfer, documents, consents and houses | [Specification](specs/003-student-records/spec.md), [plan](specs/003-student-records/plan.md), [API](specs/003-student-records/contracts/openapi.yaml), [reviews](specs/003-student-records/reviews/) |
 | 004 Student attendance | Marking on a phone, school days, absences, corrections, leave, monthly registers and percentages | [Specification](specs/004-student-attendance/spec.md), [plan](specs/004-student-attendance/plan.md), [API](specs/004-student-attendance/contracts/openapi.yaml), [reviews](specs/004-student-attendance/reviews/) |
 | 005 Fees | Fee plans, charging, collecting with receipts, overdue fees, concessions, corrections, closing the day and reports | [Specification](specs/005-fees/spec.md), [plan](specs/005-fees/plan.md), [API](specs/005-fees/contracts/openapi.yaml), [reviews](specs/005-fees/reviews/) |
+| 006 Exams and report cards | Exams and plans of each class, grades, marks, checking and publishing, report cards, corrections, remarks, timetable and result sheets | [Specification](specs/006-exams-report-cards/spec.md), [plan](specs/006-exams-report-cards/plan.md), [API](specs/006-exams-report-cards/contracts/openapi.yaml), [reviews](specs/006-exams-report-cards/reviews/) |
 
 Every change follows the [constitution](.specify/memory/constitution.md).
 
@@ -46,6 +47,7 @@ use "Onboard a customer". Invitation emails arrive at <http://localhost:8025>.
 | Time student search and import | `docker compose exec api python -m tests.load.student_timing` |
 | Time attendance | `docker compose exec api python -m tests.load.attendance_timing` |
 | Time fees | `docker compose exec api python -m tests.load.fee_timing` |
+| Time exams | `docker compose exec api python -m tests.load.exam_timing` |
 | Create a demonstration school | `npm --prefix e2e run demo` (set `DEMO` for another address) |
 | Fill in the login of demonstration schools | set `ERP_DEMO_SLUGS`, `ERP_DEMO_USERNAME` and `ERP_DEMO_PASSWORD` in `.env`, then `docker compose up -d api` |
 | Create a migration | `docker compose exec api alembic revision -m "what changes"` |
@@ -127,6 +129,25 @@ class", which shows what will happen before anything is saved.
 - `erp migrate` gives the new permissions to the standard roles. Custom roles do not change.
 - **Accountants must set up two-step verification at their next sign-in.** So must anyone whose custom role can charge,
   collect, approve or download fees.
+
+## Exams and report cards
+
+Open "Exams", then "Exam setup". Add the grades, the exams of the year, and the plan of each class: what each exam is out
+of, and how much it counts. A finished plan can be copied to other classes.
+
+- Subject teachers enter and submit marks. Class teachers add grades without marks, and remarks.
+- **The principal checks and publishes.** So can an organization administrator. Teachers and school
+  administrators cannot publish.
+- **Publishing is final.** A mistake is changed by a correction that a second person approves. Then a revised report
+  card is issued, and the earlier one is kept.
+- The suggested grades are examples. Enter the marks, pass marks and grades that your board and state require.
+- Absent counts as 0. Exempt is left out. Grace marks and "best of" rules are not supported.
+- The system does not promote or hold back anyone, and does not send results to families.
+
+### When updating a system that already has customers
+
+- `erp migrate` gives the new permissions to the standard roles. Custom roles do not change.
+- Before the first exam, assign each subject to a teacher in academic setup. Teachers see only their own mark sheets.
 
 ## Platform administrator accounts
 

@@ -222,3 +222,61 @@ export async function readyFees(page: Page, ready: Awaited<ReturnType<typeof rea
 
 export const chargeClass = (page: Page, ready: Awaited<ReturnType<typeof readySchool>>) =>
   must(page, "POST", `/campuses/${ready.section.campus_id}/fee-charges`, { year_id: ready.year.id, class_id: ready.item.id });
+
+/** Grades and two exams of the year, without a plan. The first exam is over. */
+export async function readyExams(page: Page, ready: Awaited<ReturnType<typeof readySchool>>) {
+  const url = `/schools/${ready.school.id}`;
+  const bands = [["A", 75], ["B", 50], ["C", 33], ["E", 0]].map(([grade, from_percent]) => ({ grade, from_percent, description: null }));
+  const scale = await must(page, "POST", `${url}/grading-scales`, { name: "Main", kind: "scholastic", bands });
+  const areaScale = await must(page, "POST", `${url}/grading-scales`, {
+    name: "Areas", kind: "co_scholastic", bands: ["Good", "Fair"].map((grade) => ({ grade, from_percent: 0, description: null })),
+  });
+  const area = await must(page, "POST", `${url}/co-scholastic-areas`, { name: "Discipline" });
+  const exam = (name: string, from: number, to: number) =>
+    must(page, "POST", `/academic-years/${ready.year.id}/exams`, { name, starts_on: day(from), ends_on: day(to), term_id: null });
+  return { scale, areaScale, area, half: await exam("Half-yearly", -30, -20), annual: await exam("Annual", 10, 20) };
+}
+
+type Scene = Awaited<ReturnType<typeof readyExams>>;
+
+/** English out of 100, and Mathematics as theory and practical. Half-yearly counts 40%. */
+export async function readyPlan(page: Page, ready: Awaited<ReturnType<typeof readySchool>>, scene: Scene) {
+  const classes = await must(page, "GET", `/academic-years/${ready.year.id}/classes`);
+  const subjects: { id: string; name: string }[] = classes[0].subjects;
+  const parts = (name: string) =>
+    name === "English" ? [{ name: "Theory", maximum: 10_000, pass_mark: null }]
+      : [{ name: "Theory", maximum: 8_000, pass_mark: 2_600 }, { name: "Practical", maximum: 2_000, pass_mark: null }];
+  await must(page, "PUT", `/academic-years/${ready.year.id}/assessment-plans/${ready.item.id}`, {
+    version: 0, scale_id: scene.scale.id, area_scale_id: scene.areaScale.id, area_ids: [scene.area.id], pass_percent: 33, decimals: 0,
+    subjects: subjects.map((s) => ({ class_subject_id: s.id, counted: true })),
+    exams: [[scene.half, 40], [scene.annual, 60]].map(([exam, weight]) => ({
+      exam_id: exam.id, weight, subjects: subjects.map((s) => ({ class_subject_id: s.id, parts: parts(s.name) })),
+    })),
+  });
+  return subjects;
+}
+
+/** Enters and submits marks for every subject of one exam, given in the order of the list. */
+export async function fillMarks(page: Page, sectionId: string, examId: string, subjects: { id: string }[], given: (number | null)[][]) {
+  for (const [n, subject] of subjects.entries()) {
+    const url = `/exams/${examId}/sections/${sectionId}/subjects/${subject.id}/marks`;
+    const sheet = await must(page, "GET", url);
+    const students = sheet.students.map((s: { student_id: string }, i: number) => {
+      const percent = given[i]?.[n] ?? null;
+      return {
+        student_id: s.student_id, version: 0,
+        marks: sheet.parts.map((p: { id: string; maximum: number }) => ({
+          part_id: p.id, state: percent === null ? "absent" : "mark", value: percent === null ? null : Math.round((p.maximum * percent) / 100),
+        })),
+      };
+    });
+    const { sheet: saved } = await must(page, "PUT", url, { students });
+    await must(page, "POST", `${url}/submit`, { version: saved.version });
+  }
+}
+
+export async function publish(page: Page, sectionId: string, examId: string) {
+  const { digest } = await must(page, "GET", `/sections/${sectionId}/result-preview?kind=exam&period_id=${examId}`);
+  await must(page, "POST", `/sections/${sectionId}/publications`, { kind: "exam", period_id: examId, digest }, { "Idempotency-Key": crypto.randomUUID() });
+  return must(page, "GET", `/sections/${sectionId}/report-cards?kind=exam&period_id=${examId}`);
+}

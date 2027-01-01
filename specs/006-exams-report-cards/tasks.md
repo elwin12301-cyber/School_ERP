@@ -18,7 +18,7 @@ something, and have a case in the two isolation tests. Use invented data only.
 ## Phase 1: Setup (Shared Infrastructure)
 
 - [x] T001 [P] Create the exams package with its import rules in exams/__init__.py and backend/.importlinter [Principle VI]
-- [ ] T002 [P] Generate types in frontend/package.json, frontend/src/api/exams.d.ts and frontend/src/api/client.ts
+- [X] T002 [P] Generate types in frontend/package.json, frontend/src/api/exams.d.ts and frontend/src/api/client.ts
 
 **Checkpoint**: The checks pass with all 39 operations listed as unbuilt.
 
@@ -42,7 +42,7 @@ something, and have a case in the two isolation tests. Use invented data only.
 
 - [x] T012 [P] [US1] Write tests for settings, scales, areas, exams, plans, weights, copying, and changes with marks or published results in backend/tests/integration/test_exam_setup.py [1.1 to 1.5, FR-001 to FR-006, R8]
 - [x] T013 [US1] Implement exams/setup.py and exams/plans.py with their operations in exams/schemas.py and exams/routes_setup.py [FR-001 to FR-006]
-- [ ] T014 [US1] Build frontend/src/features/exams/ExamSetup.tsx and frontend/src/features/exams/PlanPage.tsx [1.1 to 1.5, SC-002]
+- [X] T014 [US1] Build frontend/src/features/exams/ExamSetup.tsx and frontend/src/features/exams/PlanPage.tsx [1.1 to 1.5, SC-002]
 
 **Checkpoint**: Quickstart scenario 1 works.
 
@@ -50,7 +50,7 @@ something, and have a case in the two isolation tests. Use invented data only.
 
 - [x] T015 [P] [US2] Write tests for own subjects, limits, absent, exempt, missing, choices, movers, repeated and simultaneous saves in backend/tests/integration/test_exam_marks.py [2.1 to 2.7, FR-007 to FR-011, R5, R10]
 - [x] T016 [US2] Implement exams/sheets.py and its operations in exams/routes_marks.py [FR-007 to FR-011]
-- [ ] T017 [US2] Build frontend/src/features/exams/ExamsPage.tsx and frontend/src/features/exams/MarkSheetPage.tsx [2.1 to 2.7, SC-001]
+- [X] T017 [US2] Build frontend/src/features/exams/ExamsPage.tsx and frontend/src/features/exams/MarkSheetPage.tsx [2.1 to 2.7, SC-001]
 
 **Checkpoint**: Quickstart scenario 2 works.
 
@@ -58,7 +58,7 @@ something, and have a case in the two isolation tests. Use invented data only.
 
 - [x] T018 [P] [US3] Write tests for progress, returning, missing sheets, preview, changes after the preview, late joiners and late students in backend/tests/integration/test_exam_publishing.py [3.1 to 3.5, FR-013 to FR-019, SC-003, R6, R7]
 - [x] T019 [US3] Implement exams/calculation.py and exams/publishing.py, the only file that issues report cards, with their operations in exams/routes_results.py [FR-013 to FR-019]
-- [ ] T020 [US3] Build frontend/src/features/exams/ProgressPage.tsx and frontend/src/features/exams/PreviewPage.tsx [3.1 to 3.5]
+- [X] T020 [US3] Build frontend/src/features/exams/ProgressPage.tsx and frontend/src/features/exams/PreviewPage.tsx [3.1 to 3.5]
 
 **Checkpoint**: Quickstart scenario 3 works.
 
@@ -66,7 +66,7 @@ something, and have a case in the two isolation tests. Use invented data only.
 
 - [x] T021 [P] [US4] Write tests for content, options, later changes, who may open cards and no fee information in backend/tests/integration/test_exam_report_cards.py [4.1 to 4.5, FR-023 to FR-027, SC-009]
 - [x] T022 [US4] Implement report cards in exams/results.py [FR-023 to FR-027]
-- [ ] T023 [US4] Build frontend/src/features/exams/ReportCardsPage.tsx for printing, and the link on the student page [4.1 to 4.5, R11]
+- [X] T023 [US4] Build frontend/src/features/exams/ReportCardsPage.tsx for printing, and the link on the student page [4.1 to 4.5, R11]
 
 **Checkpoint**: Quickstart scenario 4 works.
 
@@ -74,7 +74,7 @@ something, and have a case in the two isolation tests. Use invented data only.
 
 - [x] T024 [P] [US5] Write tests for asking, approving, one's own request, revisions of exam, term and year cards, and closed years in backend/tests/integration/test_exam_corrections.py [5.1 to 5.4, FR-020, FR-021, FR-025, R9]
 - [x] T025 [US5] Implement exams/corrections.py with its operations [FR-020, FR-021, FR-025]
-- [ ] T026 [US5] Build frontend/src/features/exams/CorrectionsPage.tsx and frontend/src/features/exams/CorrectionForm.tsx [5.1 to 5.4]
+- [X] T026 [US5] Build frontend/src/features/exams/CorrectionsPage.tsx and frontend/src/features/exams/CorrectionForm.tsx [5.1 to 5.4]
 
 **Checkpoint**: Quickstart scenario 5 works. Schools can now use the feature.
 
@@ -82,7 +82,7 @@ something, and have a case in the two isolation tests. Use invented data only.
 
 - [x] T027 [P] [US6] Write tests for the class teacher, scales, limits and required remarks in backend/tests/integration/test_exam_assessments.py [6.1 to 6.3, FR-012]
 - [x] T028 [US6] Implement exams/assessments.py with its operations [FR-012]
-- [ ] T029 [US6] Build frontend/src/features/exams/AssessmentsPage.tsx [6.1 to 6.3]
+- [X] T029 [US6] Build frontend/src/features/exams/AssessmentsPage.tsx [6.1 to 6.3]
 
 **Checkpoint**: Quickstart scenario 6 works.
 
@@ -90,7 +90,7 @@ something, and have a case in the two isolation tests. Use invented data only.
 
 - [x] T030 [P] [US7] Write tests for papers, overlaps, optional subjects and days off in backend/tests/integration/test_exam_timetable.py [7.1 to 7.3, FR-028]
 - [x] T031 [US7] Implement exams/timetable.py with its operations [FR-028]
-- [ ] T032 [US7] Build frontend/src/features/exams/TimetablePage.tsx [7.1 to 7.3]
+- [X] T032 [US7] Build frontend/src/features/exams/TimetablePage.tsx [7.1 to 7.3]
 
 **Checkpoint**: Quickstart scenario 7 works.
 
@@ -98,17 +98,17 @@ something, and have a case in the two isolation tests. Use invented data only.
 
 - [x] T033 [P] [US8] Write tests for averages, counts, own subjects and downloads in backend/tests/integration/test_exam_report_cards.py [8.1 to 8.3, FR-018, FR-029]
 - [x] T034 [US8] Implement result sheets and the download in exams/results.py [FR-018, FR-029]
-- [ ] T035 [US8] Build frontend/src/features/exams/ResultSheetPage.tsx [8.1 to 8.3]
+- [X] T035 [US8] Build frontend/src/features/exams/ResultSheetPage.tsx [8.1 to 8.3]
 
 **Checkpoint**: Quickstart scenario 8 works, and no operation is unbuilt.
 
 ## Phase 11: Polish & Cross-Cutting Concerns
 
-- [ ] T036 [P] Time five years of 5,000 students and measure storage in backend/tests/load/exam_timing.py [SC-004, SC-007, R6]
+- [X] T036 [P] Time five years of 5,000 students and measure storage in backend/tests/load/exam_timing.py [SC-004, SC-007, R6]
 - [x] T037 [P] Test events, hidden values and closed places for every operation in backend/tests/integration/test_exam_privacy.py [FR-031, FR-032, SC-006]
-- [ ] T038 Write the browser journey in e2e/tests/exams.spec.ts and check the screens in e2e/tests/accessibility.spec.ts [FR-035, SC-008]
-- [ ] T039 Review security, accessibility and validation in specs/006-exams-report-cards/reviews/ [FR-022, FR-036, Principle III, IX]
-- [ ] T040 [P] Add exams to README.md and e2e/demo/demo.spec.ts
+- [X] T038 Write the browser journey in e2e/tests/exams.spec.ts and check the screens in e2e/tests/accessibility.spec.ts [FR-035, SC-008]
+- [X] T039 Review security, accessibility and validation in specs/006-exams-report-cards/reviews/ [FR-022, FR-036, Principle III, IX]
+- [X] T040 [P] Add exams to README.md and e2e/demo/demo.spec.ts
 
 **Checkpoint**: All checks pass.
 
