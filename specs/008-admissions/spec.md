@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-02
 
-**Status**: Draft. Two questions are open for the project owner
+**Status**: Complete. Waiting for approval by the project owner
 
 **Input**: User description: "Start the admissions specification" for the eighth feature, the first after the MVP:
 enquiries with follow-up, admission rounds with seats, online applications and entry at the office, documents,
@@ -195,7 +195,8 @@ confirm that the same is refused for class 1.
 3. **Given** a step that was held, **When** results are recorded, **Then** each has marks or a remark, or absent, and a
    later change needs a reason.
 4. **Given** results, **When** the decision is made, **Then** they can be sorted by result, and a person still decides.
-5. **Given** class 1 to 8, **When** staff try to add a test or interview, **Then** the system follows FR-024.
+5. **Given** class 1 to 8, **When** staff try to add a test or interview, **Then** it is refused, and the
+   page names the reason and offers a draw.
 
 ---
 
@@ -279,8 +280,8 @@ Leaders see numbers by class and download lists.
 
 #### Applying
 
-- **FR-005**: Families MUST be able to apply. [NEEDS CLARIFICATION: how do families apply and come back to their
-  application: a public page with an application number and code, an account made first, or only at the office?]
+- **FR-005**: Families MUST be able to apply on a public page of the school without an account, and come back to their
+  application with its number and its application code.
 - **FR-006**: Staff with the permission MUST be able to enter an application for a family, also after the last date with a
   reason.
 - **FR-007**: An application MUST hold only the details that feature 003 allows for a student and guardians, the
@@ -320,9 +321,9 @@ Leaders see numbers by class and download lists.
 - **FR-022**: Results MUST be visible only to people with the permission. A change MUST need a reason and keep the old
   value.
 - **FR-023**: The system MUST NOT contain question papers or hold tests online in this release.
-- **FR-024**: Tests and interviews that influence admission are forbidden by law for children from 6 to 14 years.
-  [NEEDS CLARIFICATION: does the system always refuse them for classes 1 to 8, or may a school turn them on at its own
-  responsibility?]
+- **FR-024**: The system MUST refuse tests and interviews for classes 1 to 8 at every school, and no setting MUST change
+  this. When a class is added to a round, staff MUST confirm whether it is one of classes 1 to 8, and the history MUST
+  keep who confirmed it. For other classes, steps MUST be off until staff turn them on and have seen a note about the law.
 
 #### Fees of applicants
 
@@ -495,14 +496,16 @@ unofficial copy, because the official file could not be opened.
 | 2027-01-02 | No way to record donations (FR-025) | A free field | Forbidden by law |
 | 2027-01-02 | Details of applicants who were not admitted are deleted (FR-038) | Keep everything | No purpose is left |
 
-These decisions are proposals until the specification is approved.
+| 2027-01-02 | Families apply without an account, with a number and a code (FR-005) | An account first; only at the office | Fewest steps, and no accounts that are never used again. Chosen by the project owner |
+| 2027-01-02 | No tests or interviews for classes 1 to 8 (FR-024) | Off at first, and a school can turn them on | Protects schools from fines. Chosen by the project owner |
+
+The other decisions are proposals until the specification is approved.
 
 ## Open Questions
 
-1. How do families apply (FR-005)?
-2. May a school turn on tests and interviews for classes 1 to 8 (FR-024)?
+None that block planning. These need a lawyer before real use:
 
-These need a lawyer before real use, and do not block planning:
-
-3. How must a school verify the consent of an applicant's parent?
-4. Which ways of choosing other than a draw are allowed in each state, and do nursery and kindergarten count?
+1. How must a school verify the consent of an applicant's parent?
+2. Which ways of choosing other than a draw are allowed in each state, and do nursery and kindergarten count?
+3. The Act protects children up to 14 years, and some applicants for class 9 are 13 or 14. May they be tested?
+4. Are minority schools exempt? If so, FR-024 is stricter than the law for them.
