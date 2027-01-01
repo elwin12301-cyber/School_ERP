@@ -33,7 +33,7 @@ minutes (SC-010)
 **Constraints**: Seats never exceeded unnoticed; nothing about an application without its code; each payment once; WCAG
 2.2 AA; all text translatable
 
-**Scale/Scope**: 42 requirements, 22 new tables, 57 API operations, 8 permissions, about 16 screens
+**Scale/Scope**: 42 requirements, 18 new tables, 57 API operations, 8 permissions, about 16 screens
 
 There are no unresolved clarifications. Decisions and alternatives are in [research.md](research.md).
 
