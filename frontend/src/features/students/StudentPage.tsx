@@ -25,6 +25,7 @@ import {
 } from "../../components";
 import { Loaded, useSeenVersion } from "../academics/data";
 import { StudentAttendance } from "../attendance/StudentAttendance";
+import { StudentResults } from "../exams/ReportCardsPage";
 import { Admissions } from "./AdmissionForms";
 import { Consents } from "./Consents";
 import { Documents } from "./Documents";
@@ -105,6 +106,7 @@ function StudentDetails({ student }: { student: Student }) {
       )}
       {student.contacts && <Contacts student={student} contacts={student.contacts} changes={changes} />}
       <StudentAttendance student={student} />
+      <StudentResults studentId={student.id} />
       {may("see_personal") && <Places student={student} changes={may("enrol") && !student.earlier_only} />}
       {may("see_personal") && <Admissions student={student} />}
       {may("see_restricted") && !student.earlier_only && <RestrictedDetails student={student} changes={changes} />}

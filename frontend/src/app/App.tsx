@@ -22,6 +22,18 @@ import { TodayPage } from "../features/attendance/TodayPage";
 import { AuditPage } from "../features/audit/AuditPage";
 import { NotFound } from "../features/errors/NotFound";
 import { Suspended } from "../features/errors/Suspended";
+import { AssessmentsPage } from "../features/exams/AssessmentsPage";
+import { CorrectionsPage } from "../features/exams/CorrectionsPage";
+import { ExamSetup } from "../features/exams/ExamSetup";
+import { ExamsPage } from "../features/exams/ExamsPage";
+import { MarkSheetPage } from "../features/exams/MarkSheetPage";
+import { PlanPage } from "../features/exams/PlanPage";
+import { PreviewPage } from "../features/exams/PreviewPage";
+import { ProgressPage } from "../features/exams/ProgressPage";
+import { CardPage, ReportCardsPage, StudentCards } from "../features/exams/ReportCardsPage";
+import { ResultSheetPage } from "../features/exams/ResultSheetPage";
+import { SectionExams } from "../features/exams/SectionExams";
+import { TimetablePage } from "../features/exams/TimetablePage";
 import { AccountPage as FeeAccountPage } from "../features/fees/AccountPage";
 import { ChargePage } from "../features/fees/ChargePage";
 import { FeeSetup } from "../features/fees/FeeSetup";
@@ -183,6 +195,20 @@ function SignedIn() {
             element={<Allowed code="attendance.view" page={<MonthPage />} />}
           />
           <Route path="attendance/sections/:id/:on" element={<Allowed code="attendance.view" page={<RegisterPage />} />} />
+          <Route path="exams" element={<Allowed code="exam.view" page={<ExamsPage />} />} />
+          <Route path="exams/setup" element={<Allowed code="exam.view" page={<ExamSetup />} />} />
+          <Route path="exams/plans/:id/:classId" element={<Allowed code="exam.view" page={<PlanPage />} />} />
+          <Route path="exams/timetable" element={<Allowed code="exam.view" page={<TimetablePage />} />} />
+          <Route path="exams/progress" element={<Allowed code="result.view_all" page={<ProgressPage />} />} />
+          <Route path="exams/corrections" element={<Allowed code="result.view" page={<CorrectionsPage />} />} />
+          <Route path="exams/students/:id" element={<Allowed code="result.view" page={<StudentCards />} />} />
+          <Route path="exams/cards/:id" element={<Allowed code="result.view" page={<CardPage />} />} />
+          <Route path="exams/sections/:id" element={<Allowed code="result.view" page={<SectionExams />} />} />
+          <Route path="exams/sections/:id/:kind/:period/remarks" element={<Allowed code="result.view" page={<AssessmentsPage />} />} />
+          <Route path="exams/sections/:id/:kind/:period/preview" element={<Allowed code="result.publish" page={<PreviewPage />} />} />
+          <Route path="exams/sections/:id/:kind/:period/cards" element={<Allowed code="result.view" page={<ReportCardsPage />} />} />
+          <Route path="exams/sections/:id/:kind/:period/results" element={<Allowed code="result.view" page={<ResultSheetPage />} />} />
+          <Route path="exams/:exam/sections/:section/subjects/:subject" element={<Allowed code="exam.view" page={<MarkSheetPage />} />} />
           <Route path="fees" element={<Allowed code="fee.view" page={<FeesPage />} />} />
           <Route path="fees/students/:id" element={<Allowed code="fee.view" page={<FeeAccountPage />} />} />
           <Route path="fees/receipts/:ids" element={<Allowed code="fee.view" page={<ReceiptPage />} />} />

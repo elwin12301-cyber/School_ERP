@@ -2734,6 +2734,10 @@ components:
           $ref: '#/components/schemas/ResultContent'
         card:
           $ref: '#/components/schemas/CardOptions'
+        area_grades:
+          type: array
+          items:
+            type: string
         open_correction:
           type: boolean
       required:
@@ -2745,6 +2749,7 @@ components:
       - issued_at
       - content
       - card
+      - area_grades
       - open_correction
     SheetSubject:
       type: object

@@ -488,6 +488,7 @@ class ReportCardOut(Output):
     issued_at: datetime
     content: ResultContent
     card: CardOptions
+    area_grades: list[str]
     open_correction: bool
 
 

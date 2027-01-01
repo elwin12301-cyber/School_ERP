@@ -2,6 +2,7 @@ import createClient from "openapi-fetch";
 
 import type { components as AcademicComponents, paths as AcademicPaths } from "./academics";
 import type { components as AttendanceComponents, paths as AttendancePaths } from "./attendance";
+import type { components as ExamComponents, paths as ExamPaths } from "./exams";
 import type { components as FeeComponents, paths as FeePaths } from "./fees";
 import type { components, paths } from "./schema";
 import type { components as StudentComponents, paths as StudentPaths } from "./students";
@@ -73,6 +74,26 @@ export type FeeSettings = Fees["FeeSettings"];
 export type ConcessionKind = Fees["ConcessionKind"];
 export type FeeMethod = Fees["Collect"]["method"];
 export type OverdueStudent = Fees["OverdueStudent"];
+type Exams = ExamComponents["schemas"];
+export type ExamSettings = Exams["ExamSettings"];
+export type GradingScale = Exams["GradingScale"];
+export type ExamArea = Exams["Area"];
+export type Exam = Exams["Exam"];
+export type ExamPlan = Exams["Plan"];
+export type PlanCopyResult = Exams["PlanCopyResult"];
+export type ExamTimetable = Exams["Timetable"];
+export type SheetSummary = Exams["SheetSummary"];
+export type MarkSheet = Exams["MarkSheet"];
+export type MarkState = Exams["Mark"]["state"];
+export type SaveProblem = Exams["SaveProblem"];
+export type Assessments = Exams["Assessments"];
+export type ResultPreview = Exams["Preview"];
+export type ResultContent = Exams["ResultContent"];
+export type Publication = Exams["Publication"];
+export type ReportCard = Exams["ReportCard"];
+export type ResultSheet = Exams["ResultSheet"];
+export type ResultCorrection = Exams["Correction"];
+export type PeriodKind = Publication["kind"];
 export type Step = SignInResult["required_steps"][number];
 
 /** A refused request. `message` is already translated by the server when there is one. */
@@ -87,7 +108,7 @@ export class ApiError extends Error {
   }
 }
 
-export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths & FeePaths>({
+export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths & FeePaths & ExamPaths>({
   baseUrl: `${window.location.origin}/api/v1`,
   fetch: (request) => window.fetch(request),
 });

@@ -40,7 +40,7 @@ def _described(
         )
     }
     options: dict[UUID, Any] = {
-        id_: rules["card"]
+        id_: rules
         for id_, rules in ctx.db.execute(
             select(Publication.id, Publication.rules).where(
                 Publication.id.in_({c.publication_id for c in cards})
@@ -56,7 +56,8 @@ def _described(
             "latest": c.revision == newest[(c.student_id, c.period_id)],
             "issued_at": c.issued_at,
             "content": c.content if subjects is None else _part_of(c.content, subjects),
-            "card": options[c.publication_id],
+            "card": options[c.publication_id]["card"],
+            "area_grades": options[c.publication_id]["area_grades"],
             "open_correction": (c.student_id, c.period_id) in waiting,
         }
         for c in cards
@@ -170,7 +171,8 @@ def _subjects(
                 row["rows"].append(subject)
     result = []
     for id_, row in found.items():
-        rows = row["rows"]
+        # The best first, so that the grades are counted in their order too.
+        rows = sorted(row["rows"], key=lambda r: -r["percent"])
         units = [round(r["percent"] * 10**decimals) for r in rows]
         # One more decimal than the figures themselves, rounded half up.
         average = (sum(units) * 20 + len(units)) // (2 * len(units)) if units else None
