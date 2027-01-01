@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-02
 
-**Status**: Complete. Waiting for approval by the project owner
+**Status**: Approved by the project owner on 2027-01-02
 
 **Input**: User description: "Start the admissions specification" for the eighth feature, the first after the MVP:
 enquiries with follow-up, admission rounds with seats, online applications and entry at the office, documents,
@@ -499,7 +499,7 @@ unofficial copy, because the official file could not be opened.
 | 2027-01-02 | Families apply without an account, with a number and a code (FR-005) | An account first; only at the office | Fewest steps, and no accounts that are never used again. Chosen by the project owner |
 | 2027-01-02 | No tests or interviews for classes 1 to 8 (FR-024) | Off at first, and a school can turn them on | Protects schools from fines. Chosen by the project owner |
 
-The other decisions are proposals until the specification is approved.
+All decisions were approved with the specification on 2027-01-02.
 
 ## Open Questions
 

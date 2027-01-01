@@ -1,0 +1,3824 @@
+openapi: 3.1.0
+info:
+  title: 'School ERP API: admissions'
+  version: 1.0.0
+  description: |
+    The rules of the feature 001 contract apply to every operation here.
+
+    - `x-permission` values, the access rules `public` and `applicant`, and new error codes are in permissions.md.
+    - Amounts are whole paise in Indian rupees.
+    - Public answers never say whether a child, a guardian or an application exists.
+servers:
+- url: https://{address}.platform.example.com/api/v1
+  variables:
+    address:
+      default: example-trust
+security:
+- session: []
+paths:
+  /admissions/schools/{school_id}/settings:
+    get:
+      operationId: getAdmissionSettings
+      summary: Settings of the school
+      tags:
+      - Setup
+      x-permission: admission.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: saveAdmissionSettings
+      summary: Turn admissions on, and their settings
+      tags:
+      - Setup
+      x-permission: admission.setup
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SettingsSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        default:
+          $ref: '#/components/responses/Error'
+  /admissions/schools/{school_id}/notice:
+    get:
+      operationId: getAdmissionNotice
+      summary: Privacy notice for applicants
+      tags:
+      - Setup
+      x-permission: admission.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notice'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveAdmissionNotice
+      summary: Write a new version
+      tags:
+      - Setup
+      x-permission: admission.setup
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notice'
+        default:
+          $ref: '#/components/responses/Error'
+  /admissions/schools/{school_id}/rounds:
+    get:
+      operationId: listAdmissionRounds
+      summary: Rounds with their classes
+      tags:
+      - Setup
+      x-permission: admission.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Round'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createAdmissionRound
+      summary: Make a round
+      tags:
+      - Setup
+      x-permission: admission.setup
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoundCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Round'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-rounds/{round_id}:
+    patch:
+      operationId: updateAdmissionRound
+      summary: Change, open or close
+      tags:
+      - Setup
+      x-permission: admission.setup
+      parameters:
+      - name: round_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoundUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Round'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteAdmissionRound
+      summary: Only without applications
+      tags:
+      - Setup
+      x-permission: admission.setup
+      parameters:
+      - name: round_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-rounds/{round_id}/classes:
+    put:
+      operationId: saveRoundClass
+      summary: Add or change a class of a round
+      tags:
+      - Setup
+      x-permission: admission.setup
+      parameters:
+      - name: round_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoundClassSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoundClass'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-classes/{round_class_id}:
+    delete:
+      operationId: removeRoundClass
+      summary: Only without applications
+      tags:
+      - Setup
+      x-permission: admission.setup
+      parameters:
+      - name: round_class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /apply/schools:
+    get:
+      operationId: listApplySchools
+      summary: Schools with admissions, their rounds and notice
+      tags:
+      - Public
+      x-permission: public
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicSchool'
+        default:
+          $ref: '#/components/responses/Error'
+      security: []
+  /apply/schools/{school_id}/enquiries:
+    post:
+      operationId: sendEnquiry
+      summary: The short form
+      tags:
+      - Public
+      x-permission: public
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicEnquiry'
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+      security: []
+  /apply/schools/{school_id}/applications:
+    post:
+      operationId: sendApplication
+      summary: Send an application
+      tags:
+      - Public
+      x-permission: public
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationSend'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sent'
+        default:
+          $ref: '#/components/responses/Error'
+      security: []
+  /apply/open:
+    post:
+      operationId: openApplication
+      summary: Open with number and code
+      tags:
+      - Public
+      x-permission: public
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Open'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyApplication'
+        default:
+          $ref: '#/components/responses/Error'
+      security: []
+  /apply/close:
+    post:
+      operationId: closeApplication
+      summary: End the session
+      tags:
+      - Public
+      x-permission: applicant
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - applicant: []
+  /apply/application:
+    get:
+      operationId: getMyApplication
+      summary: State, requirements and offer
+      tags:
+      - Public
+      x-permission: applicant
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyApplication'
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - applicant: []
+  /apply/application/documents:
+    post:
+      operationId: addMyDocument
+      summary: Add a file
+      tags:
+      - Public
+      x-permission: applicant
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Upload'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyApplication'
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - applicant: []
+  /apply/application/offer:
+    post:
+      operationId: answerOffer
+      summary: Accept or decline
+      tags:
+      - Public
+      x-permission: applicant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfferAnswer'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyApplication'
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - applicant: []
+  /apply/application/withdraw:
+    post:
+      operationId: withdrawMyApplication
+      summary: Withdraw
+      tags:
+      - Public
+      x-permission: applicant
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyApplication'
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - applicant: []
+  /apply/application/payments:
+    post:
+      operationId: startApplicantPayment
+      summary: Start to pay online
+      tags:
+      - Public
+      x-permission: applicant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayStart'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attempt'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+      security:
+      - applicant: []
+  /apply/application/payments/{attempt_id}:
+    get:
+      operationId: getApplicantPayment
+      summary: State of a payment
+      tags:
+      - Public
+      x-permission: applicant
+      parameters:
+      - name: attempt_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attempt'
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - applicant: []
+  /apply/application/receipts/{money_id}:
+    get:
+      operationId: getMyReceipt
+      summary: Own receipt
+      tags:
+      - Public
+      x-permission: applicant
+      parameters:
+      - name: money_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - applicant: []
+  /admissions/schools/{school_id}/applications:
+    get:
+      operationId: listApplications
+      summary: Applications, filtered
+      tags:
+      - Applications
+      x-permission: admission.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: round_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: round_class_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - received
+          - waiting_list
+          - offered
+          - accepted
+          - admitted
+          - not_selected
+          - withdrawn
+      - name: missing
+        in: query
+        schema:
+          type: boolean
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationPage'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: enterApplication
+      summary: Enter for a family
+      tags:
+      - Applications
+      x-permission: admission.handle
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-applications/{application_id}:
+    get:
+      operationId: getApplication
+      summary: Everything about one
+      tags:
+      - Applications
+      x-permission: admission.view
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateApplication
+      summary: Correct, mark checked or withdraw
+      tags:
+      - Applications
+      x-permission: admission.handle
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-applications/{application_id}/overrides:
+    post:
+      operationId: overrideCheck
+      summary: Go on although a check is not met
+      tags:
+      - Applications
+      x-permission: admission.handle
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Override'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-applications/{application_id}/documents:
+    post:
+      operationId: addApplicantDocument
+      summary: Add a file
+      tags:
+      - Applications
+      x-permission: admission.handle
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Upload'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        default:
+          $ref: '#/components/responses/Error'
+  /applicant-documents/{document_id}:
+    get:
+      operationId: downloadApplicantDocument
+      summary: Open a file
+      tags:
+      - Applications
+      x-permission: admission.view
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /applicant-documents/{document_id}/checked:
+    post:
+      operationId: checkApplicantDocument
+      summary: Mark as checked
+      tags:
+      - Applications
+      x-permission: admission.handle
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-applications/{application_id}/document-requests:
+    post:
+      operationId: requestDocument
+      summary: Ask the family for a file
+      tags:
+      - Applications
+      x-permission: admission.handle
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentRequest'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-applications/{application_id}/code:
+    post:
+      operationId: newApplicationCode
+      summary: A new code; the old one stops
+      tags:
+      - Applications
+      x-permission: admission.handle
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewCode'
+        default:
+          $ref: '#/components/responses/Error'
+  /admissions/schools/{school_id}/decisions:
+    post:
+      operationId: decideApplications
+      summary: Offer, waiting list or not selected
+      tags:
+      - Decisions
+      x-permission: admission.decide
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decide'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Application'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-applications/{application_id}/offer-answer:
+    post:
+      operationId: recordOfferAnswer
+      summary: The family answered at the office
+      tags:
+      - Decisions
+      x-permission: admission.handle
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfferAnswer'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-classes/{round_class_id}/waiting-list:
+    get:
+      operationId: getWaitingList
+      summary: In order
+      tags:
+      - Decisions
+      x-permission: admission.view
+      parameters:
+      - name: round_class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ApplicationLine'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: orderWaitingList
+      summary: Change the order, with a reason
+      tags:
+      - Decisions
+      x-permission: admission.decide
+      parameters:
+      - name: round_class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WaitingOrder'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ApplicationLine'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-rounds/{round_id}/seats:
+    get:
+      operationId: getRoundSeats
+      summary: Seats of each class
+      tags:
+      - Decisions
+      x-permission: admission.view
+      parameters:
+      - name: round_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Seats'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-classes/{round_class_id}/draws:
+    get:
+      operationId: listDraws
+      summary: Draws held
+      tags:
+      - Decisions
+      x-permission: admission.view
+      parameters:
+      - name: round_class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Draw'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: holdDraw
+      summary: Draw the order at random
+      tags:
+      - Decisions
+      x-permission: admission.decide
+      parameters:
+      - name: round_class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DrawRun'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Draw'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-classes/{round_class_id}/steps:
+    get:
+      operationId: listSteps
+      summary: Tests and interviews
+      tags:
+      - Steps
+      x-permission: admission.view
+      parameters:
+      - name: round_class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Step'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveStep
+      summary: Plan or change
+      tags:
+      - Steps
+      x-permission: admission.handle
+      parameters:
+      - name: round_class_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-steps/{step_id}/places:
+    post:
+      operationId: givePlaces
+      summary: Give applicants this time
+      tags:
+      - Steps
+      x-permission: admission.handle
+      parameters:
+      - name: step_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepPlaces'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-steps/{step_id}/results:
+    get:
+      operationId: listResults
+      summary: Results
+      tags:
+      - Steps
+      x-permission: admission.result
+      parameters:
+      - name: step_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Result'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-steps/{step_id}/results/{application_id}:
+    put:
+      operationId: saveResult
+      summary: Record a result
+      tags:
+      - Steps
+      x-permission: admission.result
+      parameters:
+      - name: step_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResultSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-applications/{application_id}/admission-proposal:
+    get:
+      operationId: proposeAdmission
+      summary: Known students and guardians that may be the same
+      tags:
+      - Admitting
+      x-permission: admission.admit
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdmitProposal'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-applications/{application_id}/admit:
+    post:
+      operationId: admitApplicant
+      summary: Make the student
+      tags:
+      - Admitting
+      x-permission: admission.admit
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Admit'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admitted'
+        default:
+          $ref: '#/components/responses/Error'
+  /admissions/schools/{school_id}/fee-applications:
+    get:
+      operationId: listApplicantFees
+      summary: Whom to charge
+      tags:
+      - Fees
+      x-permission: admission.fee
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeePage'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-applications/{application_id}/payments:
+    post:
+      operationId: takeApplicantFee
+      summary: Take money at the office
+      tags:
+      - Fees
+      x-permission: admission.fee
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TakeFee'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        default:
+          $ref: '#/components/responses/Error'
+  /applicant-money/{money_id}:
+    get:
+      operationId: getApplicantReceipt
+      summary: A receipt
+      tags:
+      - Fees
+      x-permission: admission.fee
+      parameters:
+      - name: money_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        default:
+          $ref: '#/components/responses/Error'
+  /applicant-money/{money_id}/refunds:
+    post:
+      operationId: askApplicantRefund
+      summary: Ask for a refund
+      tags:
+      - Fees
+      x-permission: fee.request
+      parameters:
+      - name: money_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundAsk'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        default:
+          $ref: '#/components/responses/Error'
+  /admissions/schools/{school_id}/applicant-refunds:
+    get:
+      operationId: listApplicantRefunds
+      summary: Refunds of applicants
+      tags:
+      - Fees
+      x-permission: fee.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - waiting
+          - approved
+          - refused
+          - withdrawn
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Refund'
+        default:
+          $ref: '#/components/responses/Error'
+  /applicant-refunds/{refund_id}/decision:
+    post:
+      operationId: decideApplicantRefund
+      summary: Approve or refuse
+      tags:
+      - Fees
+      x-permission: fee.approve
+      parameters:
+      - name: refund_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundDecision'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        default:
+          $ref: '#/components/responses/Error'
+  /admissions/schools/{school_id}/enquiries:
+    get:
+      operationId: listEnquiries
+      summary: Enquiries
+      tags:
+      - Enquiries and reports
+      x-permission: admission.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - open
+          - applied
+          - closed
+      - name: due
+        in: query
+        schema:
+          type: boolean
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnquiryPage'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addEnquiry
+      summary: Record one
+      tags:
+      - Enquiries and reports
+      x-permission: admission.handle
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnquiryCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnquiryOut'
+        default:
+          $ref: '#/components/responses/Error'
+  /enquiries/{enquiry_id}:
+    patch:
+      operationId: updateEnquiry
+      summary: Notes, next call, close
+      tags:
+      - Enquiries and reports
+      x-permission: admission.handle
+      parameters:
+      - name: enquiry_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnquiryUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnquiryOut'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-rounds/{round_id}/report:
+    get:
+      operationId: getAdmissionReport
+      summary: Figures by class and source
+      tags:
+      - Enquiries and reports
+      x-permission: admission.view
+      parameters:
+      - name: round_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        default:
+          $ref: '#/components/responses/Error'
+  /admission-rounds/{round_id}/export:
+    get:
+      operationId: downloadApplications
+      summary: The list as a spreadsheet
+      tags:
+      - Enquiries and reports
+      x-permission: admission.export
+      parameters:
+      - name: round_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: __Host-session
+    applicant:
+      type: apiKey
+      in: cookie
+      name: __Host-applicant
+  responses:
+    Error:
+      description: Refused
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Settings:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        enquiry_form:
+          type: boolean
+        offer_days:
+          type: integer
+          minimum: 1
+        keep_months:
+          type: integer
+          minimum: 1
+          maximum: 24
+        number_prefix:
+          type: string
+        version:
+          type: integer
+      required:
+      - enabled
+      - enquiry_form
+      - offer_days
+      - keep_months
+      - number_prefix
+      - version
+    SettingsSave:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        enabled:
+          type: boolean
+        enquiry_form:
+          type: boolean
+        offer_days:
+          type: integer
+          minimum: 1
+        keep_months:
+          type: integer
+          minimum: 1
+          maximum: 24
+        number_prefix:
+          type: string
+          minLength: 1
+          maxLength: 20
+      required:
+      - version
+      additionalProperties: false
+    Notice:
+      type: object
+      properties:
+        number:
+          type: integer
+        text:
+          type: string
+        written_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - number
+      - text
+      - written_at
+    NoticeSave:
+      type: object
+      properties:
+        number:
+          type: integer
+          minimum: 0
+        text:
+          type: string
+          minLength: 20
+          maxLength: 20000
+      required:
+      - number
+      - text
+      additionalProperties: false
+    Round:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        school_id:
+          type: string
+          format: uuid
+        campus_id:
+          type: string
+          format: uuid
+        year_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        opens_on:
+          type: string
+          format: date
+        closes_on:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - draft
+          - open
+          - closed
+        classes:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoundClass'
+        version:
+          type: integer
+      required:
+      - id
+      - school_id
+      - campus_id
+      - year_id
+      - name
+      - opens_on
+      - closes_on
+      - status
+      - classes
+      - version
+    RoundCreate:
+      type: object
+      properties:
+        campus_id:
+          type: string
+          format: uuid
+        year_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        opens_on:
+          type: string
+          format: date
+        closes_on:
+          type: string
+          format: date
+      required:
+      - campus_id
+      - year_id
+      - name
+      - opens_on
+      - closes_on
+      additionalProperties: false
+    RoundUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        opens_on:
+          type: string
+          format: date
+        closes_on:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - draft
+          - open
+          - closed
+      required:
+      - version
+      additionalProperties: false
+    RoundClass:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        version:
+          type: integer
+        class_id:
+          type: string
+          format: uuid
+        seats:
+          type: integer
+          minimum: 0
+        reference_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        min_age_months:
+          type:
+          - integer
+          - 'null'
+        max_age_months:
+          type:
+          - integer
+          - 'null'
+        previous_class:
+          type:
+          - string
+          - 'null'
+        documents:
+          type: array
+          items:
+            type: string
+            enum:
+            - birth_certificate
+            - previous_report
+            - transfer_certificate
+            - photograph
+            - address_proof
+            - category_certificate
+            - other
+          uniqueItems: true
+        application_fee:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          description: Paise
+        application_fee_name:
+          type:
+          - string
+          - 'null'
+        application_fee_required:
+          type: boolean
+        admission_fee:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          description: Paise
+        admission_fee_name:
+          type:
+          - string
+          - 'null'
+        young:
+          type: boolean
+          description: One of classes 1 to 8
+        steps_on:
+          type: boolean
+      required:
+      - id
+      - class_name
+      - version
+      - class_id
+      - seats
+      - reference_date
+      - min_age_months
+      - max_age_months
+      - previous_class
+      - documents
+      - application_fee
+      - application_fee_name
+      - application_fee_required
+      - admission_fee
+      - admission_fee_name
+      - young
+      - steps_on
+    RoundClassSave:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        class_id:
+          type: string
+          format: uuid
+        seats:
+          type: integer
+          minimum: 0
+        young:
+          type: boolean
+        reference_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        min_age_months:
+          type:
+          - integer
+          - 'null'
+        max_age_months:
+          type:
+          - integer
+          - 'null'
+        previous_class:
+          type:
+          - string
+          - 'null'
+        documents:
+          type: array
+          items:
+            type: string
+            enum:
+            - birth_certificate
+            - previous_report
+            - transfer_certificate
+            - photograph
+            - address_proof
+            - category_certificate
+            - other
+          uniqueItems: true
+        application_fee:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          description: Paise
+        application_fee_name:
+          type:
+          - string
+          - 'null'
+        application_fee_required:
+          type: boolean
+        admission_fee:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          description: Paise
+        admission_fee_name:
+          type:
+          - string
+          - 'null'
+        steps_on:
+          type: boolean
+      required:
+      - version
+      - class_id
+      - seats
+      - young
+      additionalProperties: false
+    PublicSchool:
+      type: object
+      properties:
+        school_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        enquiry_form:
+          type: boolean
+        notice:
+          $ref: '#/components/schemas/Notice'
+        rounds:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicRound'
+      required:
+      - school_id
+      - name
+      - enquiry_form
+      - notice
+      - rounds
+    PublicRound:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        campus_name:
+          type: string
+        year_name:
+          type: string
+        closes_on:
+          type: string
+          format: date
+        classes:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicClass'
+      required:
+      - id
+      - name
+      - campus_name
+      - year_name
+      - closes_on
+      - classes
+    PublicClass:
+      type: object
+      properties:
+        round_class_id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        reference_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        min_age_months:
+          type:
+          - integer
+          - 'null'
+        max_age_months:
+          type:
+          - integer
+          - 'null'
+        previous_class:
+          type:
+          - string
+          - 'null'
+        documents:
+          type: array
+          items:
+            type: string
+            enum:
+            - birth_certificate
+            - previous_report
+            - transfer_certificate
+            - photograph
+            - address_proof
+            - category_certificate
+            - other
+          uniqueItems: true
+        application_fee:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: Paise
+        application_fee_name:
+          type:
+          - string
+          - 'null'
+        admission_fee:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: Paise
+        admission_fee_name:
+          type:
+          - string
+          - 'null'
+        social_category:
+          type: boolean
+      required:
+      - round_class_id
+      - class_name
+      - reference_date
+      - min_age_months
+      - max_age_months
+      - previous_class
+      - documents
+      - application_fee
+      - application_fee_name
+      - admission_fee
+      - admission_fee_name
+      - social_category
+    ApplicationSend:
+      type: object
+      properties:
+        round_class_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        born_on:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum:
+          - female
+          - male
+          - other
+        guardians:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                minLength: 1
+                maxLength: 200
+              relationship:
+                type: string
+                enum:
+                - mother
+                - father
+                - guardian
+              phone:
+                type: string
+                minLength: 1
+                maxLength: 200
+              email:
+                type:
+                - string
+                - 'null'
+              address:
+                type:
+                - string
+                - 'null'
+              occupation:
+                type:
+                - string
+                - 'null'
+              is_main:
+                type: boolean
+            required:
+            - name
+            - relationship
+            - phone
+            additionalProperties: false
+          maxItems: 4
+          minItems: 1
+        notice_number:
+          type: integer
+          minimum: 1
+        is_parent:
+          type: boolean
+          const: true
+        previous_school:
+          type:
+          - string
+          - 'null'
+        previous_class:
+          type:
+          - string
+          - 'null'
+        address:
+          type:
+          - string
+          - 'null'
+        mother_tongue:
+          type:
+          - string
+          - 'null'
+        nationality:
+          type:
+          - string
+          - 'null'
+        social_category:
+          type:
+          - string
+          - 'null'
+          description: Only if the school turned it on
+      required:
+      - round_class_id
+      - full_name
+      - born_on
+      - gender
+      - guardians
+      - notice_number
+      - is_parent
+      additionalProperties: false
+    Sent:
+      type: object
+      properties:
+        number:
+          type: string
+        code:
+          type: string
+          description: Shown only in this answer
+      required:
+      - number
+      - code
+    Open:
+      type: object
+      properties:
+        number:
+          type: string
+          minLength: 1
+          maxLength: 20
+        code:
+          type: string
+          minLength: 12
+          maxLength: 20
+      required:
+      - number
+      - code
+      additionalProperties: false
+    MyApplication:
+      type: object
+      properties:
+        number:
+          type: string
+        full_name:
+          type: string
+        school_name:
+          type: string
+        class_name:
+          type: string
+        state:
+          type: string
+          enum:
+          - received
+          - missing
+          - checking
+          - waiting_list
+          - offer
+          - offer_expired
+          - accepted
+          - admitted
+          - not_selected
+          - withdrawn
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDocument'
+        missing:
+          type: array
+          items:
+            type: string
+            enum:
+            - birth_certificate
+            - previous_report
+            - transfer_certificate
+            - photograph
+            - address_proof
+            - category_certificate
+            - other
+          uniqueItems: true
+        requests:
+          type: array
+          items:
+            type: object
+            properties:
+              kind:
+                type: string
+                enum:
+                - birth_certificate
+                - previous_report
+                - transfer_certificate
+                - photograph
+                - address_proof
+                - category_certificate
+                - other
+              note:
+                type:
+                - string
+                - 'null'
+            required:
+            - kind
+            - note
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyStep'
+        offer_last_day:
+          type:
+          - string
+          - 'null'
+          format: date
+        fees:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyFee'
+        online:
+          type: boolean
+      required:
+      - number
+      - full_name
+      - school_name
+      - class_name
+      - state
+      - documents
+      - missing
+      - requests
+      - steps
+      - offer_last_day
+      - fees
+      - online
+    MyDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - birth_certificate
+          - previous_report
+          - transfer_certificate
+          - photograph
+          - address_proof
+          - category_certificate
+          - other
+        checked:
+          type: boolean
+      required:
+      - id
+      - kind
+      - checked
+    MyStep:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - test
+          - interview
+        'on':
+          type: string
+          format: date
+        starts_at:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        place:
+          type: string
+        bring:
+          type:
+          - string
+          - 'null'
+      required:
+      - kind
+      - 'on'
+      - starts_at
+      - place
+      - bring
+    MyFee:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - application
+          - admission
+        name:
+          type: string
+        amount:
+          type: integer
+          minimum: 0
+          description: Paise
+        paid:
+          type: integer
+          minimum: 0
+          description: Paise
+        receipt_number:
+          type:
+          - string
+          - 'null'
+      required:
+      - kind
+      - name
+      - amount
+      - paid
+      - receipt_number
+    OfferAnswer:
+      type: object
+      properties:
+        accept:
+          type: boolean
+      required:
+      - accept
+      additionalProperties: false
+    Upload:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - birth_certificate
+          - previous_report
+          - transfer_certificate
+          - photograph
+          - address_proof
+          - category_certificate
+          - other
+        file:
+          type: string
+          format: binary
+      required:
+      - kind
+      - file
+      additionalProperties: false
+    PayStart:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - application
+          - admission
+        expected:
+          type: integer
+          minimum: 1
+          description: Paise
+      required:
+      - kind
+      - expected
+      additionalProperties: false
+    Attempt:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          minimum: 1
+          description: Paise
+        status:
+          type: string
+          enum:
+          - started
+          - confirmed
+          - failed
+          - expired
+        receipt_number:
+          type:
+          - string
+          - 'null'
+        checkout:
+          type:
+          - object
+          - 'null'
+      required:
+      - id
+      - amount
+      - status
+      - receipt_number
+      - checkout
+    Application:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        round_class_id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        born_on:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum:
+          - female
+          - male
+          - other
+        previous_school:
+          type:
+          - string
+          - 'null'
+        previous_class:
+          type:
+          - string
+          - 'null'
+        address:
+          type:
+          - string
+          - 'null'
+        mother_tongue:
+          type:
+          - string
+          - 'null'
+        nationality:
+          type:
+          - string
+          - 'null'
+        social_category:
+          type:
+          - string
+          - 'null'
+          description: Only if the school turned it on
+        guardians:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                minLength: 1
+                maxLength: 200
+              relationship:
+                type: string
+                enum:
+                - mother
+                - father
+                - guardian
+              phone:
+                type: string
+                minLength: 1
+                maxLength: 200
+              email:
+                type:
+                - string
+                - 'null'
+              address:
+                type:
+                - string
+                - 'null'
+              occupation:
+                type:
+                - string
+                - 'null'
+              is_main:
+                type: boolean
+            required:
+            - name
+            - relationship
+            - phone
+            additionalProperties: false
+        source:
+          type: string
+          enum:
+          - family
+          - office
+          - state
+        state:
+          type: string
+          enum:
+          - received
+          - waiting_list
+          - offered
+          - accepted
+          - admitted
+          - not_selected
+          - withdrawn
+        waiting_position:
+          type:
+          - integer
+          - 'null'
+        checked:
+          type: boolean
+        checks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Check'
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/Document'
+        requests:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              kind:
+                type: string
+                enum:
+                - birth_certificate
+                - previous_report
+                - transfer_certificate
+                - photograph
+                - address_proof
+                - category_certificate
+                - other
+              note:
+                type:
+                - string
+                - 'null'
+              done:
+                type: boolean
+            required:
+            - id
+            - kind
+            - note
+            - done
+        decisions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Decision'
+        money:
+          type: array
+          items:
+            $ref: '#/components/schemas/Money'
+        probable_duplicates:
+          type: array
+          items:
+            type: string
+            format: uuid
+        student_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        version:
+          type: integer
+      required:
+      - id
+      - number
+      - round_class_id
+      - class_name
+      - full_name
+      - born_on
+      - gender
+      - previous_school
+      - previous_class
+      - address
+      - mother_tongue
+      - nationality
+      - social_category
+      - guardians
+      - source
+      - state
+      - waiting_position
+      - checked
+      - checks
+      - documents
+      - requests
+      - decisions
+      - money
+      - probable_duplicates
+      - student_id
+      - version
+    ApplicationCreate:
+      type: object
+      properties:
+        round_class_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        born_on:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum:
+          - female
+          - male
+          - other
+        guardians:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                minLength: 1
+                maxLength: 200
+              relationship:
+                type: string
+                enum:
+                - mother
+                - father
+                - guardian
+              phone:
+                type: string
+                minLength: 1
+                maxLength: 200
+              email:
+                type:
+                - string
+                - 'null'
+              address:
+                type:
+                - string
+                - 'null'
+              occupation:
+                type:
+                - string
+                - 'null'
+              is_main:
+                type: boolean
+            required:
+            - name
+            - relationship
+            - phone
+            additionalProperties: false
+          maxItems: 4
+          minItems: 1
+        source:
+          type: string
+          enum:
+          - office
+          - state
+        notice_number:
+          type: integer
+          minimum: 1
+        previous_school:
+          type:
+          - string
+          - 'null'
+        previous_class:
+          type:
+          - string
+          - 'null'
+        address:
+          type:
+          - string
+          - 'null'
+        mother_tongue:
+          type:
+          - string
+          - 'null'
+        nationality:
+          type:
+          - string
+          - 'null'
+        social_category:
+          type:
+          - string
+          - 'null'
+          description: Only if the school turned it on
+        late_reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+        enquiry_id:
+          type: string
+          format: uuid
+        confirm_duplicate:
+          type: boolean
+      required:
+      - round_class_id
+      - full_name
+      - born_on
+      - gender
+      - guardians
+      - source
+      - notice_number
+      additionalProperties: false
+    ApplicationUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        born_on:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum:
+          - female
+          - male
+          - other
+        previous_school:
+          type:
+          - string
+          - 'null'
+        previous_class:
+          type:
+          - string
+          - 'null'
+        address:
+          type:
+          - string
+          - 'null'
+        mother_tongue:
+          type:
+          - string
+          - 'null'
+        nationality:
+          type:
+          - string
+          - 'null'
+        social_category:
+          type:
+          - string
+          - 'null'
+          description: Only if the school turned it on
+        guardians:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                minLength: 1
+                maxLength: 200
+              relationship:
+                type: string
+                enum:
+                - mother
+                - father
+                - guardian
+              phone:
+                type: string
+                minLength: 1
+                maxLength: 200
+              email:
+                type:
+                - string
+                - 'null'
+              address:
+                type:
+                - string
+                - 'null'
+              occupation:
+                type:
+                - string
+                - 'null'
+              is_main:
+                type: boolean
+            required:
+            - name
+            - relationship
+            - phone
+            additionalProperties: false
+          maxItems: 4
+          minItems: 1
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+        checked:
+          type: boolean
+        withdraw:
+          type: boolean
+      required:
+      - version
+      additionalProperties: false
+    ApplicationLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        full_name:
+          type: string
+        class_name:
+          type: string
+        state:
+          type: string
+          enum:
+          - received
+          - waiting_list
+          - offered
+          - accepted
+          - admitted
+          - not_selected
+          - withdrawn
+        missing:
+          type: integer
+        checked:
+          type: boolean
+        unmet:
+          type: integer
+        fee_due:
+          type: boolean
+        result:
+          type:
+          - string
+          - 'null'
+      required:
+      - id
+      - number
+      - full_name
+      - class_name
+      - state
+      - missing
+      - checked
+      - unmet
+      - fee_due
+      - result
+    ApplicationPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationLine'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - items
+      - next_cursor
+    Check:
+      type: object
+      properties:
+        check:
+          type: string
+          enum:
+          - age
+          - previous_class
+          - documents
+        outcome:
+          type: string
+          enum:
+          - met
+          - not_met
+          - not_known
+        wanted:
+          type: string
+        found:
+          type: string
+        override_reason:
+          type:
+          - string
+          - 'null'
+      required:
+      - check
+      - outcome
+      - wanted
+      - found
+      - override_reason
+    Override:
+      type: object
+      properties:
+        check:
+          type: string
+          enum:
+          - age
+          - previous_class
+          - documents
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required:
+      - check
+      - reason
+      additionalProperties: false
+    Document:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - birth_certificate
+          - previous_report
+          - transfer_certificate
+          - photograph
+          - address_proof
+          - category_certificate
+          - other
+        media_type:
+          type: string
+        size:
+          type: integer
+        added_at:
+          type: string
+          format: date-time
+        checked:
+          type: boolean
+      required:
+      - id
+      - kind
+      - media_type
+      - size
+      - added_at
+      - checked
+    DocumentRequest:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - birth_certificate
+          - previous_report
+          - transfer_certificate
+          - photograph
+          - address_proof
+          - category_certificate
+          - other
+        note:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 500
+      required:
+      - kind
+      additionalProperties: false
+    NewCode:
+      type: object
+      properties:
+        code:
+          type: string
+      required:
+      - code
+    Decide:
+      type: object
+      properties:
+        application_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+          minItems: 1
+          uniqueItems: true
+        kind:
+          type: string
+          enum:
+          - offer
+          - waiting
+          - not_selected
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+        last_day:
+          type: string
+          format: date
+        over_seats_reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required:
+      - application_ids
+      - kind
+      - reason
+      additionalProperties: false
+    Decision:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - offer
+          - waiting
+          - not_selected
+          - accepted
+          - declined
+          - withdrawn
+        last_day:
+          type:
+          - string
+          - 'null'
+          format: date
+        reason:
+          type:
+          - string
+          - 'null'
+        by:
+          type:
+          - string
+          - 'null'
+        at:
+          type: string
+          format: date-time
+      required:
+      - kind
+      - last_day
+      - reason
+      - by
+      - at
+    WaitingOrder:
+      type: object
+      properties:
+        application_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 500
+          minItems: 1
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required:
+      - application_ids
+      - reason
+      additionalProperties: false
+    Seats:
+      type: object
+      properties:
+        round_class_id:
+          type: string
+          format: uuid
+        class_name:
+          type: string
+        seats:
+          type: integer
+        applications:
+          type: integer
+        offered:
+          type: integer
+        accepted:
+          type: integer
+        admitted:
+          type: integer
+        waiting:
+          type: integer
+        free:
+          type: integer
+      required:
+      - round_class_id
+      - class_name
+      - seats
+      - applications
+      - offered
+      - accepted
+      - admitted
+      - waiting
+      - free
+    DrawRun:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+      additionalProperties: false
+    Draw:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        participants:
+          type: array
+          items:
+            type: string
+          description: Application numbers in the order drawn
+        reason:
+          type:
+          - string
+          - 'null'
+        by:
+          type: string
+        at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - participants
+      - reason
+      - by
+      - at
+    Step:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - test
+          - interview
+        'on':
+          type: string
+          format: date
+        starts_at:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        place:
+          type: string
+        bring:
+          type:
+          - string
+          - 'null'
+        places:
+          type: integer
+          minimum: 1
+        given:
+          type: integer
+        version:
+          type: integer
+      required:
+      - id
+      - kind
+      - 'on'
+      - starts_at
+      - place
+      - bring
+      - places
+      - given
+      - version
+    StepSave:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        kind:
+          type: string
+          enum:
+          - test
+          - interview
+        'on':
+          type: string
+          format: date
+        starts_at:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        place:
+          type: string
+          minLength: 1
+          maxLength: 200
+        places:
+          type: integer
+          minimum: 1
+        bring:
+          type:
+          - string
+          - 'null'
+      required:
+      - version
+      - kind
+      - 'on'
+      - starts_at
+      - place
+      - places
+      additionalProperties: false
+    StepPlaces:
+      type: object
+      properties:
+        application_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+          minItems: 1
+          uniqueItems: true
+      required:
+      - application_ids
+      additionalProperties: false
+    Result:
+      type: object
+      properties:
+        application_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        full_name:
+          type: string
+        marks:
+          type:
+          - integer
+          - 'null'
+        remark:
+          type:
+          - string
+          - 'null'
+        absent:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - application_id
+      - number
+      - full_name
+      - marks
+      - remark
+      - absent
+      - version
+    ResultSave:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        absent:
+          type: boolean
+        marks:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 100000
+          description: Hundredths of a mark. 4550 means 45.50
+        remark:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 500
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required:
+      - version
+      - absent
+      additionalProperties: false
+    Admit:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        joined_on:
+          type: string
+          format: date
+        section_id:
+          type: string
+          format: uuid
+        admission_number:
+          type:
+          - string
+          - 'null'
+        student_id:
+          type: string
+          format: uuid
+          description: The known student who is the same child
+        guardian_matches:
+          type: object
+          additionalProperties:
+            type: string
+            format: uuid
+          description: Position of the guardian to known guardian
+        confirm_duplicate:
+          type: boolean
+      required:
+      - version
+      - joined_on
+      additionalProperties: false
+    AdmitProposal:
+      type: object
+      properties:
+        students:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              full_name:
+                type: string
+              born_on:
+                type: string
+                format: date
+            required:
+            - id
+            - full_name
+            - born_on
+        guardians:
+          type: array
+          items:
+            type: object
+            properties:
+              position:
+                type: integer
+              guardian_id:
+                type: string
+                format: uuid
+              name:
+                type: string
+            required:
+            - position
+            - guardian_id
+            - name
+        admission_number:
+          type: string
+      required:
+      - students
+      - guardians
+      - admission_number
+    Admitted:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+      required:
+      - student_id
+    FeeLine:
+      type: object
+      properties:
+        application_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        full_name:
+          type: string
+        class_name:
+          type: string
+        state:
+          type: string
+          enum:
+          - received
+          - waiting_list
+          - offered
+          - accepted
+          - admitted
+          - not_selected
+          - withdrawn
+        money:
+          type: array
+          items:
+            $ref: '#/components/schemas/Money'
+        application_fee:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: Paise
+        admission_fee:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: Paise
+      required:
+      - application_id
+      - number
+      - full_name
+      - class_name
+      - state
+      - money
+      - application_fee
+      - admission_fee
+    FeePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeeLine'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - items
+      - next_cursor
+    Money:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - application
+          - admission
+        amount:
+          type: integer
+          minimum: 1
+          description: Paise
+        method:
+          type: string
+        'on':
+          type: string
+          format: date
+        receipt_number:
+          type: string
+        refunded:
+          type: integer
+          minimum: 0
+          description: Paise
+      required:
+      - id
+      - kind
+      - amount
+      - method
+      - 'on'
+      - receipt_number
+      - refunded
+    TakeFee:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - application
+          - admission
+        expected:
+          type: integer
+          minimum: 1
+          description: Paise
+        method:
+          type: string
+          enum:
+          - cash
+          - cheque
+          - upi
+          - card_machine
+          - bank_transfer
+        reference:
+          type:
+          - string
+          - 'null'
+      required:
+      - kind
+      - expected
+      - method
+      additionalProperties: false
+    Receipt:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        content:
+          type: object
+      required:
+      - id
+      - number
+      - content
+    RefundAsk:
+      type: object
+      properties:
+        amount:
+          type: integer
+          minimum: 1
+          description: Paise
+        method:
+          type: string
+          enum:
+          - cash
+          - cheque
+          - upi
+          - bank_transfer
+          - online
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required:
+      - amount
+      - method
+      - reason
+      additionalProperties: false
+    Refund:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        money_id:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          minimum: 1
+          description: Paise
+        status:
+          type: string
+          enum:
+          - waiting
+          - approved
+          - refused
+          - withdrawn
+        reason:
+          type: string
+        asked_by:
+          type: string
+        may_decide:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - id
+      - money_id
+      - amount
+      - status
+      - reason
+      - asked_by
+      - may_decide
+      - version
+    RefundDecision:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        approve:
+          type: boolean
+        note:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required:
+      - version
+      - approve
+      additionalProperties: false
+    EnquiryOut:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        contact_name:
+          type: string
+        phone:
+          type: string
+        child_name:
+          type:
+          - string
+          - 'null'
+        class_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        source:
+          type: string
+          enum:
+          - phone
+          - visit
+          - website
+          - referral
+          - advertisement
+          - other
+        notes:
+          type:
+          - string
+          - 'null'
+        responsible_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        next_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        status:
+          type: string
+          enum:
+          - open
+          - applied
+          - closed
+        reason:
+          type:
+          - string
+          - 'null'
+        application_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        version:
+          type: integer
+      required:
+      - id
+      - contact_name
+      - phone
+      - child_name
+      - class_id
+      - source
+      - notes
+      - responsible_id
+      - next_on
+      - status
+      - reason
+      - application_id
+      - version
+    EnquiryPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/EnquiryOut'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - items
+      - next_cursor
+    EnquiryCreate:
+      type: object
+      properties:
+        contact_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 200
+        source:
+          type: string
+          enum:
+          - phone
+          - visit
+          - website
+          - referral
+          - advertisement
+          - other
+        child_name:
+          type:
+          - string
+          - 'null'
+        class_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        notes:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 500
+        responsible_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        next_on:
+          type:
+          - string
+          - 'null'
+          format: date
+      required:
+      - contact_name
+      - phone
+      - source
+      additionalProperties: false
+    EnquiryUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        notes:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 500
+        responsible_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        next_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        status:
+          type: string
+          enum:
+          - open
+          - closed
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required:
+      - version
+      additionalProperties: false
+    PublicEnquiry:
+      type: object
+      properties:
+        contact_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 200
+        notice_number:
+          type: integer
+          minimum: 1
+        child_name:
+          type:
+          - string
+          - 'null'
+        class_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - contact_name
+      - phone
+      - notice_number
+      additionalProperties: false
+    Report:
+      type: object
+      properties:
+        classes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Seats'
+        sources:
+          type: array
+          items:
+            type: object
+            properties:
+              source:
+                type: string
+                enum:
+                - phone
+                - visit
+                - website
+                - referral
+                - advertisement
+                - other
+              enquiries:
+                type: integer
+              applications:
+                type: integer
+              admitted:
+                type: integer
+            required:
+            - source
+            - enquiries
+            - applications
+            - admitted
+      required:
+      - classes
+      - sources
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - code
+      - message
+      - request_id
+      - fields
