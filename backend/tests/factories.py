@@ -1048,6 +1048,19 @@ def admission_bodies(own: Records) -> dict[str, Any]:
     return {
         "sendApplication": {**application, "is_parent": True},
         "enterApplication": {**application, "source": "office"},
+        "decideApplications": {
+            "application_ids": [str(own.ids["application_id"])],
+            "kind": "offer",
+            "last_day": str(setup.last),
+            "reason": "taking over",
+        },
+        "recordOfferAnswer": {"accept": True},
+        "answerOffer": {"accept": True},
+        "orderWaitingList": {
+            "application_ids": [str(own.ids["application_id"])],
+            "reason": "taking over",
+        },
+        "holdDraw": {"reason": "taking over"},
         "updateApplication": {"version": 1, "checked": True},
         "overrideCheck": {"check": "age", "reason": "taking over"},
         "requestDocument": {"kind": "photograph"},

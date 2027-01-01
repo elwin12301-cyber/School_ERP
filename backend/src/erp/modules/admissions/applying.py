@@ -12,7 +12,7 @@ from erp.core import clock, idempotency
 from erp.core.errors import AppError, conflict, invalid, not_found
 from erp.core.request_context import APPLICANT_COOKIE, Context
 from erp.modules.academics import public as academics
-from erp.modules.admissions import checks, files, forms, reach, rounds
+from erp.modules.admissions import checks, deciding, files, forms, reach, rounds
 from erp.modules.admissions import schemas as s
 from erp.modules.admissions.models import (
     AdmissionRound,
@@ -293,6 +293,12 @@ def add_document(ctx: Context, kind: str, data: bytes) -> dict[str, Any]:
     row = _mine(ctx, lock=True)
     files.add(ctx, row, kind, data, None)
     _record(ctx, "application_document.added", row, kind=kind)
+    return _view(ctx, row)
+
+
+def answer_offer(ctx: Context, accept: bool) -> dict[str, Any]:
+    row = _mine(ctx, lock=True)
+    deciding.answer(ctx, row, accept, None)
     return _view(ctx, row)
 
 

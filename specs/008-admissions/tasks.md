@@ -48,8 +48,8 @@ suspended places where it changes something, and have a case in the two isolatio
 
 ## Phase 6: User Story 4 - Decide and offer (P1)
 
-- [ ] T015 [P] [US4] Tests for decisions, seats at once, expiry, waiting list, answers and draws in backend/tests/integration/test_admission_deciding.py [4.1-4.6, SC-003]
-- [ ] T016 [US4] Implement admissions/deciding.py [FR-015 to FR-020, R6, R7]
+- [x] T015 [P] [US4] Tests for decisions, seats at once, expiry, waiting list, answers and draws in backend/tests/integration/test_admission_deciding.py [4.1-4.6, SC-003]
+- [x] T016 [US4] Implement admissions/deciding.py [FR-015 to FR-020, R6, R7]
 - [ ] T017 [US4] Build decisions, waiting list and draw screens, and the family's offer answer [4.1-4.6]
 
 ## Phase 7: User Story 5 - Admit (P1)

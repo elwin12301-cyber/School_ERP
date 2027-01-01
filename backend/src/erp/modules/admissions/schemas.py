@@ -399,3 +399,44 @@ class MyApplication(Output):
     offer_last_day: date | None
     fees: list[MyFee]
     online: bool
+
+
+class Decide(Input):
+    application_ids: list[UUID] = Field(min_length=1, max_length=200)
+    kind: Literal["offer", "waiting", "not_selected"]
+    reason: Why
+    last_day: date | None = None
+    over_seats_reason: Why | None = None
+
+
+class OfferAnswer(Input):
+    accept: bool
+
+
+class WaitingOrder(Input):
+    application_ids: list[UUID] = Field(min_length=1, max_length=500)
+    reason: Why
+
+
+class DrawRun(Input):
+    reason: Why | None = None
+
+
+class Draw(Output):
+    id: UUID
+    participants: list[str]
+    reason: str | None
+    by: str
+    at: datetime
+
+
+class Seats(Output):
+    round_class_id: UUID
+    class_name: str
+    seats: int
+    applications: int
+    offered: int
+    accepted: int
+    admitted: int
+    waiting: int
+    free: int

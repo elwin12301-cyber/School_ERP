@@ -57,6 +57,7 @@
     "needs_sections": "Teachers can be copied only together with sections.",
     "invalid_phone": "Write a 10-digit Indian number, or + and the country code.",
     "in_future": "This date is in the future.",
+    "past_date": "This date has passed.",
     "too_early": "Check the year.",
     "one_main_contact": "Choose exactly one main contact.",
     "listed_twice": "This is listed twice.",

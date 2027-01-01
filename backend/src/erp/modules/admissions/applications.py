@@ -1,7 +1,7 @@
 """Applications as the office sees them: entering, checking and changing (Stories 2 and 3)."""
 
 from collections import defaultdict
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from typing import Any
 from uuid import UUID, uuid7
 
@@ -217,6 +217,11 @@ def listing(
             )
         )
     rows, following = paging.page(ctx.db, query, Application.id, cursor, 50)
+    return {"items": lines(ctx, school_id, rows), "next_cursor": following}
+
+
+def lines(ctx: Context, school_id: UUID, rows: Sequence[Application]) -> list[dict[str, Any]]:
+    """Applications of one school, each on one line."""
     ids = [r.id for r in rows]
     asked = {
         c.id: c
@@ -249,7 +254,7 @@ def listing(
                 "result": None,
             }
         )
-    return {"items": items, "next_cursor": following}
+    return items
 
 
 def enter(ctx: Context, school_id: UUID, body: s.ApplicationCreate) -> dict[str, Any]:

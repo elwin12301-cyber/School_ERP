@@ -82,6 +82,7 @@ OWN_ONLY = {
     "closeApplication",
     "getMyApplication",
     "addMyDocument",
+    "answerOffer",
     "withdrawMyApplication",
 }
 ACADEMIC_TABLES = (

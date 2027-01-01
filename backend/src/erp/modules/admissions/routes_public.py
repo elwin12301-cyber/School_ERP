@@ -85,6 +85,17 @@ def add_my_document(ctx: Ctx, file: Upload, kind: Annotated[s.DocumentKind, Form
 
 
 @router.post(
+    "/apply/application/offer",
+    operation_id="answerOffer",
+    openapi_extra=allow("applicant"),
+    response_model=s.MyApplication,
+)
+def answer_offer(ctx: Ctx, body: s.OfferAnswer) -> object:
+    """Accept or decline the offer."""
+    return applying.answer_offer(ctx, body.accept)
+
+
+@router.post(
     "/apply/application/withdraw",
     operation_id="withdrawMyApplication",
     openapi_extra=allow("applicant"),
