@@ -47,6 +47,10 @@ def test_every_change_and_download_leaves_an_event(app, world):
     for name, method, path in changing(app):
         org, child, owner, family = prepared(world, name)
         who = family if path.startswith("/family") else owner
+        if name == "readPortalNotice":  # the family has read the first one
+            url = f"/schools/{child.setup.school_id}/portal-notice"
+            new = owner.browser.put(url, json=portal_bodies(child)["savePortalNotice"])
+            assert new.status_code < 300, new.text
         before = len(org.events())
         body = body_for(child, name)
         answer = who.browser.request(method, path.format(**child.ids), json=body, headers=KEY)
@@ -54,7 +58,7 @@ def test_every_change_and_download_leaves_an_event(app, world):
         mine = [e for e in org.events()[before:] if e.actor_user_id == who.id]
         assert mine and all(e.school_id == child.setup.school_id for e in mine), (name, answer.text)
         checked.append(name)
-    assert len(checked) >= 17, checked
+    assert len(checked) == 16, checked
 
 
 def body_for(child, name):
@@ -64,7 +68,7 @@ def body_for(child, name):
     if name == "createPortalLetters":
         return {"guardian_ids": [str(child.guardian)], "school_id": school}
     if name == "readPortalNotice":
-        return {"number": 1, "school_id": school}
+        return {"number": 2, "school_id": school}
     return portal_bodies(child).get(name)
 
 

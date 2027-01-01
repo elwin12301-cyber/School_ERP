@@ -2440,8 +2440,8 @@
     },
     "attendance": {
       "title": "Attendance",
-      "before": "Month before",
-      "after": "Month after",
+      "before": "Earlier month",
+      "after": "Later month",
       "earlier": "Earlier",
       "later": "Later",
       "year": "This school year",
@@ -2622,7 +2622,7 @@
     "settledOn": "sent to the bank on {{date}}",
     "notSettled": "not yet sent to the bank",
     "check": "Ask the provider now",
-    "checkNamed": "Ask the provider about {{amount}} of {{name}}",
+    "checkNamed": "Ask the provider now about {{amount}} of {{name}}",
     "checked": "The provider was asked",
     "providers": {
       "razorpay": "Razorpay",

@@ -116,12 +116,12 @@ something, and have a case in the two isolation tests. Use invented data and the
 
 ## Phase 12: Polish & Cross-Cutting Concerns
 
-- [ ] T042 [P] Test events, hidden values and closed places for every operation in backend/tests/integration/test_portal_privacy.py [FR-031, SC-005, SC-006]
-- [ ] T043 [P] Time 1,000 guardians in 10 minutes in backend/tests/load/portal_timing.py [SC-007, SC-009, R17]
-- [ ] T044 Write the browser journeys in e2e/tests/portal.spec.ts and e2e/tests/payments.spec.ts, and check the screens in e2e/tests/accessibility.spec.ts [FR-035, SC-001, SC-002, SC-008]
+- [x] T042 [P] Test events, hidden values and closed places for every operation in backend/tests/integration/test_portal_privacy.py [FR-031, SC-005, SC-006]
+- [x] T043 [P] Time 1,000 guardians in 10 minutes in backend/tests/load/portal_timing.py [SC-007, SC-009, R17]
+- [x] T044 Write the browser journeys in e2e/tests/portal.spec.ts and e2e/tests/payments.spec.ts, and check the screens in e2e/tests/accessibility.spec.ts [FR-035, SC-001, SC-002, SC-008]
 - [ ] T045 Try payment, refund and settlement with Razorpay's test mode, and record it in specs/007-parent-portal/reviews/validation.md. Needs a test account of the project owner [R6, R11]
-- [ ] T046 Review security, accessibility and validation in specs/007-parent-portal/reviews/ [FR-014, FR-036, Principle III, V, IX]
-- [ ] T047 [P] Add the portal to README.md and e2e/demo/demo.spec.ts
+- [X] T046 Review security, accessibility and validation in specs/007-parent-portal/reviews/ [FR-014, FR-036, Principle III, V, IX]
+- [X] T047 [P] Add the portal to README.md and e2e/demo/demo.spec.ts
 
 **Checkpoint**: All checks pass.
 

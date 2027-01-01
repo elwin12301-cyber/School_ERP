@@ -2,7 +2,7 @@
 
 **Date**: 2027-01-01 | **Reviewer**: Claude (AI), who also built the feature | **Target**: WCAG 2.2 AA
 
-**Result**: RESULT
+**Result**: No known failures. SC-008 still needs a person with a screen reader and a real phone.
 
 | Check | Coverage | How |
 |---|---|---|
@@ -10,6 +10,8 @@
 | No sideways scrolling of the page | The same | Normal text, then every text doubled and set right to left |
 | Keyboard only | Choosing a part of the dues, paying and opening the receipt | Desktop browser, no mouse |
 | Names in Indian scripts | Tamil and Hindi names on the screens | The same tests |
+
+One problem was found and fixed: the names of three buttons for screen readers did not contain their visible text.
 
 ## Not checked
 

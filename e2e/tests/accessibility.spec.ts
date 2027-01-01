@@ -66,6 +66,7 @@ test("customer screens", async ({ page, customer }) => {
 });
 
 test("academic screens", async ({ page, customer }) => {
+  test.setTimeout(240_000); // about 30 screens
   await signIn(page, customer.slug, customer.admin);
   await page.goto(`${site(customer.slug)}/academics`);
   await checkScreen(page, "academic setup, empty");

@@ -130,7 +130,7 @@ test("a family follows attendance, results, exams, fees and leave", async ({ pag
     await shot(family, "family-overview");
     await open(family, "Attendance");
     await expect(family.getByText("This school year")).toBeVisible();
-    await press(family, "Month before");
+    await press(family, "Earlier month");
     await shot(family, "family-attendance");
     await open(family, "Exams");
     await expect(family.getByText("No exams planned")).toBeVisible();

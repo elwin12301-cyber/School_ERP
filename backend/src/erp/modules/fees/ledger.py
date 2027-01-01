@@ -249,16 +249,22 @@ def use_advance(
             wanted -= part
 
 
-def refund(ctx: Context, account: Account, amount: int, **values: Any) -> FeeEntry:
-    """Money given back at the office, only from what is not used for dues.
-
-    Money that was paid online goes back the way it came (feature 007, research R9).
-    """
+def at_the_office(account: Account, amount: int) -> list[tuple[FeeEntry, int]]:
+    """The free money that may be given back at the office. Refuses when it is not enough."""
     if amount > account.advance:
         raise conflict("more_than_advance")
     office = [(e, free) for e, free in account.advances if e.method != "online"]
     if amount > sum(free for _, free in office):
         raise conflict("use_refund")
+    return office
+
+
+def refund(ctx: Context, account: Account, amount: int, **values: Any) -> FeeEntry:
+    """Money given back at the office, only from what is not used for dues.
+
+    Money that was paid online goes back the way it came (feature 007, research R9).
+    """
+    office = at_the_office(account, amount)
     row = add(ctx, account, "refund", amount, **values)
     left = amount
     for payment, free in office:

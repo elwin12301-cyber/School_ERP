@@ -35,12 +35,12 @@ def _less(row: FeeRequest, due: Due) -> int:
 def effect(account: Account, row: FeeRequest) -> int:
     """What the request is worth now. Refuses what is impossible."""
     if row.kind == "refund":
-        most = account.advance
-        if row.method == "online":
-            most = ledger.returnable(account, _online_payment(account, row))
-        if (row.amount or 0) > most:
+        amount = row.amount or 0
+        if row.method != "online":
+            ledger.at_the_office(account, amount)
+        elif amount > ledger.returnable(account, _online_payment(account, row)):
             raise conflict("more_than_advance")
-        return row.amount or 0
+        return amount
     if row.kind == "reversal":
         entry = account.entry(row.entry_id) if row.entry_id else None
         if entry is None or entry.id in account.reversed_ids:

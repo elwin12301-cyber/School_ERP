@@ -10,3 +10,7 @@ paths = ['''node_modules/''', '''\.venv/''', '''/dist/''', '''/repo/\.env$''', '
 description = "The public example key, refused outside development, and the browser-test password"
 regexTarget = "line"
 regexes = ['''ZGV2LW9ubHktZXhhbXBsZS1rZXktMzItYnl0ZXMhISE=''', '''Mango-Ladder-Quiet-42''']
+
+[[allowlists]]
+description = "Sample order and payment numbers in a test. They are not keys"
+regexes = ['''^order_DovFx48wjYEr2I$''', '''^pay_29QQoUBi66xm2f$''']

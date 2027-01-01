@@ -16,12 +16,14 @@ START = date(2026, 6, 1)
 @pytest.fixture
 def ctx():
     """The ledger adds rows to a session. Here they are only counted."""
-    added = []
+    added, user = [], SimpleNamespace(id=uuid4())
     return SimpleNamespace(
         added=added,
         db=SimpleNamespace(add=added.append, flush=lambda: None),
         organization=SimpleNamespace(id=uuid4(), time_zone="Asia/Kolkata"),
-        user=SimpleNamespace(id=uuid4()),
+        user=user,
+        current_user=user,
+        label=None,
     )
 
 
