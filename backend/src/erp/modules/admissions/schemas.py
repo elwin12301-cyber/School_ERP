@@ -128,3 +128,274 @@ class RoundUpdate(Input):
     opens_on: date | None = None
     closes_on: date | None = None
     status: RoundStatus | None = None
+
+
+Gender = Literal["female", "male", "other"]
+Relationship = Literal["mother", "father", "guardian"]
+Text = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
+Address = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
+Note = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+Why = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+Phone = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20)]
+CheckName = Literal["age", "previous_class", "documents"]
+Outcome = Literal["met", "not_met", "not_known"]
+Source = Literal["family", "office", "state"]
+State = Literal[
+    "received", "waiting_list", "offered", "accepted", "admitted", "not_selected", "withdrawn"
+]
+FamilyState = Literal[
+    "received",
+    "missing",
+    "checking",
+    "waiting_list",
+    "offer",
+    "offer_expired",
+    "accepted",
+    "admitted",
+    "not_selected",
+    "withdrawn",
+]
+DecisionKind = Literal["offer", "waiting", "not_selected", "accepted", "declined", "withdrawn"]
+FeeKind = Literal["application", "admission"]
+
+
+class Guardian(Input):
+    name: Name
+    relationship: Relationship
+    phone: Phone
+    email: Annotated[str, StringConstraints(strip_whitespace=True, max_length=254)] | None = None
+    address: Address | None = None
+    occupation: Text | None = None
+    is_main: bool = False
+
+
+class Child(Input):
+    """What an application says about a child, whoever enters it."""
+
+    round_class_id: UUID
+    full_name: Name
+    born_on: date
+    gender: Gender
+    guardians: list[Guardian] = Field(min_length=1, max_length=4)
+    notice_number: Version
+    previous_school: Text | None = None
+    previous_class: Short | None = None
+    address: Address | None = None
+    mother_tongue: Short | None = None
+    nationality: Short | None = None
+    social_category: Short | None = None
+
+
+class ApplicationSend(Child):
+    is_parent: bool  # the sender says they are a parent or legal guardian
+
+
+class ApplicationCreate(Child):
+    source: Literal["office", "state"]
+    late_reason: Why | None = None
+    enquiry_id: UUID | None = None
+    confirm_duplicate: bool = False
+
+
+class ApplicationUpdate(Input):
+    version: Annotated[int, Field(ge=1)]
+    full_name: Name | None = None
+    born_on: date | None = None
+    gender: Gender | None = None
+    previous_school: Text | None = None
+    previous_class: Short | None = None
+    address: Address | None = None
+    mother_tongue: Short | None = None
+    nationality: Short | None = None
+    social_category: Short | None = None
+    guardians: list[Guardian] | None = Field(default=None, min_length=1, max_length=4)
+    reason: Why | None = None
+    checked: bool | None = None
+    withdraw: bool | None = None
+
+
+class Override(Input):
+    check: CheckName
+    reason: Why
+
+
+class DocumentRequest(Input):
+    kind: DocumentKind
+    note: Note | None = None
+
+
+class Check(Output):
+    check: CheckName
+    outcome: Outcome
+    wanted: str
+    found: str
+    override_reason: str | None
+
+
+class Document(Output):
+    id: UUID
+    kind: DocumentKind
+    media_type: str
+    size: int
+    added_at: datetime
+    checked: bool
+
+
+class Asked(Output):
+    id: UUID
+    kind: DocumentKind
+    note: str | None
+    done: bool
+
+
+class Decision(Output):
+    kind: DecisionKind
+    last_day: date | None
+    reason: str | None
+    by: str | None
+    at: datetime
+
+
+class Money(Output):
+    id: UUID
+    kind: FeeKind
+    amount: int
+    method: str
+    on: date
+    receipt_number: str
+    refunded: int
+
+
+class Application(Output):
+    id: UUID
+    number: str
+    round_class_id: UUID
+    class_name: str
+    full_name: str
+    born_on: date
+    gender: Gender
+    previous_school: str | None
+    previous_class: str | None
+    address: str | None
+    mother_tongue: str | None
+    nationality: str | None
+    social_category: str | None
+    guardians: list[Guardian]
+    source: Source
+    state: State
+    waiting_position: int | None
+    checked: bool
+    checks: list[Check]
+    documents: list[Document]
+    requests: list[Asked]
+    decisions: list[Decision]
+    money: list[Money]
+    probable_duplicates: list[UUID]
+    student_id: UUID | None
+    version: int
+
+
+class ApplicationLine(Output):
+    id: UUID
+    number: str
+    full_name: str
+    class_name: str
+    state: State
+    missing: int
+    checked: bool
+    unmet: int
+    fee_due: bool
+    result: str | None
+
+
+class ApplicationPage(Output):
+    items: list[ApplicationLine]
+    next_cursor: str | None
+
+
+class NewCode(Output):
+    code: str
+
+
+class PublicClass(Output):
+    round_class_id: UUID
+    class_name: str
+    reference_date: date | None
+    min_age_months: int | None
+    max_age_months: int | None
+    previous_class: str | None
+    documents: list[DocumentKind]
+    application_fee: int | None
+    application_fee_name: str | None
+    admission_fee: int | None
+    admission_fee_name: str | None
+    social_category: bool
+
+
+class PublicRound(Output):
+    id: UUID
+    name: str
+    campus_name: str
+    year_name: str
+    closes_on: date
+    classes: list[PublicClass]
+
+
+class PublicSchool(Output):
+    school_id: UUID
+    name: str
+    enquiry_form: bool
+    notice: Notice
+    rounds: list[PublicRound]
+
+
+class Sent(Output):
+    number: str
+    code: str
+
+
+class Open(Input):
+    number: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20)]
+    code: Annotated[str, StringConstraints(strip_whitespace=True, min_length=12, max_length=20)]
+
+
+class MyDocument(Output):
+    id: UUID
+    kind: DocumentKind
+    checked: bool
+
+
+class MyRequest(Output):
+    kind: DocumentKind
+    note: str | None
+
+
+class MyStep(Output):
+    kind: Literal["test", "interview"]
+    on: date
+    starts_at: str
+    place: str
+    bring: str | None
+
+
+class MyFee(Output):
+    kind: FeeKind
+    name: str
+    amount: int
+    paid: int
+    receipt_number: str | None
+
+
+class MyApplication(Output):
+    number: str
+    full_name: str
+    school_name: str
+    class_name: str
+    state: FamilyState
+    documents: list[MyDocument]
+    missing: list[DocumentKind]
+    requests: list[MyRequest]
+    steps: list[MyStep]
+    offer_last_day: date | None
+    fees: list[MyFee]
+    online: bool

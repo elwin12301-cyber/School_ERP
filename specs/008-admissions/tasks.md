@@ -36,8 +36,8 @@ suspended places where it changes something, and have a case in the two isolatio
 
 ## Phase 4: User Story 2 - Apply (P1)
 
-- [ ] T009 [P] [US2] Tests for the public page, sending, codes, limits, files and office entry in backend/tests/integration/test_admission_applying.py [2.1-2.7, SC-004, EC]
-- [ ] T010 [US2] Implement admissions/reach.py, applying.py and office entry in applications.py [FR-005 to FR-012, R1, R2]
+- [x] T009 [P] [US2] Tests for the public page, sending, codes, limits, files and office entry in backend/tests/integration/test_admission_applying.py [2.1-2.7, SC-004, EC]
+- [x] T010 [US2] Implement admissions/reach.py, applying.py and office entry in applications.py [FR-005 to FR-012, R1, R2]
 - [ ] T011 [US2] Build the public pages in frontend/src/features/apply/ and allow larger uploads in infra/proxy/Caddyfile [2.1-2.6]
 
 ## Phase 5: User Story 3 - Check (P1)

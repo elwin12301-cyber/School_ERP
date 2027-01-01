@@ -4,14 +4,18 @@ Whatever is outside a person's view, and everything of a school that has not tur
 looks as if it did not exist (contracts/permissions.md).
 """
 
+import hashlib
+from datetime import timedelta
 from uuid import UUID
 
 from sqlalchemy import select, text
+from sqlalchemy.orm import Session
 
+from erp.core import clock
 from erp.core.errors import conflict, not_found
-from erp.core.request_context import Context
+from erp.core.request_context import Context, register_applicant_reader
 from erp.modules.access import public as access
-from erp.modules.admissions.models import AdmissionSettings
+from erp.modules.admissions.models import AdmissionSettings, ApplicantSession
 
 
 def settings(ctx: Context, school_id: UUID) -> AdmissionSettings:
@@ -75,3 +79,24 @@ def lock(ctx: Context, school_id: UUID) -> None:
         {"k": f"admissions:{school_id}"},
     )
     ctx.db.expire_all()  # read again whatever was read before waiting
+
+
+IDLE = timedelta(minutes=30)
+
+
+def digest(secret: str) -> bytes:
+    """What is kept of a secret that was made at random."""
+    return hashlib.sha256(secret.encode()).digest()
+
+
+def _applicant(db: Session, token: str) -> UUID | None:
+    """The application that a family's token opens, until it was left unused for too long."""
+    query = select(ApplicantSession).where(ApplicantSession.token_hash == digest(token))
+    found = db.scalars(query).one_or_none()
+    if found is None or clock.now() - found.last_used_at > IDLE:
+        return None
+    found.last_used_at = clock.now()
+    return found.application_id
+
+
+register_applicant_reader(_applicant)

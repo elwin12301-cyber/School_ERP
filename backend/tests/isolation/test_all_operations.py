@@ -22,6 +22,7 @@ from tests.factories import (
     academic_bodies,
     academic_ids,
     admission_bodies,
+    admission_files,
     attendance_bodies,
     attendance_query,
     exam_bodies,
@@ -52,6 +53,7 @@ LISTS = {
     "listOwnRegisters",
     "listOwnMarkSheets",
     "getFamily",
+    "listApplySchools",
 }
 # Changes to the caller's own account or organization, with no way to name another one. Tokens and
 # codes from another customer are covered by test_foreign_tokens.
@@ -76,6 +78,11 @@ OWN_ONLY = {
     "createSchool",
     "createRole",
     "readPortalNotice",
+    # A family's own application, which only its own session opens.
+    "closeApplication",
+    "getMyApplication",
+    "addMyDocument",
+    "withdrawMyApplication",
 }
 ACADEMIC_TABLES = (
     "academic_years",
@@ -101,6 +108,7 @@ PAYMENTS = {"collectFees"}
 FOREIGN_TOKENS = {"resetPassword", "acceptInvitation", "verifyEmail", "completeGoogle"} | {
     "checkPortalLetter",
     "usePortalLetter",
+    "openApplication",
 }
 
 BODIES = {
@@ -163,7 +171,7 @@ def test_every_operation(app, world, pair):
         **admission_bodies(own),
         "assignRole": {"role_id": str(a.role("teacher")), "scope_type": "organization"},
     }
-    forms = student_files(own)
+    forms = student_files(own) | admission_files()
     before = state(b)
     report = {}
     for operation, method, path in all_operations(app):
@@ -216,6 +224,8 @@ def test_every_operation(app, world, pair):
         json = bodies.get(operation)
         if path.startswith("/teacher-assignments"):
             foreign["assignment_id"] = theirs.assignment_id
+        if path.startswith("/applicant-documents"):
+            foreign["document_id"] = record.ids["applicant_document_id"]
         sent = forms.get(operation) or {"json": json}
         wanted = attendance_query(operation, theirs) or exam_query(operation, record.ids)
         real = attacker.browser.request(
@@ -291,9 +301,8 @@ def test_a_guardian_reaches_only_what_is_made_for_guardians(app, world):
             if op["x-permission"] in OPEN_ACCESS:
                 continue
             url = path.removeprefix("/api/v1").format(**ids)
-            sent = student_files(child).get(op["operationId"]) or {
-                "json": bodies.get(op["operationId"])
-            }
+            files = student_files(child) | admission_files()
+            sent = files.get(op["operationId"]) or {"json": bodies.get(op["operationId"])}
             answer = family.browser.request(method.upper(), url, headers=KEY, **sent)
             assert answer.status_code in (403, 404), (op["operationId"], answer.text)
             assert "Private" not in answer.text

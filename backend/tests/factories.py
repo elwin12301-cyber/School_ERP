@@ -1037,7 +1037,20 @@ def admission_bodies(own: Records) -> dict[str, Any]:
     """Valid bodies for every admission operation with an identifier."""
     setup = own.setup
     dates = {"opens_on": str(setup.first), "closes_on": str(setup.last)}
+    application = {
+        "round_class_id": str(own.ids["senior_class_id"]),
+        "full_name": "Taken Over",
+        "born_on": str(setup.first - timedelta(days=5000)),
+        "gender": "female",
+        "guardians": [{"name": "X", "relationship": "father", "phone": "9876500000"}],
+        "notice_number": 1,
+    }
     return {
+        "sendApplication": {**application, "is_parent": True},
+        "enterApplication": {**application, "source": "office"},
+        "updateApplication": {"version": 1, "checked": True},
+        "overrideCheck": {"check": "age", "reason": "taking over"},
+        "requestDocument": {"kind": "photograph"},
         "saveAdmissionSettings": {"version": 1, "offer_days": 3},
         "saveAdmissionNotice": {"number": 1, "text": "Taken over by somebody else."},
         "createAdmissionRound": {
@@ -1054,6 +1067,11 @@ def admission_bodies(own: Records) -> dict[str, Any]:
             "young": False,
         },
     }
+
+
+def admission_files() -> dict[str, Any]:
+    pdf = ("file.pdf", b"%PDF-1.4 invented", "application/pdf")
+    return {"addApplicantDocument": {"data": {"kind": "photograph"}, "files": {"file": pdf}}}
 
 
 def portal_bodies(child: Records) -> dict[str, Any]:
@@ -1189,6 +1207,7 @@ __all__ = [
     "academic_bodies",
     "academic_ids",
     "admission_bodies",
+    "admission_files",
     "attendance_bodies",
     "attendance_query",
     "code",

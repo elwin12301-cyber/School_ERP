@@ -17,6 +17,8 @@ from erp.core.request_context import delete_cookie, new_request_id
 from erp.core.settings import get_settings
 from erp.modules.academics import routes_catalogue, routes_sections, routes_teaching, routes_years
 from erp.modules.access import routes as access_routes
+from erp.modules.admissions import routes_applications as admission_applications
+from erp.modules.admissions import routes_public as admission_public
 from erp.modules.admissions import routes_setup as admission_setup
 from erp.modules.attendance import registration as attendance_registration  # noqa: F401
 from erp.modules.attendance import routes_overview, routes_registers, routes_school_days
@@ -86,6 +88,8 @@ ROUTERS = (
     exam_marks.router,
     exam_results.router,
     admission_setup.router,
+    admission_public.router,
+    admission_applications.router,
     payments_staff.router,
     payments_provider.router,
     portal_access.router,
