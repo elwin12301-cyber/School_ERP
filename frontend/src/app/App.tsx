@@ -19,6 +19,7 @@ import { MonthPage } from "../features/attendance/MonthPage";
 import { RegisterPage } from "../features/attendance/RegisterPage";
 import { SchoolDaysPage } from "../features/attendance/SchoolDays";
 import { TodayPage } from "../features/attendance/TodayPage";
+import { LeaveRequestsPage } from "../features/attendance/LeaveRequestsPage";
 import { AuditPage } from "../features/audit/AuditPage";
 import { NotFound } from "../features/errors/NotFound";
 import { Suspended } from "../features/errors/Suspended";
@@ -43,9 +44,14 @@ import { OverduePage } from "../features/fees/OverduePage";
 import { ReceiptPage } from "../features/fees/ReceiptPage";
 import { ReportPage } from "../features/fees/ReportPage";
 import { RequestsPage } from "../features/fees/RequestsPage";
+import { FamilyPages } from "../features/family/FamilyPages";
+import { LetterPage } from "../features/family/LetterPage";
 import { CustomerPage } from "../features/platform/CustomerPage";
 import { CustomersPage } from "../features/platform/CustomersPage";
 import { OnboardPage } from "../features/platform/OnboardPage";
+import { NoticePage } from "../features/portal-access/NoticePage";
+import { SectionAccessPage } from "../features/portal-access/SectionAccessPage";
+import { StudentAccessPage } from "../features/portal-access/StudentAccessPage";
 import { RoleEditor } from "../features/roles/RoleEditor";
 import { RolesPage } from "../features/roles/RolesPage";
 import { OrganizationPage } from "../features/schools/OrganizationPage";
@@ -108,6 +114,7 @@ function Screens() {
   return (
     <Routes>
       <Route element={<EntryLayout />}>
+        <Route path="letter" element={<LetterPage />} />
         <Route path="invitation" element={<AcceptInvitation />} />
         <Route path="reset-password" element={<ResetPassword />} />
         <Route path="verify-email" element={<VerifyEmail />} />
@@ -156,6 +163,15 @@ function SignedIn() {
       </Routes>
     );
   }
+  if (state.me.kind === "guardian") {
+    return (
+      <MeContext value={state.me}>
+        <Navigation>
+          <FamilyPages />
+        </Navigation>
+      </MeContext>
+    );
+  }
   return (
     <MeContext value={state.me}>
       <Navigation>
@@ -189,6 +205,7 @@ function SignedIn() {
           <Route path="academics/sections/:id" element={<Allowed code="academic.view" page={<SectionPage />} />} />
           <Route path="attendance" element={<Allowed code="attendance.view" page={<TodayPage />} />} />
           <Route path="attendance/low" element={<Allowed code="attendance.view_all" page={<LowAttendance />} />} />
+          <Route path="attendance/requests" element={<Allowed code="attendance.mark" page={<LeaveRequestsPage />} />} />
           <Route path="attendance/school-days" element={<Allowed code="attendance.view" page={<SchoolDaysPage />} />} />
           <Route
             path="attendance/sections/:id/month/:month"
@@ -222,6 +239,9 @@ function SignedIn() {
           <Route path="students/new" element={<Allowed code="student.manage" page={<StudentForm />} />} />
           <Route path="students/import" element={<Allowed code="student.import" page={<ImportPage />} />} />
           <Route path="students/settings" element={<Allowed code="student.settings" page={<StudentSettings />} />} />
+          <Route path="students/portal-notice" element={<Allowed code="portal.view" page={<NoticePage />} />} />
+          <Route path="students/sections/:id/portal" element={<Allowed code="portal.view" page={<SectionAccessPage />} />} />
+          <Route path="students/:id/portal" element={<Allowed code="portal.view" page={<StudentAccessPage />} />} />
           <Route path="students/sections/:id" element={<Allowed code="student.view" page={<SectionStudents />} />} />
           <Route
             path="students/sections/:id/promotion"

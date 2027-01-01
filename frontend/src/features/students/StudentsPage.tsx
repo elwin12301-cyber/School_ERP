@@ -53,6 +53,7 @@ export function StudentsPage() {
             </LinkButton>
           )}
           {canAnywhere("student.import") && <LinkButton to="/students/import">{t("students.import.title")}</LinkButton>}
+          {canAnywhere("portal.manage") && <LinkButton to="/students/portal-notice">{t("portalAccess.notice.title")}</LinkButton>}
           {canAnywhere("student.settings") && (
             <LinkButton to="/students/settings">{t("students.settings.title")}</LinkButton>
           )}

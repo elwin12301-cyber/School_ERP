@@ -55,6 +55,9 @@ export function SignIn() {
           </Button>
         </div>
       </Form>
+      <p>
+        <Link to="/letter">{t("letter.have")}</Link>
+      </p>
       {google && <GoogleButton purpose="sign_in" label={t("google.signIn")} />}
     </Page>
   );

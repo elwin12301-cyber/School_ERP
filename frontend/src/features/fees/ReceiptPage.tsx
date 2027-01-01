@@ -49,18 +49,22 @@ export function ReceiptPage() {
   );
 }
 
-function Receipt({ receipt: r }: { receipt: FeeReceipt }) {
+type Private = "payer" | "reference" | "cancel_reason" | "copies";
+/** Families do not see who paid, or notes of staff. */
+export type ShownReceipt = Omit<FeeReceipt, "id" | "student_id" | Private> & Partial<Pick<FeeReceipt, Private>>;
+
+export function Receipt({ receipt: r }: { receipt: ShownReceipt }) {
   const { t } = useTranslation();
   const dates = useDates();
   const money = useMoney();
   const name = useSectionName();
   return (
     <article className="receipt" aria-label={t("fees.receiptNumber", { number: r.number })}>
-      {r.cancelled && <Notice kind="error">{t("fees.receipt.cancelled", { reason: r.cancel_reason })}</Notice>}
+      {r.cancelled && <Notice kind="error">{r.cancel_reason ? t("fees.receipt.cancelled", { reason: r.cancel_reason }) : t("fees.receipt.noLongerValid")}</Notice>}
       <header>
         <h2>{r.school_name}</h2>
         <p>
-          {t("fees.receiptNumber", { number: r.number })} {r.copies > 1 && <strong>{t("fees.receipt.copy")}</strong>}
+          {t("fees.receiptNumber", { number: r.number })} {(r.copies ?? 0) > 1 && <strong>{t("fees.receipt.copy")}</strong>}
         </p>
       </header>
       <dl className="details">

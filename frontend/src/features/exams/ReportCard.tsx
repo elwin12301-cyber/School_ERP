@@ -63,7 +63,7 @@ export function Subjects({ content, marks = true, grades = true, working = false
 }
 
 /** One report card as it was issued. Nothing is calculated here (FR-024). */
-export function ReportCard({ card }: { card: Issued }) {
+export function ReportCard({ card }: { card: Pick<Issued, "content" | "card" | "revision" | "issued_at"> }) {
   const { t } = useTranslation();
   const dates = useDates();
   const percent = usePercent();

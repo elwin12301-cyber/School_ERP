@@ -4,11 +4,12 @@ import { Link } from "react-router";
 
 import { api, type ResultPreview, send } from "../../api/client";
 import { useAction } from "../../app/actions";
-import { Button, ConfirmDialog, EmptyState, LinkButton, Notice, Page, Section, Status } from "../../components";
+import { Button, ConfirmDialog, EmptyState, LinkButton, Notice, Page, Section, Status, TextField } from "../../components";
 import { Loaded } from "../academics/data";
 import { useOnce } from "../fees/data";
 import { EXAMS, type Period, useExamData, usePercent, useSectionLabel, WithPeriod } from "./data";
 import { sheetPath } from "./ExamsPage";
+import { moment } from "./Release";
 import { Subjects } from "./ReportCard";
 
 /** Every result as it would be published, with what a person should look at first. */
@@ -75,12 +76,13 @@ function Results({ section, period, found }: { section: Section_; period: Period
   const once = useOnce();
   const [asking, setAsking] = useState(false);
   const [seen, setSeen] = useState(false);
+  const [later, setLater] = useState("");
   const publish = useAction(
     () =>
       send(
         api.POST("/sections/{section_id}/publications", {
           params: { path: { section_id: section.id }, ...once },
-          body: { kind: period.kind, period_id: period.id, digest: found.digest },
+          body: { kind: period.kind, period_id: period.id, digest: found.digest, release_at: moment(later) },
         }),
       ),
     { refresh: [EXAMS], success: t("exams.preview.done"), onDone: () => setAsking(false) },
@@ -153,6 +155,7 @@ function Results({ section, period, found }: { section: Section_; period: Period
           }}
         >
           <p>{t("exams.preview.publishHint")}</p>
+          <TextField name="release_at" type="datetime-local" label={t("exams.release.at")} hint={t("exams.release.hint")} value={later} onChange={setLater} />
         </ConfirmDialog>
       )}
     </>

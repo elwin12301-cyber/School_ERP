@@ -4,6 +4,7 @@ import { NavLink } from "react-router";
 
 import { api, send } from "../api/client";
 import { Button } from "../components";
+import { useFamily } from "../features/family/data";
 import { useAction } from "./actions";
 import { usePermissions } from "./permissions";
 import { useMe, useOrganizationContext, useRestartSession } from "./session";
@@ -31,6 +32,11 @@ export function Navigation({ children }: { children: ReactNode }) {
   const restart = useRestartSession();
   const signOut = useAction(() => send(api.POST("/auth/sign-out")), { onDone: () => void restart() });
   const [open, setOpen] = useState(false);
+  const guardian = me.kind === "guardian";
+  const kids = useFamily(guardian).data?.children ?? [];
+  const links: [string, string][] = guardian
+    ? kids.map((c) => [`/family/${c.student_id}`, c.full_name])
+    : LINKS.filter(([, code]) => canAnywhere(code)).map(([path]) => [`/${path}`, t(`nav.${path}`)]);
 
   return (
     <div className="shell">
@@ -54,15 +60,18 @@ export function Navigation({ children }: { children: ReactNode }) {
         </div>
         <nav aria-label={t("nav.label")} className={open ? "open" : undefined}>
           <ul>
-            <li>
-              <NavLink to="/" end onClick={() => setOpen(false)}>
-                {t("nav.overview")}
-              </NavLink>
-            </li>
-            {LINKS.filter(([, code]) => canAnywhere(code)).map(([path]) => (
+            {/* With one child, the overview is the page of that child. */}
+            {!(guardian && kids.length === 1) && (
+              <li>
+                <NavLink to="/" end onClick={() => setOpen(false)}>
+                  {t("nav.overview")}
+                </NavLink>
+              </li>
+            )}
+            {links.map(([path, label]) => (
               <li key={path}>
-                <NavLink to={`/${path}`} onClick={() => setOpen(false)}>
-                  {t(`nav.${path}`)}
+                <NavLink to={path} onClick={() => setOpen(false)}>
+                  {label}
                 </NavLink>
               </li>
             ))}

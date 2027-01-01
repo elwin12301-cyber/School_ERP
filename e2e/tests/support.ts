@@ -280,3 +280,21 @@ export async function publish(page: Page, sectionId: string, examId: string) {
   await must(page, "POST", `/sections/${sectionId}/publications`, { kind: "exam", period_id: examId, digest }, { "Idempotency-Key": crypto.randomUUID() });
   return must(page, "GET", `/sections/${sectionId}/report-cards?kind=exam&period_id=${examId}`);
 }
+
+export const writeNotice = (page: Page, schoolId: string) =>
+  must(page, "PUT", `/schools/${schoolId}/portal-notice`, { number: 0, text: "We keep what we need to teach your child. Ask the office about it." });
+
+/** The main contact of a student with access, a used letter and the notice read, on their own device. */
+export async function openLetter(page: Page, slug: string, school_id: string, student: string) {
+  const [row] = await must(page, "GET", `/students/${student}/portal-access`);
+  await must(page, "PUT", `/students/${student}/guardians/${row.guardian_id}/portal-access`, { version: row.version, fees: true });
+  const [letter] = await must(page, "POST", "/portal-letters", { school_id, guardian_ids: [row.guardian_id] });
+  const { contacts } = await must(page, "GET", `/students/${student}`);
+  const phone: string = contacts.guardians.find((g: { guardian: { id: string } }) => g.guardian.id === row.guardian_id).guardian.phone;
+  const own = await (await page.context().browser()!.newContext()).newPage();
+  await own.goto(site(slug));
+  await must(own, "POST", "/portal-letters/use", { code: letter.code, phone_digits: phone.slice(-4), password: PASSWORD });
+  await must(own, "POST", "/family/notice-readings", { school_id, number: 1 });
+  await own.goto(site(slug));
+  return own;
+}

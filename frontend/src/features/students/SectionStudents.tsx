@@ -61,7 +61,12 @@ function List({ section, year }: { section: SchoolSection; year: AcademicYear })
   return (
     <Page
       title={title}
-      actions={<LinkButton to={`/academics/sections/${section.id}`}>{t("students.backToSection")}</LinkButton>}
+      actions={
+        <>
+          {can("portal.view", ...scope) && <LinkButton to={`/students/sections/${section.id}/portal`}>{t("portalAccess.title")}</LinkButton>}
+          <LinkButton to={`/academics/sections/${section.id}`}>{t("students.backToSection")}</LinkButton>
+        </>
+      }
     >
       {everyone && (
         <form

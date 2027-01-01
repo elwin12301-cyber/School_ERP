@@ -38,6 +38,7 @@ export function TodayPage() {
       title={t("attendance.title")}
       actions={
         <>
+          {canAnywhere("attendance.mark") && <LinkButton to="/attendance/requests">{t("attendance.requests.title")}</LinkButton>}
           {canAnywhere("attendance.view_all") && <LinkButton to="/attendance/low">{t("attendance.low")}</LinkButton>}
           <LinkButton to={`/attendance/school-days?school=${found.school.id}`}>{t("attendance.schoolDays")}</LinkButton>
         </>

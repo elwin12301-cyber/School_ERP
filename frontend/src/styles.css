@@ -252,6 +252,27 @@ nav.actions { align-items: end; }
 .signatures { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-block-start: 2.5rem; }
 .signatures li { border-top: 1px solid var(--field-line); padding-block-start: 0.3rem; text-align: center; color: var(--muted); font-size: 0.95rem; }
 
+/* The family pages */
+.tabs { display: flex; flex-wrap: wrap; gap: 0 1.5rem; border-bottom: 1px solid var(--line); }
+.tabs a { padding-block: 0.7rem; min-height: 2.75rem; text-decoration: none; border-bottom: 3px solid transparent; }
+.tabs a:hover { text-decoration: underline; }
+.tabs a[aria-current="page"] { font-weight: 620; color: var(--text); border-color: var(--margin); }
+.child-line { color: var(--muted); margin-block-start: -1rem; }
+.prose { white-space: pre-line; max-width: 42rem; }
+.month-choice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.calendar { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; }
+.calendar-head { color: var(--muted); text-align: center; font-size: 0.95rem; }
+.day { display: grid; gap: 0.1rem; align-content: start; min-height: 4rem; padding: 0.35rem 0.45rem; border: 1px solid var(--line); font-variant-numeric: tabular-nums; overflow: hidden; }
+.day-status { font-size: 0.85rem; line-height: 1.15; color: var(--muted); }
+.day.absent { border: 2px solid var(--margin); }
+.day.absent .day-status { color: var(--margin); font-weight: 620; }
+.day:is(.late, .half_day, .leave) { border-color: var(--ink); }
+.day:is(.late, .half_day, .leave) .day-status { color: var(--ink); font-weight: 550; }
+.day.day_off { background: var(--page); }
+.status.accepted::before { background: var(--good); border-color: var(--good); }
+.letter ol { display: grid; gap: 0.75rem; margin: 0; padding-inline-start: 1.5rem; }
+textarea { font: inherit; color: inherit; background: var(--sheet); border: 1px solid var(--field-line); border-radius: 3px; padding: 0.65rem; width: 100%; resize: vertical; }
+
 @media print {
   :root { color-scheme: light; background: #fff; font-size: 11pt; }
   .board, .who, .page-header, .toast, .skip { display: none !important; }
@@ -299,6 +320,8 @@ nav.actions { align-items: end; }
   .marksheet th[scope="row"] { display: block; padding: 0; border: 0; }
   .part { grid-template-columns: 1fr 1fr; }
   .part > :first-child { grid-column: 1 / -1; }
+  .day { min-height: 2.9rem; place-items: center; }
+  .day-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; } /* named in the list below */
   .card { padding: 1rem; }
   .card-kind { text-align: start; }
 }

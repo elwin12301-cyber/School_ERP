@@ -6,6 +6,7 @@ import { useDates } from "../../app/dates";
 import { EmptyState, LinkButton, Page, Section, Status } from "../../components";
 import { Loaded } from "../academics/data";
 import { type Period, useExamData, useSectionLabel, useSectionRights, WithSection } from "./data";
+import { Release } from "./Release";
 
 /** One section: what can be done and seen for each exam, each term and the year. */
 export function SectionExams() {
@@ -52,6 +53,7 @@ function Periods({ section, periods }: { section: Parameters<typeof useSectionRi
                         <span>
                           {p.name} <Status value={done ? "published" : "notPublished"} />
                           {done && <span className="hint">{t("exams.publishedBy", { name: done.by, date: dates.long(done.at) })}</span>}
+                          {done && <Release publicationId={done.id} changes={publishes} />}
                         </span>
                         <span className="actions">
                           <LinkButton to={`${path}/remarks`}>{t("exams.remarks.title")}</LinkButton>

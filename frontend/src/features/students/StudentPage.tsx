@@ -61,6 +61,7 @@ function StudentDetails({ student }: { student: Student }) {
   const [asking, setAsking] = useState<"edit" | "photo" | "delete" | null>(null);
   const may = (what: Student["can"][number]) => student.can.includes(what);
   const changes = may("change") && !student.earlier_only;
+  const portal = canAnywhere("portal.view") && !!student.contacts;
   const { personal } = student;
   const close = () => setAsking(null);
   const shown = (value: string | null) => value ?? t("students.notRecorded");
@@ -89,7 +90,7 @@ function StudentDetails({ student }: { student: Student }) {
           ]}
         />
       </div>
-      {(changes || canAnywhere("fee.view") || (canAnywhere("audit.view") && may("see_personal"))) && (
+      {(changes || canAnywhere("fee.view") || portal || (canAnywhere("audit.view") && may("see_personal"))) && (
         <div className="actions">
           {changes && <Button onPress={() => setAsking("edit")}>{t("students.edit")}</Button>}
           {changes && <Button onPress={() => setAsking("photo")}>{t("students.photo")}</Button>}
@@ -97,6 +98,7 @@ function StudentDetails({ student }: { student: Student }) {
             <LinkButton to={`/activity?about=${student.id}`}>{t("students.history")}</LinkButton>
           )}
           {canAnywhere("fee.view") && <LinkButton to={`/fees/students/${student.id}`}>{t("fees.title")}</LinkButton>}
+          {portal && <LinkButton to={`/students/${student.id}/portal`}>{t("portalAccess.title")}</LinkButton>}
           {changes && !student.places.length && (
             <Button kind="quiet" onPress={() => setAsking("delete")}>
               {t("students.delete")}
