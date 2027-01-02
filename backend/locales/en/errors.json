@@ -34,7 +34,7 @@
   "invalid_link": "This link is no longer valid. Ask for a new one.",
   "last_active_campus": "A school must keep at least one active campus.",
   "last_administrator": "There must always be at least one active administrator.",
-  "leave_overlaps": "The student already has leave on one of these days.",
+  "leave_overlaps": "There is already leave on one of these days.",
   "list_changed": "The students of this section have changed. Check the new list, then save again.",
   "marks_affected": "Marks that were already entered would be affected. Check how many mark sheets, then save again.",
   "marks_missing": "Some students have no mark yet.",
@@ -62,7 +62,7 @@
   "payment_running": "An earlier payment for the same dues is still being checked. Wait for its answer, or you may pay twice.",
   "phone_missing": "This guardian has no phone number. Add one before making a letter.",
   "plan_in_use": "Students were already charged for this instalment.",
-  "possible_duplicate": "A student with the same name and date of birth may already be recorded.",
+  "possible_duplicate": "Someone with the same name and date of birth may already be recorded.",
   "preview_changed": "Something changed since the preview. Look at the new preview, then publish.",
   "provider_unavailable": "The payment provider does not answer at the moment. Nothing was paid. Try again later.",
   "reason_required": "Give a reason for this change.",
@@ -94,5 +94,8 @@
   "unknown_address": "There is no organization at this address.",
   "use_refund": "This was paid online. Refund the online payment instead.",
   "wrong_code": "The application number or the code is not right.",
-  "year_closed": "This academic year is closed and cannot be changed."
+  "year_closed": "This academic year is closed and cannot be changed.",
+  "month_closed": "This month is closed. Ask for the day to be changed instead.",
+  "month_locked": "Salaries of this month are approved and cannot be changed.",
+  "rates_missing": "Confirm this year's rates before preparing salaries."
 }

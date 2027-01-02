@@ -2,8 +2,8 @@ openapi: 3.1.0
 info:
   title: 'School ERP API: staff and human resources'
   version: 1.0.0
-  description: The rules of the feature 001 contract apply. Permissions are in permissions.md. Amounts
-    are whole paise. Days of leave are hundredths.
+  description: The rules of the feature 001 contract apply. Permissions are in permissions.md. Amounts are whole
+    paise. Days of leave are hundredths.
 servers:
 - url: https://{address}.platform.example.com/api/v1
   variables:
@@ -206,7 +206,7 @@ paths:
           $ref: '#/components/responses/Error'
   /hr/schools/{school_id}/corrections:
     get:
-      operationId: listCorrections
+      operationId: listStaffCorrections
       summary: Corrections that wait
       tags:
       - Staff
@@ -435,7 +435,7 @@ paths:
           $ref: '#/components/responses/Error'
   /hr/schools/{school_id}/leaves:
     get:
-      operationId: listLeaves
+      operationId: listStaffLeaves
       summary: Requests, or who is away
       tags:
       - Staff
@@ -1389,7 +1389,7 @@ paths:
           $ref: '#/components/responses/Error'
   /me/staff/corrections:
     post:
-      operationId: askCorrection
+      operationId: askStaffCorrection
       summary: Ask for a correction
       tags:
       - My record
@@ -1603,6 +1603,44 @@ paths:
                 format: binary
         default:
           $ref: '#/components/responses/Error'
+  /me/staff/documents:
+    get:
+      operationId: listMyStaffDocuments
+      summary: My own documents
+      tags:
+      - Staff
+      x-permission: session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Documents'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/staff/documents/{document_id}:
+    get:
+      operationId: downloadMyStaffDocument
+      summary: One of my own documents
+      tags:
+      - Staff
+      x-permission: session
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/pdf: {}
+            image/jpeg: {}
+        default:
+          $ref: '#/components/responses/Error'
 components:
   securitySchemes:
     session:
@@ -1774,7 +1812,9 @@ components:
           - type: 'null'
         weekly_offs:
           anyOf:
-          - $ref: '#/components/schemas/OffDays'
+          - type: array
+            items:
+              type: integer
           - type: 'null'
         left_on:
           anyOf:
@@ -1812,15 +1852,6 @@ components:
       - left_on
       - leaving_reason
       - version
-    OffDays:
-      type: object
-      properties:
-        days:
-          type: array
-          items:
-            type: integer
-      required:
-      - days
     StaffCreate:
       type: object
       properties:
@@ -1954,7 +1985,9 @@ components:
           - type: 'null'
         weekly_offs:
           anyOf:
-          - $ref: '#/components/schemas/OffDays'
+          - type: array
+            items:
+              type: integer
           - type: 'null'
       required:
       - version
@@ -2060,6 +2093,15 @@ components:
           format: uuid
         kind:
           type: string
+          enum: &id001
+          - appointment_letter
+          - identity_proof
+          - address_proof
+          - qualification
+          - experience
+          - police_check
+          - photograph
+          - other
         media_type:
           type: string
         size:
@@ -2096,6 +2138,7 @@ components:
           format: binary
         kind:
           type: string
+          enum: *id001
         expires_on:
           type: string
           format: date

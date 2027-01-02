@@ -8,14 +8,14 @@ Paths are under `backend/src/erp`, `backend/tests` and `frontend/src`. **[P]**: 
 
 ## Phase 1: Foundation
 
-- [ ] T001 Tables of data-model.md in backend/src/erp/modules/hr/models.py and backend/migrations/versions/0029_staff.py, with row security and locks
-- [ ] T002 Permissions and standard roles in backend/migrations/versions/0030_staff_permissions.py; audit actions; module boundaries in backend/.importlinter
-- [ ] T003 Who may see whom in backend/src/erp/modules/hr/reach.py and settings in modules/hr/settings.py
+- [x] T001 Tables of data-model.md in backend/src/erp/modules/hr/models.py and backend/migrations/versions/0029_staff.py, with row security and locks
+- [x] T002 Permissions and standard roles in backend/migrations/versions/0030_staff_permissions.py; audit actions; module boundaries in backend/.importlinter
+- [x] T003 Who may see whom in backend/src/erp/modules/hr/reach.py and settings in modules/hr/settings.py
 
 ## Phase 2: Story 1, records (P1)
 
-- [ ] T004 [US1] Tests in backend/tests/integration/test_hr_records.py [1.1-1.4, SC-003]
-- [ ] T005 [US1] Records, accounts, corrections and documents in modules/hr/records.py and routes_records.py [FR-001 to FR-004]
+- [x] T004 [US1] Tests in backend/tests/integration/test_hr_records.py [1.1-1.4, SC-003]
+- [x] T005 [US1] Records, accounts, corrections and documents in modules/hr/records.py and routes_records.py [FR-001 to FR-004]
 - [ ] T006 [US1] Screens: staff list, one record, my record, settings in frontend/src/features/hr/ [FR-019, FR-020]
 
 ## Phase 3: Story 2, leave (P1)

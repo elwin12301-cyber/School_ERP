@@ -20,6 +20,7 @@ from erp.modules.admissions import models as am
 from erp.modules.attendance import models as at
 from erp.modules.exams import models as ex
 from erp.modules.fees import models as fe
+from erp.modules.hr import models as hm
 from erp.modules.identity import accounts, cleanup, mail, mfa, passwords, sessions
 from erp.modules.identity.models import Session, TotpCredential, User
 from erp.modules.organizations import public as organizations
@@ -728,6 +729,41 @@ class Org:
         }
         return child
 
+    def hr(self, child: Records) -> Records:
+        """Staff turned on, with a person who has a correction waiting and a document."""
+        setup, by = child.setup, child.setup.teacher.id
+        inside = {"organization_id": self.id, "school_id": setup.school_id}
+        with tenant_transaction(self.id) as db:
+
+            def add(row: Any) -> UUID:
+                db.add(row)
+                db.flush()
+                return getattr(row, "id", None)  # type: ignore[return-value]
+
+            add(hm.StaffSettings(**inside, enabled=True))
+            staff = add(
+                hm.Staff(
+                    **inside, campus_id=setup.campus_id, user_id=by, employee_number="EMP-9001",
+                    full_name="Private Worker", search_name="private worker",
+                    born_on=date(1980, 1, 1), gender="female", phone="98400 00000", teaching=True,
+                    designation="Teacher", employment_type="permanent", joined_on=date(2020, 1, 1),
+                )
+            )  # fmt: skip
+            theirs = {"organization_id": self.id, "staff_id": staff}
+            correction = add(hm.StaffCorrection(**theirs, text="Private correction"))
+            document = add(
+                hm.StaffDocument(
+                    **theirs, kind="other", file_key=f"{self.id}/staff/none.pdf",
+                    media_type="application/pdf", size=1, added_by=by,
+                )
+            )  # fmt: skip
+        child.ids |= {
+            "staff_id": staff,
+            "correction_id": correction,
+            "staff_document_id": document,
+        }
+        return child
+
     def admissions(self, child: Records) -> Records:
         """A round with a young class and a senior class, and an application that used each part."""
         setup, by, now = child.setup, child.setup.teacher.id, clock.now()
@@ -1118,6 +1154,31 @@ def admission_bodies(own: Records) -> dict[str, Any]:
 def admission_files() -> dict[str, Any]:
     pdf = ("file.pdf", b"%PDF-1.4 invented", "application/pdf")
     return {"addApplicantDocument": {"data": {"kind": "photograph"}, "files": {"file": pdf}}}
+
+
+def hr_bodies(own: Records) -> dict[str, Any]:
+    """Valid bodies for every staff operation with an identifier."""
+    return {
+        "saveStaffSettings": {"version": 0, "enabled": True},
+        "addStaff": {
+            "campus_id": str(own.setup.campus_id),
+            "full_name": "Taken Over",
+            "born_on": "1980-01-01",
+            "gender": "male",
+            "phone": "98400 00000",
+            "teaching": False,
+            "designation": "Taken over",
+            "employment_type": "permanent",
+            "joined_on": "2020-01-01",
+        },
+        "updateStaff": {"version": 1, "designation": "Taken over"},
+        "answerCorrection": {"accept": True},
+    }
+
+
+def hr_files() -> dict[str, Any]:
+    pdf = ("file.pdf", b"%PDF-1.4 invented", "application/pdf")
+    return {"addStaffDocument": {"data": {"kind": "other"}, "files": {"file": pdf}}}
 
 
 def portal_bodies(child: Records) -> dict[str, Any]:

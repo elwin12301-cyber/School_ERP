@@ -19,7 +19,8 @@
     "remove": "Remove",
     "about": "Look at: {{item}}",
     "back": "Back",
-    "close": "Close"
+    "close": "Close",
+    "save": "Save"
   },
   "errors": {
     "offline": "The server cannot be reached. Check your connection and try again.",
@@ -191,7 +192,9 @@
     "exams": "Exams",
     "admissions": "Admissions",
     "applications": "Admissions",
-    "applicant-fees": "Admission fees"
+    "applicant-fees": "Admission fees",
+    "staff-records": "Staff records",
+    "my-record": "My record"
   },
   "overview": {
     "title": "Hello, {{name}}",
@@ -510,7 +513,10 @@
     "mark": "Marks",
     "result": "Results",
     "portal": "Parent portal",
-    "payment": "Online payment"
+    "payment": "Online payment",
+    "admission": "Admissions",
+    "hr": "Staff and human resources",
+    "payroll": "Payroll"
   },
   "permissions": {
     "organization_view": "See organization settings",
@@ -577,7 +583,16 @@
     "admission_decide": "Offer places and keep the waiting list",
     "admission_admit": "Admit applicants as students",
     "admission_fee": "Take fees of applicants",
-    "admission_export": "Download admission lists"
+    "admission_export": "Download admission lists",
+    "hr_view": "See staff records",
+    "hr_setup": "Set up leave types and staff settings",
+    "hr_manage": "Add and change staff records",
+    "hr_document": "See and add staff documents",
+    "hr_attendance": "Record staff attendance",
+    "hr_leave": "Decide staff leave",
+    "hr_export": "Download staff lists",
+    "payroll_prepare": "Prepare salaries",
+    "payroll_approve": "Approve salaries"
   },
   "platform": {
     "customers": "Customers",
@@ -989,6 +1004,38 @@
       "payment_message_refused": "Refused a false payment message",
       "admission_settings_updated": "Changed admission settings",
       "admission_notice_written": "Wrote the admission privacy notice",
+      "hr_settings_updated": "Changed staff settings",
+      "hr_staff_added": "Added a staff record",
+      "hr_staff_updated": "Changed a staff record",
+      "hr_correction_asked": "Asked to correct a staff record",
+      "hr_correction_answered": "Answered a correction of a staff record",
+      "hr_document_added": "Added a staff document",
+      "hr_document_viewed": "Opened a staff document",
+      "hr_leave_type_saved": "Changed a leave type of staff",
+      "hr_leave_asked": "Asked for staff leave",
+      "hr_leave_decided": "Decided staff leave",
+      "hr_balance_adjusted": "Adjusted a leave balance",
+      "hr_day_recorded": "Recorded staff attendance",
+      "hr_month_closed": "Closed a month of staff attendance",
+      "hr_day_change_asked": "Asked to change a closed day",
+      "hr_day_change_decided": "Decided a change of a closed day",
+      "hr_salary_part_saved": "Changed a part of salaries",
+      "hr_rates_confirmed": "Confirmed payroll rates",
+      "hr_salary_set": "Set a salary",
+      "hr_identity_viewed": "Opened tax and bank numbers",
+      "hr_identity_changed": "Changed tax and bank numbers",
+      "hr_advance_saved": "Recorded a salary advance",
+      "hr_payroll_prepared": "Prepared salaries",
+      "hr_payroll_input_changed": "Changed an amount of a salary month",
+      "hr_payroll_approved": "Approved salaries",
+      "hr_payroll_paid": "Marked salaries as paid",
+      "hr_payroll_downloaded": "Downloaded the bank file",
+      "hr_slip_downloaded": "Downloaded a salary slip",
+      "hr_leaving_set": "Set a last working day",
+      "hr_leaving_ended": "Ended the account of a person who left",
+      "hr_letter_made": "Made a staff letter",
+      "hr_letter_downloaded": "Downloaded a staff letter",
+      "hr_list_downloaded": "Downloaded the staff list",
       "admission_round_created": "Added an admission round",
       "admission_round_updated": "Changed an admission round",
       "admission_round_deleted": "Deleted an admission round",
@@ -3242,6 +3289,120 @@
       "title": "Ask the school to call you",
       "send": "Ask for a call",
       "sent": "Thank you. The school will call you."
+    }
+  },
+  "staffing": {
+    "days": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "mine": {
+      "title": "My record"
+    },
+    "settings": {
+      "title": "Staff settings",
+      "off": "Staff records are not turned on for this school yet.",
+      "enabled": "Use staff records in this school",
+      "number_prefix": "Start of employee numbers",
+      "leave_year_month": "The leave year starts in",
+      "day_basis": "Pay for one day is the monthly pay divided by",
+      "day_basisHint": "Used when a day is not paid.",
+      "basis": {
+        "month": "The days of that month",
+        "thirty": "30",
+        "twenty_six": "26"
+      },
+      "offs": "Weekly days off",
+      "teaching_offs": "Weekly days off of teaching staff",
+      "other_offs": "Weekly days off of other staff",
+      "saved": "Settings saved"
+    },
+    "staff": {
+      "title": "Staff records",
+      "search": "Name or employee number",
+      "showLeft": "Show people who have left",
+      "add": "Add a person",
+      "change": "Change the record",
+      "back": "All staff",
+      "none": "No one is here yet.",
+      "saved": "Record saved",
+      "account": "Sign-in account",
+      "accountHint": "The name is taken from the account.",
+      "noAccount": "No account",
+      "name": "Full name",
+      "number": "Employee number",
+      "campus": "Campus",
+      "born_on": "Date of birth",
+      "gender": "Gender",
+      "genders": {
+        "female": "Female",
+        "male": "Male",
+        "other": "Other",
+        "not_stated": "Not stated"
+      },
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "emergency": "In an emergency",
+      "emergency_name": "Emergency contact name",
+      "emergency_phone": "Emergency contact phone",
+      "designation": "Designation",
+      "department": "Department",
+      "teaching": "Teaching staff",
+      "employment_type": "Type of employment",
+      "employment": {
+        "permanent": "Permanent",
+        "probation": "On probation",
+        "contract": "Contract",
+        "part_time": "Part time"
+      },
+      "joined_on": "Joining date",
+      "qualifications": "Qualifications",
+      "earlier_work": "Earlier work",
+      "ownDays": "This person has their own weekly days off",
+      "addAnyway": "This is a different person. Add the record."
+    },
+    "documents": {
+      "title": "Documents",
+      "none": "No documents yet.",
+      "add": "Add document",
+      "saved": "Document added",
+      "kind": "Kind of document",
+      "expiry": "Valid until",
+      "file": "PDF or photo, up to 10 MB",
+      "added": "added {{date}}",
+      "expires": "valid until {{date}}",
+      "kinds": {
+        "appointment_letter": "Appointment letter",
+        "identity_proof": "Proof of identity",
+        "address_proof": "Proof of address",
+        "qualification": "Qualification",
+        "experience": "Experience",
+        "police_check": "Police check",
+        "photograph": "Photograph",
+        "other": "Other"
+      }
+    },
+    "corrections": {
+      "title": "Corrections",
+      "waiting": "Corrections to answer",
+      "ask": "What is wrong in your record?",
+      "askHint": "The office checks it and changes your record.",
+      "send": "Ask for a correction",
+      "sent": "Your request was sent",
+      "open": "waiting",
+      "accepted": "accepted",
+      "refused": "refused",
+      "accept": "Accept",
+      "refuse": "Refuse",
+      "acceptOf": "Accept the correction of {{name}}",
+      "refuseOf": "Refuse the correction of {{name}}",
+      "answered": "Answered"
     }
   }
 }

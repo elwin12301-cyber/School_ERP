@@ -18,6 +18,7 @@ source_modules =
     erp.modules.portal
     erp.modules.payments
     erp.modules.admissions
+    erp.modules.hr
 forbidden_modules =
     erp.modules.access.models
     erp.modules.access.service
@@ -41,6 +42,7 @@ source_modules =
     erp.modules.portal
     erp.modules.payments
     erp.modules.admissions
+    erp.modules.hr
 forbidden_modules =
     erp.modules.identity.models
     erp.modules.identity.accounts
@@ -68,6 +70,7 @@ source_modules =
     erp.modules.portal
     erp.modules.payments
     erp.modules.admissions
+    erp.modules.hr
 forbidden_modules =
     erp.modules.organizations.models
     erp.modules.organizations.service
@@ -90,6 +93,7 @@ source_modules =
     erp.modules.portal
     erp.modules.payments
     erp.modules.admissions
+    erp.modules.hr
 forbidden_modules =
     erp.modules.audit.models
     erp.modules.audit.service
@@ -132,6 +136,7 @@ source_modules =
     erp.modules.portal
     erp.modules.payments
     erp.modules.admissions
+    erp.modules.hr
 forbidden_modules =
     erp.modules.academics.catalogue
     erp.modules.academics.class_setup
@@ -170,6 +175,7 @@ source_modules =
     erp.modules.portal
     erp.modules.payments
     erp.modules.admissions
+    erp.modules.hr
 forbidden_modules =
     erp.modules.students.admissions
     erp.modules.students.choices
@@ -244,6 +250,7 @@ source_modules =
     erp.modules.portal
     erp.modules.payments
     erp.modules.admissions
+    erp.modules.hr
 forbidden_modules =
     erp.modules.attendance.leaves
     erp.modules.attendance.models
@@ -285,6 +292,7 @@ source_modules =
     erp.modules.portal
     erp.modules.payments
     erp.modules.admissions
+    erp.modules.hr
 forbidden_modules =
     erp.modules.fees.accounts
     erp.modules.fees.applicants
@@ -312,6 +320,7 @@ source_modules =
     erp.modules.portal
     erp.modules.payments
     erp.modules.admissions
+    erp.modules.hr
 forbidden_modules =
     erp.modules.exams.assessments
     erp.modules.exams.calculation
@@ -402,8 +411,44 @@ name = Admissions does not use exams, attendance, the portal or payments
 type = forbidden
 source_modules =
     erp.modules.admissions
+    erp.modules.hr
 forbidden_modules =
     erp.modules.exams
     erp.modules.attendance
     erp.modules.portal
     erp.modules.payments
+
+[importlinter:contract:hr]
+name = Other modules do not use staff and payroll
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    erp.modules.organizations
+    erp.modules.access
+    erp.modules.identity
+    erp.modules.audit
+    erp.modules.platform_admin
+    erp.modules.academics
+    erp.modules.students
+    erp.modules.attendance
+    erp.modules.fees
+    erp.modules.exams
+    erp.modules.portal
+    erp.modules.payments
+    erp.modules.admissions
+forbidden_modules =
+    erp.modules.hr
+
+[importlinter:contract:hr-reach]
+name = Staff and payroll does not use students, fees, exams, the portal, payments or admissions
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    erp.modules.hr
+forbidden_modules =
+    erp.modules.students
+    erp.modules.fees
+    erp.modules.exams
+    erp.modules.portal
+    erp.modules.payments
+    erp.modules.admissions

@@ -26,7 +26,7 @@ erDiagram
 | staff_corrections | staff_id, text, asked_at, decided_by, accepted, note | Not decided by the asker |
 | staff_documents | staff_id, kind, file_key, media_type, size, expires_on, added_by | At most 30 |
 | leave_types (versioned) | school_id, name, days_per_year, carry_over, half_days, paid, active | |
-| leave_requests (versioned) | staff_id, type_id, first_day, last_day, half, days, unpaid_days, reason, status (`waiting`, `approved`, `refused`, `withdrawn`, `cancelled`), asked_by, decided_by, note | No two that overlap. `decided_by` is another person |
+| leave_requests_staff (versioned) | staff_id, type_id, first_day, last_day, half, days, unpaid_days, reason, status (`waiting`, `approved`, `refused`, `withdrawn`, `cancelled`), asked_by, decided_by, note | No two that overlap. `decided_by` is another person |
 | leave_entries (add only) | staff_id, type_id, leave_year, days (hundredths), kind (`grant`, `carried`, `taken`, `returned`, `adjusted`), request_id, reason, by | The balance is their sum |
 | staff_days (versioned) | staff_id, on, status (`present`, `absent`, `half`, `late`), recorded_by | One for a person and day. Leave and holidays are worked out, not stored |
 | staff_day_changes (versioned) | staff_id, on, old, new, reason, asked_by, decided_by, approved | Decided once, by another person |

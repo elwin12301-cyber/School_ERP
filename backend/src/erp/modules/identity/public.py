@@ -65,6 +65,15 @@ def get_users(db: Session, ids: Collection[UUID]) -> dict[UUID, UserInfo]:
     return {user.id: user_info(user, confirmed is not None) for user, confirmed in rows}
 
 
+def active_staff(db: Session, ids: Collection[UUID]) -> list[UserInfo]:
+    """The accounts among these that belong to working staff, by name."""
+    found = get_users(db, ids).values()
+    return sorted(
+        (u for u in found if u.kind == "staff" and u.status == "active"),
+        key=lambda u: u.full_name.casefold(),
+    )
+
+
 def end_sessions(db: Session, reason: str, user_id: UUID | None = None) -> int:
     return sessions.end(db, reason, user_id=user_id)
 
