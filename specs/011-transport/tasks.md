@@ -49,9 +49,9 @@ Input: [plan.md](plan.md), [spec.md](spec.md), [data-model.md](data-model.md), [
 
 ## Phase 9: Finish
 
-- [ ] T022 Browser journey with accessibility checks in e2e/tests/transport.spec.ts
-- [ ] T023 Reviews, README and demonstration data
-- [ ] T024 Full check, all browser tests, reviews/validation.md
+- [X] T022 Browser journey with accessibility checks in e2e/tests/transport.spec.ts
+- [X] T023 Reviews, README and demonstration data
+- [X] T024 Full check, all browser tests, reviews/validation.md
 
 ## Order
 
