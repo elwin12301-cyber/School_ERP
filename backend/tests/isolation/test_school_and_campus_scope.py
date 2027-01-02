@@ -17,6 +17,7 @@ from tests.factories import (
     fee_bodies,
     hr_bodies,
     hr_files,
+    hr_ids,
     portal_bodies,
     student_bodies,
     student_files,
@@ -96,11 +97,11 @@ def test_every_operation_with_an_identifier(app, org):
                 ids["assignment_id"] = setup.assignment_id
             if path.startswith("/applicant-documents"):
                 ids["document_id"] = record.ids["applicant_document_id"]
-            if "/documents/" in path and path.startswith(("/api/v1/hr", "/hr", "/me/staff")):
-                ids["document_id"] = record.ids["staff_document_id"]
             sent = forms.get(operation) or {"json": bodies.get(operation)}
             wanted = attendance_query(operation, setup) or exam_query(operation, record.ids)
-            answer = actor.browser.request(method, path.format(**ids) + wanted, headers=KEY, **sent)
+            answer = actor.browser.request(
+                method, path.format(**ids | hr_ids(path, record)) + wanted, headers=KEY, **sent
+            )
             assert answer.status_code in (403, 404), (operation, answer.status_code, answer.text)
             checked.append(operation)
     assert len(checked) >= 15

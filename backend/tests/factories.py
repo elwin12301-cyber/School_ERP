@@ -751,6 +751,18 @@ class Org:
             )  # fmt: skip
             theirs = {"organization_id": self.id, "staff_id": staff}
             correction = add(hm.StaffCorrection(**theirs, text="Private correction"))
+            kind = add(
+                hm.LeaveType(
+                    **inside, name="Private leave", days_per_year=12, carry_over=0, half_days=True,
+                    paid=True, active=True,
+                )
+            )  # fmt: skip
+            leave = add(
+                hm.StaffLeave(
+                    **inside, staff_id=staff, type_id=kind, first_day=setup.first,
+                    last_day=setup.first, half=False, days=100, asked_by=by,
+                )
+            )  # fmt: skip
             document = add(
                 hm.StaffDocument(
                     **theirs, kind="other", file_key=f"{self.id}/staff/none.pdf",
@@ -760,6 +772,7 @@ class Org:
         child.ids |= {
             "staff_id": staff,
             "correction_id": correction,
+            "staff_leave_id": leave,
             "staff_document_id": document,
         }
         return child
@@ -1173,6 +1186,28 @@ def hr_bodies(own: Records) -> dict[str, Any]:
         },
         "updateStaff": {"version": 1, "designation": "Taken over"},
         "answerCorrection": {"accept": True},
+        "saveLeaveType": {
+            "version": 0,
+            "name": "Taken over",
+            "days_per_year": 1,
+            "carry_over": 0,
+            "half_days": False,
+            "paid": True,
+            "active": True,
+        },
+        "adjustBalance": {"type_id": str(uuid7()), "days": 100, "reason": "taking over"},
+        "decideLeave": {"version": 1, "decision": "approve"},
+        "withdrawLeave": {"version": 1},
+    }
+
+
+def hr_ids(path: str, record: Records) -> dict[str, UUID]:
+    """Names of identifiers that staff share with students, for staff operations."""
+    if "/hr/" not in path and "/me/staff" not in path:
+        return {}
+    return {
+        "document_id": record.ids["staff_document_id"],
+        "leave_id": record.ids["staff_leave_id"],
     }
 
 

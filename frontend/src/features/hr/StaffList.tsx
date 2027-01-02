@@ -11,6 +11,7 @@ import {
   Dialog,
   FieldGroup,
   Form,
+  LinkButton,
   Loading,
   Notice,
   Page,
@@ -58,6 +59,11 @@ function School({ schoolId, campuses }: { schoolId: string; campuses: { id: stri
             </div>
           )}
           {editing && <Settings now={now} onClose={() => setEditing(false)} />}
+          {now.enabled && (
+            <div className="actions">
+              <LinkButton to={`/staff-records/leave?school=${schoolId}`}>{t("staffing.leave.title")}</LinkButton>
+            </div>
+          )}
           {now.enabled && <People schoolId={schoolId} campuses={campuses} />}
         </>
       )}

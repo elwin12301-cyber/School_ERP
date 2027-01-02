@@ -411,7 +411,6 @@ name = Admissions does not use exams, attendance, the portal or payments
 type = forbidden
 source_modules =
     erp.modules.admissions
-    erp.modules.hr
 forbidden_modules =
     erp.modules.exams
     erp.modules.attendance

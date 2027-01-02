@@ -16,13 +16,13 @@ Paths are under `backend/src/erp`, `backend/tests` and `frontend/src`. **[P]**: 
 
 - [x] T004 [US1] Tests in backend/tests/integration/test_hr_records.py [1.1-1.4, SC-003]
 - [x] T005 [US1] Records, accounts, corrections and documents in modules/hr/records.py and routes_records.py [FR-001 to FR-004]
-- [ ] T006 [US1] Screens: staff list, one record, my record, settings in frontend/src/features/hr/ [FR-019, FR-020]
+- [x] T006 [US1] Screens: staff list, one record, my record, settings in frontend/src/features/hr/ [FR-019, FR-020]
 
 ## Phase 3: Story 2, leave (P1)
 
-- [ ] T007 [US2] Tests in backend/tests/integration/test_hr_leave.py [2.1-2.5, SC-001]
-- [ ] T008 [US2] Holidays in modules/attendance/public.py, teaching in modules/academics/public.py; modules/hr/leave.py and routes_leave.py [FR-005 to FR-008]
-- [ ] T009 [US2] Screens: my leave, approve, who is away, leave types
+- [x] T007 [US2] Tests in backend/tests/integration/test_hr_leave.py [2.1-2.5, SC-001]
+- [x] T008 [US2] Holidays in modules/attendance/public.py, teaching in modules/academics/public.py; modules/hr/leave.py and routes_leave.py [FR-005 to FR-008]
+- [x] T009 [US2] Screens: my leave, approve, who is away, leave types
 
 ## Phase 4: Story 3, attendance (P1)
 

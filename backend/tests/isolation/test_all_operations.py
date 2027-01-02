@@ -31,6 +31,7 @@ from tests.factories import (
     fee_bodies,
     hr_bodies,
     hr_files,
+    hr_ids,
     onboarding,
     portal_bodies,
     student_bodies,
@@ -63,6 +64,10 @@ LISTS = {
 OWN_ONLY = {
     "getMyStaffRecord",
     "askStaffCorrection",
+    "getMyLeave",
+    "askLeave",
+    "getMyBalances",
+    "countMyLeave",
     "listMyStaffDocuments",
     "signIn",
     "verifyMfa",
@@ -243,12 +248,10 @@ def test_every_operation(app, world, pair):
             foreign["assignment_id"] = theirs.assignment_id
         if path.startswith("/applicant-documents"):
             foreign["document_id"] = record.ids["applicant_document_id"]
-        if path.startswith(("/hr/documents", "/me/staff/documents")):
-            foreign["document_id"] = record.ids["staff_document_id"]
         sent = forms.get(operation) or {"json": json}
         wanted = attendance_query(operation, theirs) or exam_query(operation, record.ids)
         real = attacker.browser.request(
-            method, path.format(**foreign) + wanted, headers=KEY, **sent
+            method, path.format(**foreign | hr_ids(path, record)) + wanted, headers=KEY, **sent
         )
         invented = attacker.browser.request(
             method, path.format(**missing) + wanted, headers=KEY, **sent
@@ -322,9 +325,7 @@ def test_a_guardian_reaches_only_what_is_made_for_guardians(app, world):
         for method, op in item.items():
             if op["x-permission"] in OPEN_ACCESS:
                 continue
-            if "/documents/" in path and path.startswith(("/api/v1/hr", "/api/v1/me/staff")):
-                ids = {**ids, "document_id": child.ids["staff_document_id"]}
-            url = path.removeprefix("/api/v1").format(**ids)
+            url = path.removeprefix("/api/v1").format(**ids | hr_ids(path, child))
             files = student_files(child) | admission_files() | hr_files()
             sent = files.get(op["operationId"]) or {"json": bodies.get(op["operationId"])}
             answer = family.browser.request(method.upper(), url, headers=KEY, **sent)

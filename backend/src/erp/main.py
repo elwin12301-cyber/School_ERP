@@ -36,6 +36,7 @@ from erp.modules.fees import registration as fee_registration  # noqa: F401
 from erp.modules.fees import routes_accounts as fee_accounts
 from erp.modules.fees import routes_reports as fee_reports
 from erp.modules.fees import routes_setup as fee_setup
+from erp.modules.hr import routes_leave as hr_leave
 from erp.modules.hr import routes_records as hr_records
 from erp.modules.hr import routes_settings as hr_settings
 from erp.modules.identity import (
@@ -109,6 +110,7 @@ ROUTERS = (
     admission_reports.router,
     hr_settings.router,
     hr_records.router,
+    hr_leave.router,
     portal_access.router,
     portal_family.router,
 )

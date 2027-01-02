@@ -196,3 +196,102 @@ class Document(Output):
 
 class Documents(Output):
     items: list[Document]
+
+
+PerYear = Annotated[int, Field(ge=0, le=366)]
+LeaveStatus = Literal["waiting", "approved", "refused", "withdrawn", "cancelled"]
+Note = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
+
+
+class LeaveType(Output):
+    id: UUID
+    name: str
+    days_per_year: int
+    carry_over: int
+    half_days: bool
+    paid: bool
+    active: bool
+    version: int
+
+
+class LeaveTypes(Output):
+    items: list[LeaveType]
+
+
+class LeaveTypeSave(Input):
+    id: UUID | None = None
+    version: Version
+    name: Short
+    days_per_year: PerYear
+    carry_over: PerYear
+    half_days: bool
+    paid: bool
+    active: bool
+
+
+class Balance(Output):
+    """Days are in hundredths."""
+
+    type_id: UUID
+    name: str
+    leave_year: int
+    granted: int
+    taken: int
+    remaining: int
+
+
+class Balances(Output):
+    items: list[Balance]
+
+
+class BalanceAdjust(Input):
+    type_id: UUID
+    days: Annotated[int, Field(ge=-36_600, le=36_600, multiple_of=50)]
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+
+
+class Leave(Output):
+    id: UUID
+    staff_id: UUID
+    full_name: str
+    type_id: UUID
+    type_name: str
+    first_day: date
+    last_day: date
+    half: bool
+    days: int
+    unpaid_days: int
+    reason: str | None
+    status: LeaveStatus
+    note: str | None
+    classes: list[str]
+    version: int
+
+
+class LeavePage(Output):
+    items: list[Leave]
+    next_cursor: str | None
+
+
+class LeaveAsk(Input):
+    type_id: UUID
+    first_day: date
+    last_day: date
+    half: bool = False
+    reason: Note | None = None
+
+
+class LeaveCount(Output):
+    days: int
+    unpaid_days: int
+    remaining: int
+
+
+class LeaveDecide(Input):
+    version: Version
+    decision: Literal["approve", "refuse", "cancel"]
+    note: Note | None = None
+
+
+class VersionOnly(Input):
+    version: Version

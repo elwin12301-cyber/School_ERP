@@ -25,6 +25,7 @@ __all__ = [
     "of_month",
     "of_year",
     "on_day",
+    "staff_calendar",
     "totals",
     "waiting",
     "withdraw",
@@ -44,6 +45,30 @@ def days_off(
         for class_id, on in dates
         if any(not days.counts(on, campus_id, class_id) for campus_id in campus_ids)
     }
+
+
+def staff_calendar(
+    ctx: Context, school_id: UUID, campus_id: UUID, first: date, last: date
+) -> tuple[set[date], set[date]]:
+    """Holidays and extra working days of a campus, for staff (feature 009).
+
+    Days given to some classes only are school days for the staff, and weekly offs of students
+    are not theirs, so only entries for the whole campus or school are read.
+    """
+    holidays: set[date] = set()
+    working: set[date] = set()
+    for year in academics.years_of(ctx, school_id):
+        start, end = max(first, year.starts_on), min(last, year.ends_on)
+        if start > end:
+            continue
+        for entry in school_days(ctx, year).entries:
+            if entry.class_ids or entry.campus_id not in (None, campus_id):
+                continue
+            found = working if entry.kind == "working_day" else holidays
+            begin, until = max(start, entry.starts_on), min(end, entry.ends_on)
+            if begin <= until:
+                found.update(rules.days_between(begin, until))
+    return holidays, working
 
 
 # For families (feature 007). Only the portal makes a `Child`.

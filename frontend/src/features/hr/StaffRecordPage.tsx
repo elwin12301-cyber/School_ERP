@@ -10,6 +10,7 @@ import { useStudentSchools } from "../students/data";
 import { useHrData } from "./data";
 import { Documents } from "./Documents";
 import { Facts } from "./Facts";
+import { RecordLeave } from "./RecordLeave";
 import { StaffForm } from "./StaffForm";
 
 /** One person's record. */
@@ -34,6 +35,7 @@ function One({ record }: { record: StaffRecord }) {
           <Button onPress={() => setEditing(true)}>{t("staffing.staff.change")}</Button>
         </div>
       )}
+      {can("hr.leave", record.school_id, record.campus_id) && <RecordLeave staffId={record.id} />}
       {can("hr.document", record.school_id, record.campus_id) && <Documents staffId={record.id} />}
       {editing && (
         <StaffForm

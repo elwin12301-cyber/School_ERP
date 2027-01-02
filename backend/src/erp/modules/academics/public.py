@@ -410,3 +410,22 @@ def subjects(ctx: Context, year_class_ids: Collection[UUID]) -> dict[UUID, Subje
         if m.combination_id in found:
             found[m.combination_id].add(m.class_subject_id)
     return result
+
+
+def classes_taught(ctx: Context, user_ids: Collection[UUID], on: date) -> dict[UUID, list[str]]:
+    """The classes and sections each of these people teaches on a day, for arranging cover."""
+    if not user_ids:
+        return {}
+    query = select(TeacherAssignment.user_id, TeacherAssignment.section_id).where(
+        TeacherAssignment.user_id.in_(user_ids),
+        TeacherAssignment.starts_on <= on,
+        or_(TeacherAssignment.ends_on.is_(None), TeacherAssignment.ends_on >= on),
+    )
+    rows = ctx.db.execute(query).tuples().all()
+    found = sections(ctx, {section for _, section in rows})
+    result: dict[UUID, set[str]] = {}
+    for user_id, section_id in rows:
+        section = found[section_id]
+        if section.active and section.year.starts_on <= on <= section.year.ends_on:
+            result.setdefault(user_id, set()).add(section.label)
+    return {user_id: sorted(labels) for user_id, labels in result.items()}
