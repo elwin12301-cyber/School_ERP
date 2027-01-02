@@ -2,7 +2,7 @@
 
 **Branch**: `feature/transport` | **Date**: 2027-01-02 | **Spec**: [spec.md](spec.md)
 
-**Status**: Draft, waiting for the project owner
+**Status**: Approved by the project owner on 2027-01-02
 
 **Input**: Feature specification from `/specs/011-transport/spec.md`
 
