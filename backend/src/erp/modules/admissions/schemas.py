@@ -441,3 +441,35 @@ class Seats(Output):
     admitted: int
     waiting: int
     free: int
+
+
+class Admit(Input):
+    version: Annotated[int, Field(ge=1)]
+    joined_on: date
+    admission_number: Short | None = None
+    section_id: UUID | None = None
+    student_id: UUID | None = None
+    guardian_matches: dict[int, UUID] = Field(default_factory=dict)
+    confirm_duplicate: bool = False
+
+
+class KnownGuardian(Output):
+    position: int
+    guardian_id: UUID
+    name: str
+
+
+class KnownStudent(Output):
+    id: UUID
+    full_name: str
+    born_on: date
+
+
+class AdmitProposal(Output):
+    students: list[KnownStudent]
+    guardians: list[KnownGuardian]
+    admission_number: str
+
+
+class Admitted(Output):
+    student_id: UUID

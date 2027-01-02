@@ -54,16 +54,16 @@ suspended places where it changes something, and have a case in the two isolatio
 
 ## Phase 7: User Story 5 - Admit (P1)
 
-- [ ] T018 [P] [US5] Tests for admitting, known guardians, readmission, failure and double admission in backend/tests/integration/test_admission_admitting.py [5.1-5.5, SC-006]
-- [ ] T019 [US5] Publish student creation in students/public.py and implement admissions/admitting.py [FR-029 to FR-031, R3]
-- [ ] T020 [US5] Build the admit screen [5.1-5.5, SC-002]
+- [x] T018 [P] [US5] Tests for admitting, known guardians, readmission, failure and double admission in backend/tests/integration/test_admission_admitting.py [5.1-5.5, SC-006]
+- [x] T019 [US5] Publish student creation in students/public.py and implement admissions/admitting.py [FR-029 to FR-031, R3]
+- [x] T020 [US5] Build the admit screen [5.1-5.5, SC-002]
 
 **Checkpoint**: Admissions works without fees.
 
 ## Phase 8: User Story 6 - Fees (P2)
 
 - [ ] T021 [P] [US6] Tests for office and online fees, refunds, carrying over and totals in backend/tests/integration/test_admission_fees.py [6.1-6.5, SC-005]
-- [ ] T022 [US6] Applicant money in fees/applicants.py, 0024_applicant_money.py, day totals and reports [FR-025 to FR-027, R4]
+- [ ] T022 [US6] Applicant money in fees/applicants.py, 0025_applicant_money.py, day totals and reports [FR-025 to FR-027, R4]
 - [ ] T023 [US6] Attempts for applications in payments/, returns, messages and refunds [FR-026, FR-028, R5]
 - [ ] T024 [US6] Build fee screens for office and family, receipts, refunds, and the payment page rule in infra/proxy/Caddyfile [6.1-6.5]
 

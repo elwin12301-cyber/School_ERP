@@ -115,4 +115,14 @@ test("turning admissions on and opening a round", async ({ page, customer }) => 
     await expect(page.getByText("The waiting list is empty.")).toBeVisible();
     await shot(page, "class-places");
   });
+  await test.step("the child is admitted", async () => {
+    await page.goto(new URL("/applications", office).href);
+    await page.getByRole("link", { name: number }).click();
+    await press(page, "Admit");
+    await expect(page.getByRole("dialog").getByLabel("Joining date")).toBeVisible();
+    await shot(page, "admit");
+    await finish(page, "Admit");
+    await page.getByRole("link", { name: "Open the student record" }).click();
+    await expect(page.getByRole("heading", { name: "Meera Iyer" })).toBeVisible();
+  });
 });

@@ -17,7 +17,6 @@ DETAIL_PERMISSIONS = {"student.view_all", "student.view_contacts", "attendance.c
 # Operations in a contract that are not built yet. This list may only shrink.
 UNBUILT: set[str] = {
     "addEnquiry",
-    "admitApplicant",
     "askApplicantRefund",
     "decideApplicantRefund",
     "downloadApplications",
@@ -31,7 +30,6 @@ UNBUILT: set[str] = {
     "listEnquiries",
     "listResults",
     "listSteps",
-    "proposeAdmission",
     "saveResult",
     "saveStep",
     "sendEnquiry",

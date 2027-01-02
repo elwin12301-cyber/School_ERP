@@ -144,7 +144,7 @@ class Application(Identified, Tenant, Versioned, Timestamps, Base):
         UniqueConstraint("organization_id", "id"),
         UniqueConstraint("organization_id", "school_id", "id"),
         UniqueConstraint("organization_id", "school_id", "number", name="uq_applications_number"),
-        UniqueConstraint("organization_id", "student_id", name="uq_applications_student"),
+        UniqueConstraint("organization_id", "admission_id", name="uq_applications_stay"),
         linked(
             ["school_id", "round_class_id"],
             "round_classes",

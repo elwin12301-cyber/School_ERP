@@ -2987,6 +2987,20 @@
       "drawn": "Draw {{number}}, held by {{name}} on {{date}}",
       "hold": "Hold a draw",
       "holdHint": "The result is kept and cannot be changed."
+    },
+    "admit": {
+      "button": "Admit",
+      "title": "Admit {{name}}",
+      "done": "The student was admitted.",
+      "open": "Open the student record",
+      "joined": "Joining date",
+      "number": "Admission number",
+      "numberHint": "Leave empty to use {{number}}.",
+      "sameName": "A student with this name and date of birth is already recorded.",
+      "sameChild": "Is it the same child?",
+      "newStudent": "No, make a new record",
+      "another": "It is a different child with the same name and date of birth",
+      "sameGuardian": "{{typed}} is the same person as {{known}}, already a guardian here"
     }
   },
   "apply": {

@@ -1061,6 +1061,7 @@ def admission_bodies(own: Records) -> dict[str, Any]:
             "reason": "taking over",
         },
         "holdDraw": {"reason": "taking over"},
+        "admitApplicant": {"version": 1, "joined_on": str(setup.first)},
         "updateApplication": {"version": 1, "checked": True},
         "overrideCheck": {"check": "age", "reason": "taking over"},
         "requestDocument": {"kind": "photograph"},

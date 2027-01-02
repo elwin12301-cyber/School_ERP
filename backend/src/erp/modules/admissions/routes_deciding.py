@@ -1,9 +1,9 @@
-"""Decisions, the waiting list and draws. See contracts/openapi.yaml."""
+"""Decisions, the waiting list, draws and admitting. See contracts/openapi.yaml."""
 
 from uuid import UUID
 
 from erp.core.request_context import Ctx, allow, secure_router
-from erp.modules.admissions import deciding
+from erp.modules.admissions import admitting, deciding
 from erp.modules.admissions import schemas as s
 
 router = secure_router("Decisions")
@@ -87,3 +87,26 @@ def list_draws(ctx: Ctx, round_class_id: UUID) -> object:
 def hold_draw(ctx: Ctx, round_class_id: UUID, body: s.DrawRun) -> object:
     """Hold a draw."""
     return deciding.hold_draw(ctx, round_class_id, body)
+
+
+@router.get(
+    "/admission-applications/{application_id}/admission-proposal",
+    operation_id="proposeAdmission",
+    openapi_extra=allow("admission.admit"),
+    response_model=s.AdmitProposal,
+)
+def propose_admission(ctx: Ctx, application_id: UUID) -> object:
+    """Who may already be known, before admitting."""
+    return admitting.proposal(ctx, application_id)
+
+
+@router.post(
+    "/admission-applications/{application_id}/admit",
+    operation_id="admitApplicant",
+    openapi_extra=allow("admission.admit"),
+    status_code=201,
+    response_model=s.Admitted,
+)
+def admit_applicant(ctx: Ctx, application_id: UUID, body: s.Admit) -> object:
+    """Make the student."""
+    return admitting.admit(ctx, application_id, body)

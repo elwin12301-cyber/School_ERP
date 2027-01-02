@@ -12,6 +12,7 @@ import { ChildFields, childValues } from "../apply/ChildFields";
 import { fileBody, useAge } from "../apply/data";
 import { FileForm } from "../apply/FileForm";
 import { useSchools } from "../schools/useSchools";
+import { AdmitDialog } from "./AdmitDialog";
 import { ADMISSIONS, DOCUMENTS, useAdmissionData } from "./data";
 import { DecideDialog } from "./DecideDialog";
 
@@ -36,8 +37,11 @@ function One({ now }: { now: Applicant }) {
   const decides = schools.some(
     (s) => s.id === now.school_id && (can("admission.decide", s.id) || s.campuses.some((c) => can("admission.decide", s.id, c.id))),
   );
+  const admits = schools.some(
+    (s) => s.id === now.school_id && (can("admission.admit", s.id) || s.campuses.some((c) => can("admission.admit", s.id, c.id))),
+  );
   const ongoing = !OVER.includes(now.state);
-  const [dialog, setDialog] = useState<"edit" | "withdraw" | "code" | "request" | "decide" | null>(null);
+  const [dialog, setDialog] = useState<"edit" | "withdraw" | "code" | "request" | "decide" | "admit" | null>(null);
   const [code, setCode] = useState("");
   const params = { path: { application_id: now.id } };
   const close = () => setDialog(null);
@@ -116,6 +120,19 @@ function One({ now }: { now: Applicant }) {
           </Button>
         </div>
       )}
+      {now.student_id && (
+        <div className="actions">
+          <LinkButton to={`/students/${now.student_id}`}>{t("admissions.admit.open")}</LinkButton>
+        </div>
+      )}
+      {now.state === "accepted" && admits && (
+        <div className="actions">
+          <Button kind="primary" onPress={() => setDialog("admit")}>
+            {t("admissions.admit.button")}
+          </Button>
+        </div>
+      )}
+      {dialog === "admit" && <AdmitDialog now={now} onClose={close} />}
       {dialog === "decide" && <DecideDialog schoolId={now.school_id} ids={[now.id]} onClose={close} />}
       {changes && (
         <div className="actions">

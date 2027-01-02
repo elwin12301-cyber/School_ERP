@@ -16,6 +16,8 @@ from erp.modules.academics import public as academics
 from erp.modules.academics.public import SectionInfo
 from erp.modules.access import public as access
 from erp.modules.students import describe, rules, settings, visibility
+from erp.modules.students.admitting import Child as NewChild
+from erp.modules.students.admitting import Paper, Parent, admit, proposal
 from erp.modules.students.families import (
     Child,
     GuardianInfo,
@@ -42,9 +44,13 @@ __all__ = [
     "SPREADSHEET",
     "Child",
     "GuardianInfo",
+    "NewChild",
+    "Paper",
+    "Parent",
     "Person",
     "Seen",
     "Stay",
+    "admit",
     "at_school",
     "change",
     "children_of",
@@ -66,6 +72,7 @@ __all__ = [
     "place_of",
     "places_of",
     "present_students",
+    "proposal",
     "record",
     "see",
     "stays",
