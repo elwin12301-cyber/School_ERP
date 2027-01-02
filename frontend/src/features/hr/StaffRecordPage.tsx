@@ -10,6 +10,7 @@ import { useStudentSchools } from "../students/data";
 import { useHrData } from "./data";
 import { Documents } from "./Documents";
 import { Facts } from "./Facts";
+import { Leaving } from "./Leaving";
 import { RecordLeave } from "./RecordLeave";
 import { StaffForm } from "./StaffForm";
 
@@ -37,6 +38,7 @@ function One({ record }: { record: StaffRecord }) {
       )}
       {can("hr.leave", record.school_id, record.campus_id) && <RecordLeave staffId={record.id} />}
       {can("hr.document", record.school_id, record.campus_id) && <Documents staffId={record.id} />}
+      {can("hr.manage", record.school_id, record.campus_id) && <Leaving record={record} />}
       {editing && (
         <StaffForm
           schoolId={record.school_id}

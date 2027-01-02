@@ -3614,6 +3614,27 @@
       "stop": "Stop taking back",
       "stopOf": "Stop taking back the advance of {{date}}",
       "closedReason": "Stopped by the accounts office"
+    },
+    "leaving": {
+      "title": "Leaving",
+      "classes": "Classes they teach",
+      "none": "None",
+      "leaveLeft": "Leave not taken, in days",
+      "owed": "Advance still to be paid back",
+      "access": "Sign-in and roles end on the day after the last working day. Someone who comes back needs their account opened again by an administrator.",
+      "lastDay": "Last working day",
+      "handBack": "Things to hand back",
+      "saved": "Saved",
+      "letters": "Letters",
+      "letter": "Which letter",
+      "kinds": {
+        "experience": "Experience letter",
+        "relieving": "Relieving letter"
+      },
+      "make": "Make the letter",
+      "made": "Letter made",
+      "download": "Download",
+      "downloadOf": "Download letter {{number}}"
     }
   }
 }

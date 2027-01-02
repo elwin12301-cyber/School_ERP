@@ -42,7 +42,7 @@ Paths are under `backend/src/erp`, `backend/tests` and `frontend/src`. **[P]**: 
 
 - [x] T018 [US5] Tests in backend/tests/integration/test_hr_leaving.py [5.1-5.4, SC-005]
 - [x] T019 [US5] Ending an account in modules/identity/public.py; modules/hr/leaving.py and routes_leaving.py, letters as PDF [FR-015, FR-016, R8]
-- [ ] T020 [US5] Screens: last day and letters
+- [x] T020 [US5] Screens: last day and letters
 
 ## Phase 7: Story 6, reports (P3)
 

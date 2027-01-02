@@ -1374,13 +1374,15 @@ export interface components {
         Leaving: {
             classes: string[];
             leave_remaining: number;
-            /** @description Paise */
-            advance_owed: number;
+            /** @description Paise. Null for those who may not see salaries */
+            advance_owed: number | null;
+            hand_back: string | null;
         };
         LeavingSave: {
             version: number;
             left_on?: string | null;
             reason?: string;
+            hand_back?: string;
         };
         Letter: {
             /** Format: uuid */
