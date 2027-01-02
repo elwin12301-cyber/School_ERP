@@ -100,6 +100,7 @@ class Staff(Identified, Tenant, Versioned, Timestamps, Base):
     weekly_offs: Mapped[list[int] | None] = mapped_column(JSONB(none_as_null=True))
     left_on: Mapped[date | None]
     leaving_reason: Mapped[str | None]
+    hand_back: Mapped[str | None]
 
 
 class StaffPrivate(Tenant, Versioned, Timestamps, Base):

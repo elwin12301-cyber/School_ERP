@@ -101,6 +101,8 @@
   "days_missing": "Some working days have no record. Check them, or close the month anyway.",
   "month_not_over": "This month is not over yet.",
   "month_open": "The month is not closed. Record the day directly.",
+  "not_left": "A letter can be made after the person's last working day.",
+  "former_staff": "This person worked here before. Open their record under People who left and take back the last day.",
   "attendance_open": "Close this month's staff attendance first.",
   "earlier_draft": "Approve the earlier month first.",
   "pay_too_little": "The deductions are more than the pay."

@@ -763,6 +763,12 @@ class Org:
                     last_day=setup.first, half=False, days=100, asked_by=by,
                 )
             )  # fmt: skip
+            letter = add(
+                hm.Letter(
+                    **inside, staff_id=staff, kind="experience", number="EMP-L0001",
+                    content={}, by=by,
+                )
+            )  # fmt: skip
             document = add(
                 hm.StaffDocument(
                     **theirs, kind="other", file_key=f"{self.id}/staff/none.pdf",
@@ -800,6 +806,7 @@ class Org:
             "staff_id": staff,
             "change_id": change.id,
             "correction_id": correction,
+            "letter_id": letter,
             "staff_leave_id": leave,
             "staff_document_id": document,
         }
@@ -1214,6 +1221,8 @@ def hr_bodies(own: Records) -> dict[str, Any]:
         },
         "updateStaff": {"version": 1, "designation": "Taken over"},
         "answerCorrection": {"accept": True},
+        "saveLeaving": {"version": 1},
+        "makeLetter": {"kind": "experience"},
         "saveLeaveType": {
             "version": 0,
             "name": "Taken over",

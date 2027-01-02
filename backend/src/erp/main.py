@@ -38,6 +38,7 @@ from erp.modules.fees import routes_reports as fee_reports
 from erp.modules.fees import routes_setup as fee_setup
 from erp.modules.hr import routes_attendance as hr_attendance
 from erp.modules.hr import routes_leave as hr_leave
+from erp.modules.hr import routes_leaving as hr_leaving
 from erp.modules.hr import routes_payroll as hr_payroll
 from erp.modules.hr import routes_records as hr_records
 from erp.modules.hr import routes_settings as hr_settings
@@ -113,6 +114,7 @@ ROUTERS = (
     hr_settings.router,
     hr_records.router,
     hr_leave.router,
+    hr_leaving.router,
     hr_attendance.router,
     hr_payroll.router,
     portal_access.router,

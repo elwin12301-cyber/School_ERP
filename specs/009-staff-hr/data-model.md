@@ -21,7 +21,7 @@ erDiagram
 | Table | Fields | Rules |
 |---|---|---|
 | hr_settings (versioned) | school_id, enabled, leave_year_month, number_prefix, next_number, teaching_offs, other_offs, day_basis | Off until turned on |
-| staff (versioned) | school_id, campus_id, user_id, employee_number, full_name, born_on, gender, phone, email, address, emergency_name, emergency_phone, teaching, designation, department, employment_type, joined_on, qualifications, earlier_work, weekly_offs, left_on, leaving_reason | Number unique in the school. `user_id` unique when set |
+| staff (versioned) | school_id, campus_id, user_id, employee_number, full_name, born_on, gender, phone, email, address, emergency_name, emergency_phone, teaching, designation, department, employment_type, joined_on, qualifications, earlier_work, weekly_offs, left_on, leaving_reason, hand_back | Number unique in the school. `user_id` unique when set |
 | staff_private (versioned) | staff_id, pan, bank_account, bank_code, fund_number, insurance_number | Encrypted |
 | staff_corrections | staff_id, text, asked_at, decided_by, accepted, note | Not decided by the asker |
 | staff_documents | staff_id, kind, file_key, media_type, size, expires_on, added_by | At most 30 |

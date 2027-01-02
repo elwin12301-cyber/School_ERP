@@ -5,7 +5,7 @@ from dataclasses import replace
 from typing import Any
 from uuid import UUID, uuid7
 
-from sqlalchemy import and_, func, insert, or_, select
+from sqlalchemy import and_, delete, func, insert, or_, select
 from sqlalchemy.orm import Session
 
 from erp.core.errors import AppError, conflict, invalid
@@ -51,6 +51,7 @@ __all__ = [
     "ensure_administrator_remains",
     "home_school",
     "load_grants",
+    "remove_all",
     "require",
     "require_authority",
     "require_grantable",
@@ -222,6 +223,13 @@ def assign(db: Session, user_id: UUID, role: RoleInfo, scope: Scope, by: UUID | 
     db.add(row)
     db.flush()
     return Assigned(row.id, user_id, role, scope)
+
+
+def remove_all(db: Session, user_id: UUID) -> list[Assigned]:
+    """Take every role from an account that has ended."""
+    found = assignments(db, [user_id])[user_id]
+    db.execute(delete(RoleAssignment).where(RoleAssignment.user_id == user_id))
+    return found
 
 
 def visible_user_ids(db: Session, grants: Grants, code: str) -> set[UUID] | None:

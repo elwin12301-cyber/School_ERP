@@ -598,3 +598,35 @@ class SlipSummary(Output):
 
 class SlipList(Output):
     items: list[SlipSummary]
+
+
+class Leaving(Output):
+    classes: list[str]
+    leave_remaining: int  # hundredths of a day
+    advance_owed: int | None  # only for those who may see salaries
+    hand_back: str | None
+
+
+class LeavingSave(Input):
+    version: Version
+    left_on: date | None = None  # none: the person stays after all
+    reason: Note | None = None
+    hand_back: Note | None = None
+
+
+LetterKind = Literal["experience", "relieving"]
+
+
+class LetterMake(Input):
+    kind: LetterKind
+
+
+class Letter(Output):
+    id: UUID
+    kind: LetterKind
+    number: str
+    at: datetime
+
+
+class Letters(Output):
+    items: list[Letter]

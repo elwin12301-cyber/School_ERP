@@ -130,13 +130,14 @@ def add(ctx: Context, school_id: UUID, body: s.StaffCreate) -> object:
     else:
         raise invalid("full_name", "required")
     _dates(ctx, body.born_on, body.joined_on)
-    same = select(Staff.id).where(
+    same = select(Staff.left_on).where(
         Staff.school_id == school_id,
         Staff.search_name == search_form(name),
         Staff.born_on == body.born_on,
     )
-    if not body.confirm_duplicate and ctx.db.scalars(same).first():
-        raise conflict("possible_duplicate")
+    if not body.confirm_duplicate and (found := ctx.db.execute(same).all()):
+        gone = all(left and left < today(ctx) for (left,) in found)
+        raise conflict("former_staff" if gone else "possible_duplicate")
     settings = reach.settings(ctx, school_id)
     number = f"{settings.number_prefix}-{settings.next_number:04d}"
     settings.next_number += 1

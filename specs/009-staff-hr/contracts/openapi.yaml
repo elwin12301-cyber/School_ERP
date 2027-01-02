@@ -3171,12 +3171,19 @@ components:
         leave_remaining:
           type: integer
         advance_owed:
-          type: integer
-          description: Paise
+          anyOf:
+          - type: integer
+          - type: 'null'
+          description: Paise. Null for those who may not see salaries
+        hand_back:
+          anyOf:
+          - type: string
+          - type: 'null'
       required:
       - classes
       - leave_remaining
       - advance_owed
+      - hand_back
     LeavingSave:
       type: object
       properties:
@@ -3188,6 +3195,8 @@ components:
             format: date
           - type: 'null'
         reason:
+          type: string
+        hand_back:
           type: string
       required:
       - version
