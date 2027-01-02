@@ -464,6 +464,9 @@ forbidden_modules =
 [importlinter:contract:communication-reach]
 name = No other module uses communication
 type = forbidden
+# The one list of all tables, for migrations and the model check.
+ignored_imports =
+    erp.core.models -> erp.modules.communication.models
 allow_indirect_imports = True
 source_modules =
     erp.core

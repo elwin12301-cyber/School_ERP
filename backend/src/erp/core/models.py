@@ -7,6 +7,7 @@ from erp.modules.access import models as access
 from erp.modules.admissions import models as admissions
 from erp.modules.attendance import models as attendance
 from erp.modules.audit import models as audit
+from erp.modules.communication import models as communication
 from erp.modules.exams import models as exams
 from erp.modules.fees import models as fees
 from erp.modules.hr import models as hr
@@ -22,6 +23,7 @@ __all__ = [
     "admissions",
     "attendance",
     "audit",
+    "communication",
     "exams",
     "fees",
     "hr",

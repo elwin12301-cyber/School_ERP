@@ -222,6 +222,7 @@ def test_a_refused_role_names_what_is_missing(world):
     answer = actor.browser.post(f"/users/{teacher.id}/assignments", json=body)
     assert answer.status_code == 403
     assert answer.json()["fields"] == {
-        "missing_permissions": "academic.view, attendance.mark, attendance.view, exam.view, "
-        "mark.enter, portal.view, result.correct, result.view, student.view"
+        "missing_permissions": "academic.view, attendance.mark, attendance.view, "
+        "circular.section, exam.view, mark.enter, message.converse, portal.view, "
+        "result.correct, result.view, student.view"
     }
