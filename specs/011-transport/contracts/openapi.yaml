@@ -1,0 +1,2386 @@
+openapi: 3.1.0
+info:
+  title: 'School ERP API: transport'
+  version: 1.0.0
+  description: The rules of the feature 001 contract apply. Permissions are in permissions.md. Times of day are HH:MM; money
+    is in paise.
+servers:
+- url: https://{address}.platform.example.com/api/v1
+  variables:
+    address:
+      default: example-trust
+security:
+- session: []
+paths:
+  /transport/schools/{school_id}/settings:
+    get:
+      operationId: getTransportSettings
+      summary: Settings
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportSettings'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveTransportSettings
+      summary: Turn on, fee head, one-way share, tracking account
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportSettingsSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportSettings'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/schools/{school_id}/vehicles:
+    get:
+      operationId: listVehicles
+      summary: Vehicles
+      tags:
+      - Transport
+      x-permission: transport.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addVehicle
+      summary: Add a vehicle
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleWrite'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/vehicles/{vehicle_id}:
+    put:
+      operationId: changeVehicle
+      summary: Change a vehicle
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: vehicle_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleWrite'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/schools/{school_id}/crew:
+    get:
+      operationId: listCrew
+      summary: Drivers and attendants
+      tags:
+      - Transport
+      x-permission: transport.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrewList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addCrew
+      summary: Add a crew member
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrewWrite'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Crew'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/schools/{school_id}/crew-choices:
+    get:
+      operationId: listCrewChoices
+      summary: Staff and accounts to choose from
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrewChoices'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/crew/{crew_id}:
+    put:
+      operationId: changeCrew
+      summary: Change a crew member
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: crew_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrewWrite'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Crew'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/crew/{crew_id}/licence:
+    post:
+      operationId: showLicence
+      summary: Show the licence number; recorded
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: crew_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Licence'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/schools/{school_id}/papers:
+    get:
+      operationId: listPapers
+      summary: Papers, those due first
+      tags:
+      - Transport
+      x-permission: transport.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: due
+        in: query
+        required: false
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaperList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addPaper
+      summary: Record a paper
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaperWrite'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Paper'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/papers/{paper_id}/file:
+    put:
+      operationId: attachPaperFile
+      summary: Attach the file
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: paper_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Paper'
+        default:
+          $ref: '#/components/responses/Error'
+    get:
+      operationId: downloadPaperFile
+      summary: Download the file
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: paper_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/schools/{school_id}/routes:
+    get:
+      operationId: listTransportRoutes
+      summary: Routes with stops
+      tags:
+      - Transport
+      x-permission: transport.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addTransportRoute
+      summary: Add a route
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RouteWrite'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Route'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/routes/{route_id}:
+    put:
+      operationId: changeTransportRoute
+      summary: Change a route
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: route_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RouteWrite'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Route'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/routes/{route_id}/stops:
+    put:
+      operationId: saveStops
+      summary: Stops in order with times
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: route_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StopsSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Route'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/schools/{school_id}/allocations:
+    get:
+      operationId: listAllocations
+      summary: Who rides
+      tags:
+      - Transport
+      x-permission: transport.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: route_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AllocationList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: allocate
+      summary: Put a student on a route
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationWrite'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChargeResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/allocations/{allocation_id}/end:
+    post:
+      operationId: endAllocation
+      summary: Stop using transport
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: allocation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationEnd'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChargeResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/schools/{school_id}/amounts:
+    get:
+      operationId: getStopAmounts
+      summary: Amount of each stop
+      tags:
+      - Transport
+      x-permission: transport.fees
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: year_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Amounts'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/schools/{school_id}/amounts/{year_id}:
+    put:
+      operationId: saveStopAmounts
+      summary: Set amounts
+      tags:
+      - Transport
+      x-permission: transport.fees
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: year_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AmountsSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Amounts'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/schools/{school_id}/mismatches:
+    get:
+      operationId: listTransportMismatches
+      summary: Charges that do not match
+      tags:
+      - Transport
+      x-permission: transport.fees
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mismatches'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/schools/{school_id}/mismatches/charge:
+    post:
+      operationId: chargeTransport
+      summary: Charge what is missing
+      tags:
+      - Transport
+      x-permission: transport.fees
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChargeAgain'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Charged'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/schools/{school_id}/trips:
+    get:
+      operationId: listTrips
+      summary: Trips of a day
+      tags:
+      - Transport
+      x-permission: transport.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: 'on'
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripList'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/trips:
+    get:
+      operationId: listMyTrips
+      summary: Own trips of today
+      tags:
+      - Transport
+      x-permission: trip.mark
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripList'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/trips:
+    post:
+      operationId: openTrip
+      summary: 'Open a trip: its crew or the office'
+      tags:
+      - Transport
+      x-permission: session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TripOpen'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trip'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/trips/{trip_id}:
+    get:
+      operationId: getTrip
+      summary: A trip with its students
+      tags:
+      - Transport
+      x-permission: session
+      parameters:
+      - name: trip_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trip'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: changeTrip
+      summary: Another vehicle or crew for the day
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: trip_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TripChange'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trip'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/trips/{trip_id}/marks:
+    put:
+      operationId: markTrip
+      summary: Mark a student; saving again adds nothing
+      tags:
+      - Transport
+      x-permission: session
+      parameters:
+      - name: trip_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trip'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/trips/{trip_id}/close:
+    post:
+      operationId: closeTrip
+      summary: Close the trip
+      tags:
+      - Transport
+      x-permission: session
+      parameters:
+      - name: trip_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionOnly'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trip'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/schools/{school_id}/events:
+    get:
+      operationId: listSafetyEvents
+      summary: Breakdowns and safety events
+      tags:
+      - Transport
+      x-permission: transport.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SafetyEventList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addSafetyEvent
+      summary: Record an event
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SafetyEventWrite'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SafetyEvent'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/vehicles/{vehicle_id}/maintenance:
+    get:
+      operationId: listMaintenance
+      summary: Work done
+      tags:
+      - Transport
+      x-permission: transport.view
+      parameters:
+      - name: vehicle_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenanceList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addMaintenance
+      summary: Record work
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: vehicle_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaintenanceWrite'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Maintenance'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/vehicles/{vehicle_id}/device:
+    put:
+      operationId: saveDevice
+      summary: Which device the vehicle carries
+      tags:
+      - Transport
+      x-permission: transport.manage
+      parameters:
+      - name: vehicle_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Position'
+        default:
+          $ref: '#/components/responses/Error'
+  /transport/schools/{school_id}/positions:
+    get:
+      operationId: listPositions
+      summary: Last known places
+      tags:
+      - Transport
+      x-permission: transport.location
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PositionList'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/transport:
+    get:
+      operationId: getChildTransport
+      summary: Own child's transport
+      tags:
+      - Transport
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyTransport'
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: session
+  responses:
+    Error:
+      description: Refused
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    TransportSettings:
+      type: object
+      additionalProperties: false
+      properties:
+        enabled:
+          type: boolean
+        fee_head_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        one_way_percent:
+          type: integer
+        warning_days:
+          type: integer
+        provider:
+          anyOf:
+          - type: string
+          - type: 'null'
+        providers:
+          type: array
+          items:
+            type: string
+        key_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+        version:
+          type: integer
+      required:
+      - enabled
+      - fee_head_id
+      - one_way_percent
+      - warning_days
+      - provider
+      - providers
+      - key_id
+      - version
+    TransportSettingsSave:
+      type: object
+      additionalProperties: false
+      properties:
+        enabled:
+          type: boolean
+        fee_head_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        one_way_percent:
+          type: integer
+        warning_days:
+          type: integer
+        provider:
+          anyOf:
+          - type: string
+          - type: 'null'
+        key_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+        secret:
+          anyOf:
+          - type: string
+          - type: 'null'
+        version:
+          type: integer
+      required:
+      - enabled
+      - one_way_percent
+      - warning_days
+      - version
+    VehicleWrite:
+      type: object
+      additionalProperties: false
+      properties:
+        campus_id:
+          type: string
+          format: uuid
+        registration:
+          type: string
+        seats:
+          type: integer
+        hired:
+          type: boolean
+        contractor:
+          anyOf:
+          - type: string
+          - type: 'null'
+        off_road:
+          type: boolean
+        checks:
+          type: array
+          items:
+            type: string
+            enum:
+            - gps
+            - camera
+            - speed_governor
+            - attendant
+        version:
+          type: integer
+      required:
+      - campus_id
+      - registration
+      - seats
+      - hired
+      - contractor
+      - off_road
+      - checks
+    Vehicle:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        campus_id:
+          type: string
+          format: uuid
+        registration:
+          type: string
+        seats:
+          type: integer
+        hired:
+          type: boolean
+        contractor:
+          anyOf:
+          - type: string
+          - type: 'null'
+        off_road:
+          type: boolean
+        checks:
+          type: array
+          items:
+            type: string
+            enum:
+            - gps
+            - camera
+            - speed_governor
+            - attendant
+        papers_due:
+          type: integer
+        version:
+          type: integer
+      required:
+      - id
+      - campus_id
+      - registration
+      - seats
+      - hired
+      - contractor
+      - off_road
+      - checks
+      - papers_due
+      - version
+    VehicleList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vehicle'
+      required:
+      - items
+    CrewWrite:
+      type: object
+      additionalProperties: false
+      properties:
+        campus_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - driver
+          - attendant
+        staff_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        full_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+        user_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        licence_number:
+          anyOf:
+          - type: string
+          - type: 'null'
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        version:
+          type: integer
+      required:
+      - campus_id
+      - kind
+      - staff_id
+      - full_name
+      - user_id
+      - licence_number
+      - status
+    Crew:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        campus_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - driver
+          - attendant
+        staff_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        full_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+        user_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        licence_number:
+          anyOf:
+          - type: string
+          - type: 'null'
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        name:
+          type: string
+        papers_due:
+          type: integer
+        version:
+          type: integer
+      required:
+      - id
+      - campus_id
+      - kind
+      - staff_id
+      - full_name
+      - user_id
+      - licence_number
+      - status
+      - name
+      - papers_due
+      - version
+    CrewList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Crew'
+      required:
+      - items
+    CrewChoices:
+      type: object
+      additionalProperties: false
+      properties:
+        staff:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              staff_id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              user_id:
+                anyOf:
+                - type: string
+                  format: uuid
+                - type: 'null'
+            required:
+            - staff_id
+            - name
+            - user_id
+        accounts:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              user_id:
+                type: string
+                format: uuid
+              name:
+                type: string
+            required:
+            - user_id
+            - name
+      required:
+      - staff
+      - accounts
+    Licence:
+      type: object
+      additionalProperties: false
+      properties:
+        licence_number:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - licence_number
+    Paper:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        vehicle_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        crew_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        kind:
+          type: string
+        number:
+          anyOf:
+          - type: string
+          - type: 'null'
+        ends_on:
+          type: string
+          format: date
+        has_file:
+          type: boolean
+        owner:
+          type: string
+      required:
+      - id
+      - vehicle_id
+      - crew_id
+      - kind
+      - number
+      - ends_on
+      - has_file
+      - owner
+    PaperList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Paper'
+      required:
+      - items
+    PaperWrite:
+      type: object
+      additionalProperties: false
+      properties:
+        vehicle_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        crew_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        kind:
+          type: string
+        number:
+          anyOf:
+          - type: string
+          - type: 'null'
+        ends_on:
+          type: string
+          format: date
+      required:
+      - kind
+      - ends_on
+    Stop:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        name:
+          type: string
+        morning_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+        afternoon_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - name
+      - morning_at
+      - afternoon_at
+    RouteWrite:
+      type: object
+      additionalProperties: false
+      properties:
+        campus_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        vehicle_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        driver_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        attendant_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        version:
+          type: integer
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - campus_id
+      - name
+      - vehicle_id
+      - driver_id
+      - attendant_id
+      - status
+    Route:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        campus_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        vehicle_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        driver_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        attendant_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        stops:
+          type: array
+          items:
+            $ref: '#/components/schemas/Stop'
+        seats:
+          anyOf:
+          - type: integer
+          - type: 'null'
+        students:
+          type: integer
+        version:
+          type: integer
+      required:
+      - id
+      - campus_id
+      - name
+      - vehicle_id
+      - driver_id
+      - attendant_id
+      - status
+      - stops
+      - seats
+      - students
+      - version
+    RouteList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Route'
+      required:
+      - items
+    StopsSave:
+      type: object
+      additionalProperties: false
+      properties:
+        stops:
+          type: array
+          items:
+            $ref: '#/components/schemas/Stop'
+        version:
+          type: integer
+      required:
+      - stops
+      - version
+    Allocation:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        route_id:
+          type: string
+          format: uuid
+        route_name:
+          type: string
+        board_stop_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        leave_stop_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        version:
+          type: integer
+      required:
+      - id
+      - student_id
+      - student_name
+      - route_id
+      - route_name
+      - board_stop_id
+      - leave_stop_id
+      - starts_on
+      - ends_on
+      - version
+    AllocationList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Allocation'
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+    AllocationWrite:
+      type: object
+      additionalProperties: false
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        route_id:
+          type: string
+          format: uuid
+        board_stop_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        leave_stop_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        starts_on:
+          type: string
+          format: date
+      required:
+      - student_id
+      - route_id
+      - starts_on
+    AllocationEnd:
+      type: object
+      additionalProperties: false
+      properties:
+        ends_on:
+          type: string
+          format: date
+        version:
+          type: integer
+      required:
+      - ends_on
+      - version
+    ChargeResult:
+      type: object
+      additionalProperties: false
+      properties:
+        allocation:
+          $ref: '#/components/schemas/Allocation'
+        charged:
+          type: integer
+        reversals_asked:
+          type: integer
+      required:
+      - allocation
+      - charged
+      - reversals_asked
+    Amounts:
+      type: object
+      additionalProperties: false
+      properties:
+        year_id:
+          type: string
+          format: uuid
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              stop_id:
+                type: string
+                format: uuid
+              route_name:
+                type: string
+              stop_name:
+                type: string
+              amount:
+                anyOf:
+                - type: integer
+                - type: 'null'
+            required:
+            - stop_id
+            - route_name
+            - stop_name
+            - amount
+      required:
+      - year_id
+      - items
+    AmountsSave:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              stop_id:
+                type: string
+                format: uuid
+              amount:
+                type: integer
+            required:
+            - stop_id
+            - amount
+      required:
+      - items
+    Mismatches:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              student_id:
+                type: string
+                format: uuid
+              full_name:
+                type: string
+              instalment:
+                type: string
+              charged:
+                anyOf:
+                - type: integer
+                - type: 'null'
+              expected:
+                anyOf:
+                - type: integer
+                - type: 'null'
+              waiting_approval:
+                type: boolean
+            required:
+            - student_id
+            - full_name
+            - instalment
+            - charged
+            - expected
+            - waiting_approval
+      required:
+      - items
+    ChargeAgain:
+      type: object
+      additionalProperties: false
+      properties:
+        student_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - student_ids
+    Charged:
+      type: object
+      additionalProperties: false
+      properties:
+        charged:
+          type: integer
+      required:
+      - charged
+    TripSummary:
+      type: object
+      additionalProperties: false
+      properties:
+        route_id:
+          type: string
+          format: uuid
+        route_name:
+          type: string
+        direction:
+          type: string
+          enum:
+          - morning
+          - afternoon
+        'on':
+          type: string
+          format: date
+        trip_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        students:
+          type: integer
+        boarded:
+          type: integer
+        closed:
+          type: boolean
+      required:
+      - route_id
+      - route_name
+      - direction
+      - 'on'
+      - trip_id
+      - students
+      - boarded
+      - closed
+    TripList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TripSummary'
+      required:
+      - items
+    TripOpen:
+      type: object
+      additionalProperties: false
+      properties:
+        route_id:
+          type: string
+          format: uuid
+        'on':
+          type: string
+          format: date
+        direction:
+          type: string
+          enum:
+          - morning
+          - afternoon
+      required:
+      - route_id
+      - 'on'
+      - direction
+    Trip:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        route_id:
+          type: string
+          format: uuid
+        route_name:
+          type: string
+        'on':
+          type: string
+          format: date
+        direction:
+          type: string
+          enum:
+          - morning
+          - afternoon
+        vehicle_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        driver_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        attendant_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        closed:
+          type: boolean
+        version:
+          type: integer
+        students:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              student_id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              stop:
+                type: string
+              absent:
+                type: boolean
+              mark:
+                anyOf:
+                - type: string
+                  enum:
+                  - boarded
+                  - not_boarded
+                  - handed_over
+                - type: 'null'
+              at:
+                anyOf:
+                - type: string
+                  format: date-time
+                - type: 'null'
+              by:
+                anyOf:
+                - type: string
+                - type: 'null'
+            required:
+            - student_id
+            - name
+            - stop
+            - absent
+            - mark
+            - at
+            - by
+      required:
+      - id
+      - route_id
+      - route_name
+      - 'on'
+      - direction
+      - vehicle_id
+      - driver_id
+      - attendant_id
+      - closed
+      - version
+      - students
+    MarkSave:
+      type: object
+      additionalProperties: false
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        mark:
+          type: string
+          enum:
+          - boarded
+          - not_boarded
+          - handed_over
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - student_id
+      - mark
+    TripChange:
+      type: object
+      additionalProperties: false
+      properties:
+        vehicle_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        driver_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        attendant_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        reason:
+          type: string
+        version:
+          type: integer
+      required:
+      - reason
+      - version
+    VersionOnly:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+      required:
+      - version
+    SafetyEvent:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        vehicle_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        route_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        at:
+          type: string
+          format: date-time
+        kind:
+          type: string
+          enum:
+          - breakdown
+          - accident
+          - safety
+          - other
+        what:
+          type: string
+        action:
+          type: string
+        told:
+          type: string
+        by:
+          type: string
+      required:
+      - id
+      - vehicle_id
+      - route_id
+      - at
+      - kind
+      - what
+      - action
+      - told
+      - by
+    SafetyEventList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SafetyEvent'
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+    SafetyEventWrite:
+      type: object
+      additionalProperties: false
+      properties:
+        vehicle_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        route_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        at:
+          type: string
+          format: date-time
+        kind:
+          type: string
+          enum:
+          - breakdown
+          - accident
+          - safety
+          - other
+        what:
+          type: string
+        action:
+          type: string
+        told:
+          type: string
+      required:
+      - at
+      - kind
+      - what
+      - action
+      - told
+    Maintenance:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        vehicle_id:
+          type: string
+          format: uuid
+        'on':
+          type: string
+          format: date
+        kind:
+          type: string
+          enum:
+          - service
+          - repair
+        what:
+          type: string
+        cost:
+          type: integer
+        next_due_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+      required:
+      - id
+      - vehicle_id
+      - 'on'
+      - kind
+      - what
+      - cost
+      - next_due_on
+    MaintenanceList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Maintenance'
+      required:
+      - items
+    MaintenanceWrite:
+      type: object
+      additionalProperties: false
+      properties:
+        'on':
+          type: string
+          format: date
+        kind:
+          type: string
+          enum:
+          - service
+          - repair
+        what:
+          type: string
+        cost:
+          type: integer
+        next_due_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+      required:
+      - 'on'
+      - kind
+      - what
+      - cost
+    DeviceSave:
+      type: object
+      additionalProperties: false
+      properties:
+        device_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - device_id
+    Position:
+      type: object
+      additionalProperties: false
+      properties:
+        vehicle_id:
+          type: string
+          format: uuid
+        registration:
+          type: string
+        device_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+        latitude:
+          anyOf:
+          - type: number
+          - type: 'null'
+        longitude:
+          anyOf:
+          - type: number
+          - type: 'null'
+        seen_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        old:
+          type: boolean
+      required:
+      - vehicle_id
+      - registration
+      - device_id
+      - latitude
+      - longitude
+      - seen_at
+      - old
+    PositionList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Position'
+      required:
+      - items
+    FamilyTransport:
+      type: object
+      additionalProperties: false
+      properties:
+        using:
+          type: boolean
+        route:
+          anyOf:
+          - type: string
+          - type: 'null'
+        vehicle:
+          anyOf:
+          - type: string
+          - type: 'null'
+        driver:
+          anyOf:
+          - type: string
+          - type: 'null'
+        attendant:
+          anyOf:
+          - type: string
+          - type: 'null'
+        board:
+          anyOf:
+          - type: object
+            additionalProperties: false
+            properties:
+              stop:
+                type: string
+              at:
+                anyOf:
+                - type: string
+                - type: 'null'
+            required:
+            - stop
+            - at
+          - type: 'null'
+        leave:
+          anyOf:
+          - type: object
+            additionalProperties: false
+            properties:
+              stop:
+                type: string
+              at:
+                anyOf:
+                - type: string
+                - type: 'null'
+            required:
+            - stop
+            - at
+          - type: 'null'
+        marks:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              'on':
+                type: string
+                format: date
+              direction:
+                type: string
+                enum:
+                - morning
+                - afternoon
+              mark:
+                type: string
+                enum:
+                - boarded
+                - not_boarded
+                - handed_over
+              at:
+                type: string
+                format: date-time
+            required:
+            - 'on'
+            - direction
+            - mark
+            - at
+      required:
+      - using
+      - route
+      - vehicle
+      - driver
+      - attendant
+      - board
+      - leave
+      - marks
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - code
+      - message
+      - request_id
+      - fields
