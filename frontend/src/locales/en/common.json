@@ -2803,7 +2803,8 @@
       "keep_months": "Months to keep applications that were not admitted",
       "keep_months_hint": "Names, files and contacts are then deleted.",
       "number_prefix": "Start of application numbers",
-      "number_prefix_hint": "For example ADM."
+      "number_prefix_hint": "For example ADM.",
+      "enquiryForm": "Let families send a short enquiry from the admission page"
     },
     "notice": {
       "title": "Privacy notice for applicants",
@@ -3072,6 +3073,37 @@
       "result": "Result",
       "sort": "Sort by result",
       "edit": "Change"
+    },
+    "enquiries": {
+      "title": "Enquiries",
+      "show": "Show",
+      "shown": {
+        "open": "Open",
+        "due": "To call today",
+        "applied": "Applied",
+        "closed": "Closed"
+      },
+      "add": "Record an enquiry",
+      "none": "No enquiry here.",
+      "contact": "Your name or the parent's name",
+      "next": "Next call",
+      "responsible": "Who calls",
+      "application": "Open application",
+      "open": "Change",
+      "apply": "Enter application",
+      "source": "How they heard of the school",
+      "sources": {
+        "phone": "Phone call",
+        "visit": "Visit",
+        "referral": "Another family",
+        "advertisement": "Advertisement",
+        "website": "Website",
+        "other": "Other"
+      },
+      "notes": "Notes",
+      "mine": "I will call them",
+      "close": "Not interested: close it",
+      "reopens": "Saving opens this enquiry again."
     }
   },
   "apply": {
@@ -3183,6 +3215,12 @@
       "admitted": "Your child is admitted.",
       "not_selected": "Your child was not selected.",
       "withdrawn": "This application was withdrawn."
+    },
+    "enquiry": {
+      "button": "Just ask a question",
+      "title": "Ask the school to call you",
+      "send": "Ask for a call",
+      "sent": "Thank you. The school will call you."
     }
   }
 }

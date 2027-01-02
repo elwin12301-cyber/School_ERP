@@ -31,6 +31,7 @@ export type MyApplication = Admissions["MyApplication"];
 export type ApplicantPayment = Admissions["Attempt"];
 export type AdmissionStep = Admissions["Step"];
 export type StepResult = Admissions["Result"];
+export type Enquiry = Admissions["EnquiryOut"];
 export type Applicant = Admissions["Application"];
 export type ApplicationLine = Admissions["ApplicationLine"];
 export type AdmissionCheck = Admissions["Check"];

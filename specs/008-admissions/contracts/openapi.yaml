@@ -3591,6 +3591,10 @@ components:
     EnquiryOut:
       type: object
       properties:
+        responsible_name:
+          type:
+          - string
+          - 'null'
         id:
           type: string
           format: uuid

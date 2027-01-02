@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 
-import { api, send } from "../../api/client";
+import { api, type Enquiry, send } from "../../api/client";
 import { useAction } from "../../app/actions";
 import { usePermissions } from "../../app/permissions";
 import { Button, CheckField, EmptyState, Form, LinkButton, Loading, Notice, Page, SelectField, TextField } from "../../components";
@@ -28,6 +28,8 @@ export function EnterApplication() {
 function Entry({ schoolId }: { schoolId: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  // Whoever enquired already gave these (Story 8), so they are not typed again.
+  const enquiry = (useLocation().state as { enquiry?: Enquiry } | null)?.enquiry;
   const { can } = usePermissions();
   const rounds = useRounds(schoolId);
   const notice = useNotice(schoolId);
@@ -42,6 +44,7 @@ function Entry({ schoolId }: { schoolId: string }) {
         source: (v.source === "state" ? "state" : "office") as "state" | "office",
         late_reason: v.late_reason?.trim() || undefined,
         confirm_duplicate: twice,
+        enquiry_id: enquiry?.id,
       };
       return send(api.POST("/admissions/schools/{school_id}/applications", { params: { path: { school_id: schoolId } }, body }));
     },
@@ -75,7 +78,9 @@ function Entry({ schoolId }: { schoolId: string }) {
                   options={(["office", "state"] as const).map((s) => ({ value: s, label: t(`admissions.sources.${s}`) }))}
                 />
                 <TextField name="late_reason" label={t("admissions.list.lateReason")} hint={t("admissions.list.lateReasonHint")} maxLength={500} />
-                <ChildFields socialCategory={can("student.view_restricted", schoolId)} />
+                <ChildFields
+                  now={enquiry && { full_name: enquiry.child_name ?? "", guardians: [{ name: enquiry.contact_name, relationship: "guardian", phone: enquiry.phone }] }}
+                  socialCategory={can("student.view_restricted", schoolId)} />
                 {(save.error?.code === "possible_duplicate" || twice) && (
                   <CheckField label={t("admissions.list.sendAnyway")} isSelected={twice} onChange={setTwice} />
                 )}

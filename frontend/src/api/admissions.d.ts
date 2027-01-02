@@ -1456,6 +1456,7 @@ export interface components {
             note?: string;
         };
         EnquiryOut: {
+            responsible_name?: string | null;
             /** Format: uuid */
             id: string;
             contact_name: string;

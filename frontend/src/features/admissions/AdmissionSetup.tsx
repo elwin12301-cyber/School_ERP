@@ -73,11 +73,13 @@ function SaveButtons({ pending, onClose }: { pending: boolean; onClose: () => vo
 function Settings({ schoolId, now }: { schoolId: string; now: AdmissionSettings }) {
   const { t } = useTranslation();
   const [enabled, setEnabled] = useState(now.enabled);
+  const [enquiries, setEnquiries] = useState(now.enquiry_form);
   const save = useAction(
     async (v: Record<string, string>) => {
       const body = {
         version: now.version,
         enabled,
+        enquiry_form: enquiries,
         offer_days: Number(v.offer_days),
         keep_months: Number(v.keep_months),
         number_prefix: v.number_prefix ?? "",
@@ -102,6 +104,7 @@ function Settings({ schoolId, now }: { schoolId: string; now: AdmissionSettings 
     <Section title={t("admissions.settings.title")}>
       <Form error={save.error} onSubmit={(v) => void save.run(v)} label={t("admissions.settings.title")}>
         <CheckField label={t("admissions.settings.enabled")} hint={t("admissions.settings.enabled_hint")} isSelected={enabled} onChange={setEnabled} />
+        <CheckField label={t("admissions.settings.enquiryForm")} isSelected={enquiries} onChange={setEnquiries} />
         {number("offer_days", 90)}
         {number("keep_months", 24)}
         <TextField

@@ -1077,6 +1077,9 @@ def admission_bodies(own: Records) -> dict[str, Any]:
             "reason": "taking over",
         },
         "holdDraw": {"reason": "taking over"},
+        "addEnquiry": {"contact_name": "X", "phone": "9876500000", "source": "phone"},
+        "sendEnquiry": {"contact_name": "X", "phone": "9876500000", "notice_number": 1},
+        "updateEnquiry": {"version": 1, "status": "closed", "reason": "taking over"},
         "saveStep": {
             "version": 0,
             "kind": "test",

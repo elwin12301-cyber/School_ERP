@@ -210,3 +210,49 @@ test("a test for a higher class", async ({ page, customer }) => {
   await expect(page.getByText("45.5")).toHaveCount(0);
   await shot(page, "steps-family");
 });
+
+test("an enquiry becomes an application", async ({ page, customer }) => {
+  await signIn(page, customer.slug, customer.admin);
+  await readySchool(page);
+  await go(page, "Admissions");
+  await page.getByRole("link", { name: "Admission setup" }).click();
+  await page.getByText("Use admissions for this school").click();
+  await page.getByText("Let families send a short enquiry from the admission page").click();
+  await press(page, "Save");
+  await press(page, "Add a round");
+  await page.getByLabel("Name").fill("Admissions 2027");
+  await page.getByLabel("First day for applications").fill(day(-1));
+  await page.getByLabel("Last day for applications").fill(day(30));
+  await finish(page, "Save");
+  await press(page, "Add a class to Admissions 2027");
+  await page.getByLabel("Seats").fill("10");
+  await page.getByLabel("Is this one of classes 1 to 8?").selectOption("yes");
+  await finish(page, "Save");
+  await press(page, "Write the notice");
+  await page.getByLabel("Text of the notice").fill("We use these details only to call you back.");
+  await finish(page, "Save");
+  await press(page, "Open round");
+  await finish(page, "Open round");
+  const office = page.url();
+
+  await page.goto(new URL("/admissions", office).href);
+  await press(page, "Just ask a question");
+  const form = page.getByRole("form", { name: "Ask the school to call you" });
+  await form.getByLabel("Your name or the parent's name").fill("Lata Das");
+  await form.getByLabel("Phone number").fill("9876500011");
+  await form.getByLabel("Child's name").fill("Mina Das");
+  await shot(page, "enquiry-public");
+  await press(page, "Ask for a call");
+  await expect(page.getByText("Thank you. The school will call you.")).toBeVisible();
+
+  await page.goto(new URL("/applications", office).href);
+  await page.getByRole("link", { name: "Enquiries" }).click();
+  await expect(page.getByText("Lata Das")).toBeVisible();
+  await shot(page, "enquiries");
+  await page.getByRole("link", { name: "Enter application" }).click();
+  await expect(page.getByLabel("Child's name")).toHaveValue("Mina Das");
+  await page.getByLabel("Date of birth").fill(day(-7 * 365));
+  await page.getByLabel("Gender").selectOption("female");
+  await press(page, "Save");
+  await expect(page.getByRole("heading", { name: "Mina Das" })).toBeVisible();
+});

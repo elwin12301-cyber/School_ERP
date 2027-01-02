@@ -576,3 +576,57 @@ class ResultSave(Input):
     remark: Why | None = None
     absent: bool
     reason: Why | None = None
+
+
+EnquirySource = Literal["phone", "visit", "website", "referral", "advertisement", "other"]
+Contact = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+
+class PublicEnquiry(Input):
+    contact_name: Contact
+    phone: Contact
+    child_name: Contact | None = None
+    class_id: UUID | None = None
+    notice_number: Annotated[int, Field(ge=1)]
+
+
+class EnquiryCreate(Input):
+    contact_name: Contact
+    phone: Contact
+    child_name: Contact | None = None
+    class_id: UUID | None = None
+    source: EnquirySource
+    notes: Why | None = None
+    responsible_id: UUID | None = None
+    next_on: date | None = None
+
+
+class EnquiryUpdate(Input):
+    version: Annotated[int, Field(ge=1)]
+    next_on: date | None = None
+    notes: Why | None = None
+    responsible_id: UUID | None = None
+    status: Literal["open", "closed"] | None = None
+    reason: Why | None = None
+
+
+class EnquiryOut(Output):
+    id: UUID
+    contact_name: str
+    phone: str
+    child_name: str | None
+    class_id: UUID | None
+    source: EnquirySource
+    notes: str | None
+    responsible_id: UUID | None
+    responsible_name: str | None
+    next_on: date | None
+    status: Literal["open", "applied", "closed"]
+    reason: str | None
+    application_id: UUID | None
+    version: int
+
+
+class EnquiryPage(Output):
+    items: list[EnquiryOut]
+    next_cursor: str | None

@@ -19,6 +19,7 @@ from erp.modules.academics import routes_catalogue, routes_sections, routes_teac
 from erp.modules.access import routes as access_routes
 from erp.modules.admissions import routes_applications as admission_applications
 from erp.modules.admissions import routes_deciding as admission_deciding
+from erp.modules.admissions import routes_enquiries as admission_enquiries
 from erp.modules.admissions import routes_fees as admission_fees
 from erp.modules.admissions import routes_public as admission_public
 from erp.modules.admissions import routes_setup as admission_setup
@@ -100,6 +101,8 @@ ROUTERS = (
     payments_provider.router,
     payments_applicant.router,
     admission_steps.router,
+    admission_enquiries.router,
+    admission_enquiries.public,
     portal_access.router,
     portal_family.router,
 )

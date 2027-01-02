@@ -9,6 +9,7 @@ import { Button, CheckField, Copyable, EmptyState, Form, Notice, Page, Section, 
 import { Loaded } from "../academics/data";
 import { useMoney } from "../fees/data";
 import { ChildFields, childValues } from "./ChildFields";
+import { EnquiryForm } from "./EnquiryForm";
 import { ApplyShell } from "./ApplyShell";
 import { useAge } from "./data";
 import { MyApplicationView } from "./MyApplicationView";
@@ -44,6 +45,14 @@ export function ApplyPage() {
               <>
                 <ComeBack onOpen={(now) => setView({ kind: "mine", now })} />
                 <Apply schools={list} onSent={(number, code) => setView({ kind: "sent", number, code })} />
+                {list
+                  .filter((s) => s.enquiry_form)
+                  .map((s) => (
+                    <div key={s.school_id}>
+                      {list.length > 1 && <h2>{s.name}</h2>}
+                      <EnquiryForm school={s} />
+                    </div>
+                  ))}
               </>
             )}
           </Loaded>

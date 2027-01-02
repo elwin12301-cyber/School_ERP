@@ -74,8 +74,8 @@ suspended places where it changes something, and have a case in the two isolatio
 
 ## Phase 10: User Story 8 - Enquiries (P2)
 
-- [ ] T027 [P] [US8] Tests for enquiries and the public form in backend/tests/integration/test_admission_enquiries.py [8.1-8.5]
-- [ ] T028 [US8] Implement admissions/enquiries.py and its screens [FR-032, FR-033]
+- [x] T027 [P] [US8] Tests for enquiries and the public form in backend/tests/integration/test_admission_enquiries.py [8.1-8.5]
+- [x] T028 [US8] Implement admissions/enquiries.py and its screens [FR-032, FR-033]
 
 ## Phase 11: User Story 9 - Reports (P3)
 

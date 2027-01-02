@@ -28,6 +28,7 @@ export function Applications() {
       actions={
         <>
           <LinkButton to={`/applications/places?school=${school.id}`}>{t("admissions.places.link")}</LinkButton>
+          {enabled && <LinkButton to={`/applications/enquiries?school=${school.id}`}>{t("admissions.enquiries.title")}</LinkButton>}
           <LinkButton to={`/applications/setup?school=${school.id}`}>{t("admissions.setupLink")}</LinkButton>
           {enters && (
             <LinkButton kind="primary" to={`/applications/new?school=${school.id}`}>

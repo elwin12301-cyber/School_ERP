@@ -16,12 +16,8 @@ METHODS = {"get", "post", "put", "patch", "delete"}
 DETAIL_PERMISSIONS = {"student.view_all", "student.view_contacts", "attendance.correct"}
 # Operations in a contract that are not built yet. This list may only shrink.
 UNBUILT: set[str] = {
-    "addEnquiry",
     "downloadApplications",
     "getAdmissionReport",
-    "listEnquiries",
-    "sendEnquiry",
-    "updateEnquiry",
 }
 
 

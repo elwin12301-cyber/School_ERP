@@ -7,9 +7,9 @@ export function Button({ kind = "secondary", ...props }: Omit<ButtonProps, "clas
   return <AriaButton {...props} className={`button ${kind}`} />;
 }
 
-export function LinkButton({ to, kind = "secondary", children }: { to: string; kind?: Kind; children: string }) {
+export function LinkButton({ to, kind = "secondary", state, children }: { to: string; kind?: Kind; state?: unknown; children: string }) {
   return (
-    <Link to={to} className={`button ${kind}`}>
+    <Link to={to} state={state} className={`button ${kind}`}>
       {children}
     </Link>
   );
