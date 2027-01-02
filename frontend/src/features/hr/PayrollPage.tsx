@@ -69,7 +69,12 @@ function School({ schoolId }: { schoolId: string }) {
 
 function Prepare({ schoolId, onMade }: { schoolId: string; onMade: (id: string) => void }) {
   const { t } = useTranslation();
-  const [month, setMonth] = useState(() => new Date().toLocaleDateString("en-CA").slice(0, 7));
+  // The month just ended is the one that is normally paid.
+  const [month, setMonth] = useState(() => {
+    const day = new Date();
+    day.setDate(0);
+    return day.toLocaleDateString("en-CA").slice(0, 7);
+  });
   const prepare = useAction(
     () =>
       send(api.POST("/hr/schools/{school_id}/payroll", { params: { path: { school_id: schoolId } }, body: { month } })),
