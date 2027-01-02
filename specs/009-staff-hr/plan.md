@@ -1,8 +1,8 @@
-# Implementation Plan: Staff and Human Resources
+﻿# Implementation Plan: Staff and Human Resources
 
 **Branch**: `feature/staff-hr` | **Date**: 2027-01-02 | **Spec**: [spec.md](spec.md)
 
-**Status**: Waiting for the project owner's approval, together with the specification
+**Status**: Approved by the project owner on 2027-01-02
 
 **Input**: Feature specification from `/specs/009-staff-hr/spec.md`
 
@@ -81,23 +81,23 @@ Nothing else uses `hr`. The school can use the system without it.
 
 ```text
 specs/009-staff-hr/
-├── spec.md, plan.md, research.md, data-model.md, quickstart.md
-├── contracts/{openapi.yaml,permissions.md}
-└── tasks.md               # created next by /speckit-tasks
+â”œâ”€â”€ spec.md, plan.md, research.md, data-model.md, quickstart.md
+â”œâ”€â”€ contracts/{openapi.yaml,permissions.md}
+â””â”€â”€ tasks.md               # created next by /speckit-tasks
 backend/
-├── migrations/versions/   # 0029_staff.py, 0030_staff_permissions.py
-├── src/erp/modules/hr/
-│   ├── models.py
-│   ├── reach.py           # who may see whom, and "my record"
-│   ├── records.py         # staff records, corrections, documents
-│   ├── leave.py
-│   ├── attendance.py      # days and closing a month
-│   ├── calculation.py     # pay, no database
-│   ├── payroll.py         # prepare, approve, pay, advances
-│   ├── leaving.py         # last day, account, letters
-│   ├── reports.py
-│   ├── schemas.py
-│   └── routes_*.py
+â”œâ”€â”€ migrations/versions/   # 0029_staff.py, 0030_staff_permissions.py
+â”œâ”€â”€ src/erp/modules/hr/
+â”‚   â”œâ”€â”€ models.py
+â”‚   â”œâ”€â”€ reach.py           # who may see whom, and "my record"
+â”‚   â”œâ”€â”€ records.py         # staff records, corrections, documents
+â”‚   â”œâ”€â”€ leave.py
+â”‚   â”œâ”€â”€ attendance.py      # days and closing a month
+â”‚   â”œâ”€â”€ calculation.py     # pay, no database
+â”‚   â”œâ”€â”€ payroll.py         # prepare, approve, pay, advances
+â”‚   â”œâ”€â”€ leaving.py         # last day, account, letters
+â”‚   â”œâ”€â”€ reports.py
+â”‚   â”œâ”€â”€ schemas.py
+â”‚   â””â”€â”€ routes_*.py
 frontend/src/features/hr/
 e2e/tests/hr.spec.ts
 ```

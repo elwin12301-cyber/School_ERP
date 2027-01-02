@@ -1,10 +1,10 @@
-# Feature Specification: Staff and Human Resources
+﻿# Feature Specification: Staff and Human Resources
 
 **Feature Branch**: `feature/staff-hr`
 
 **Created**: 2027-01-02
 
-**Status**: Questions answered by the project owner on 2027-01-02; to be approved together with the plan
+**Status**: Approved by the project owner on 2027-01-02
 
 **Input**: User description: "Start the next feature specification". The roadmap of the project brief (phase 3) puts staff
 and human resources first (module 5H): staff profiles, documents, attendance, leave, payroll with Indian statutory
@@ -246,8 +246,8 @@ so every figure is **unverified** until an accountant confirms it. No source fou
 | Subject | What was found | Effect on this feature |
 |---|---|---|
 | Labour Codes | In force from 21 November 2025. If parts left out of "wages" are more than half of total pay, the excess counts as wages ([Ministry FAQ](https://www.labour.gov.in/static/uploads/2026/03/a4ccf4c6d97c4f1f36a6d83f8c64213d.pdf), seen in a search summary) | The wage base is shown, and salary parts are marked as counting or not |
-| Provident fund | Employee and employer 12%. The wage limit is reported as raised from ₹15,000 to ₹25,000 from September 2026 ([report](https://www.zeniahr.com/social-security/epf-wage-ceiling-change/)). One source disagrees | Rates and limits are settings with dates (FR-011) |
-| State insurance | Employee 0.75%, employer 3.25%, up to wages of ₹21,000 a month ([summary](https://shardhanconsultants.com/updates/esi-2026-ceilings-contribution-periods.html)) | The same |
+| Provident fund | Employee and employer 12%. The wage limit is reported as raised from â‚¹15,000 to â‚¹25,000 from September 2026 ([report](https://www.zeniahr.com/social-security/epf-wage-ceiling-change/)). One source disagrees | Rates and limits are settings with dates (FR-011) |
+| State insurance | Employee 0.75%, employer 3.25%, up to wages of â‚¹21,000 a month ([summary](https://shardhanconsultants.com/updates/esi-2026-ceilings-contribution-periods.html)) | The same |
 | Income tax | From 1 April 2026 under the Income-tax Act, 2025. The yearly certificate Form 16 became Form 130 ([article](https://taxgarden.in/blog/tds-on-salary-section-192-392-employer-guide-india)) | The amount is typed in (FR-021). No certificate is made |
 | Professional tax | Charged by some states with their own slabs. Not checked | A setting by school |
 | Teachers | A circular of CBSE states that teachers of classes 1 to 8 must have passed the eligibility test | Qualifications are recorded; nothing is decided by the system |
