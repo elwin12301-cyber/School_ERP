@@ -26,6 +26,10 @@
   "auto.fee_overdue.body": "A fee of {student} was due on {date} and is not fully paid.",
   "auto.leave.title": "Leave request answered",
   "auto.leave.body": "The leave request for {student} from {date} has been answered.",
+  "transport_papers.subject": "Transport papers need attention",
+  "transport_papers.body": "Vehicle or crew papers that have ended or end soon: {count}. Sign in and open Transport to see them.",
+  "auto.missed_bus.title": "Did not board the school transport",
+  "auto.missed_bus.body": "{student} was not marked as boarding the school transport on {date}. Please contact the school.",
   "auto.admission.title": "News of your application",
   "auto.admission.body": "There is news about the application for {student}. Sign in with your application number to see it."
 }

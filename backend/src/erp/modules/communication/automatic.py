@@ -26,6 +26,7 @@ from erp.modules.exams import public as exams
 from erp.modules.fees import public as fees
 from erp.modules.portal import public as portal
 from erp.modules.students import public as students
+from erp.modules.transport import public as transport
 
 FEES_KIND = "comm_fees"
 DUE_AHEAD = timedelta(days=3)
@@ -187,6 +188,15 @@ def happened(db: Session, payload: dict[str, Any]) -> None:
                     ctx, school, event, f"{publication}:{student}", about,
                     student=_name(ctx, school, student), not_before=release_at,
                 )  # fmt: skip
+    elif event == "missed_bus":
+        school, student = UUID(payload["school_id"]), UUID(payload["student_id"])
+        trip = UUID(payload["trip_id"])
+        if found_trip := transport.trip(ctx, trip):
+            about = {"ids": [str(student)], "source": str(trip)}
+            _notice(
+                ctx, school, event, f"{trip}:{student}", about,
+                student=_name(ctx, school, student), on=found_trip.on,
+            )  # fmt: skip
     elif event == "admission":
         application = UUID(payload["application_id"])
         if news := admissions.applicant_news(ctx, application):
@@ -231,6 +241,8 @@ def _still_so(ctx: Context, row: Circular) -> bool:
     if row.event == "absence":
         on = date.fromisoformat(about["on"])
         return attendance.absent(ctx, UUID(about["ids"][0]), on)
+    if row.event == "missed_bus":
+        return transport.still_missed(ctx, UUID(about["source"]), UUID(about["ids"][0]))
     if row.event == "leave":
         return attendance.answered(ctx, UUID(about["source"])) is not None
     if row.event in MONEY:

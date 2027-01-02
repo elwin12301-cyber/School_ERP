@@ -18,6 +18,7 @@ import { LeavePage } from "./LeavePage";
 import { PaymentPage } from "./PaymentPage";
 import { PayPage } from "./PayPage";
 import { ReceiptPage } from "./ReceiptPage";
+import { TransportPage } from "./TransportPage";
 import { CardPage, ResultsPage } from "./ResultsPages";
 
 /** Everything a guardian can open. */
@@ -51,6 +52,7 @@ function AfterNotice() {
             <Route path="family/pay/:child/:payment" element={<PaymentPage />} />
             <Route path="family/:child/leave" element={<LeavePage />} />
             <Route path="family/:child/messages" element={<FamilyMessagesPage />} />
+            <Route path="family/:child/transport" element={<TransportPage />} />
             <Route path="news" element={<FamilyNewsPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

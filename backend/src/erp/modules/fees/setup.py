@@ -284,7 +284,7 @@ def set_class(ctx: Context, year_id: UUID, class_id: UUID, body: s.ClassPlanUpda
         raise not_found()
     year = _open(ctx, year_id, body.version)
     parts = {i.id for i in instalments(ctx, year_id)}
-    known = {h.id for h in heads(ctx, year.school_id)}
+    known = {h.id for h in heads(ctx, year.school_id) if not h.managed_by}
     keys = [(a.fee_head_id, a.instalment_id) for a in body.amounts]
     if len(set(keys)) != len(keys):
         raise invalid("amounts", "listed_twice")

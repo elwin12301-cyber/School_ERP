@@ -14,6 +14,7 @@ from erp.modules.communication import reach
 from erp.modules.identity import public as identity
 from erp.modules.portal import public as portal
 from erp.modules.students import public as students
+from erp.modules.transport import public as transport
 
 WIDE = ("school", "campus", "staff")  # these need a second person
 
@@ -66,6 +67,22 @@ def _of_classes(ctx: Context, school_id: UUID, class_ids: list[UUID]) -> list[UU
     return found
 
 
+def _of_routes(ctx: Context, school_id: UUID, ids: list[UUID], strict: bool) -> Target:
+    """The families of whoever rides these routes today. Never a teacher's own sections."""
+    found = transport.routes(ctx, ids)
+    if len(found) != len(set(ids)) or any(r.school_id != school_id for r in found.values()):
+        raise invalid("ids", "unknown")
+    today = academics.today(ctx)
+    riders = transport.students_on(ctx, ids, today)
+    contacts = students.family_contacts(ctx, school_id, today, student_ids=riders)
+    if strict and not contacts:
+        raise invalid("ids", "nobody")
+    return Target(
+        campus_ids=sorted({r.campus_id for r in found.values()}),
+        student_ids=sorted({c.student_id for c in contacts}),
+    )
+
+
 def target(
     ctx: Context, school_id: UUID, audience: dict[str, Any], *, strict: bool = True
 ) -> Target:
@@ -85,6 +102,8 @@ def target(
         return Target(staff=staff_too)
     if to == "campus":
         return Target(campus_ids=sorted(set(ids)), staff=staff_too)
+    if to == "routes":
+        return _of_routes(ctx, school_id, ids, strict)
     if to == "staff":
         return Target(campus_ids=sorted(set(ids)) or None, families=False, staff=True)
     if to == "students":

@@ -52,9 +52,14 @@ Automatic = Callable[[Context, Circular], list[audience.Person] | None]
 automatic_people: list[Automatic] = []
 
 
+def _urgent(row: Circular) -> bool:
+    """Goes at once, whatever the quiet hours: an alert, or a child who did not get on the bus."""
+    return row.kind == "alert" or row.event == "missed_bus"
+
+
 def release(db: Session, row: Circular) -> None:
     row.status = "sending"
-    after = FIRST if row.kind == "alert" else row.send_at
+    after = FIRST if _urgent(row) else row.send_at
     jobs.enqueue(db, "comm_send", {"circular_id": str(row.id)}, f"comm:{row.id}", after)
 
 
@@ -97,7 +102,7 @@ def _deliveries(ctx: Context, row: Circular, people: list[audience.Person]) -> N
         {p.guardian_id for p in people if p.guardian_id},
         {p.user_id for p in people if p.user_id},
     )
-    urgent = row.kind == "alert"
+    urgent = _urgent(row)
     after = (
         FIRST
         if urgent

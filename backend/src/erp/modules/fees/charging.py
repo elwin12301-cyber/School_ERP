@@ -62,7 +62,7 @@ class Plan:
         result = {}
         for row in self.by_class[class_id]:
             head = self.heads[row.fee_head_id]
-            if head.status != "active":
+            if head.status != "active" or head.managed_by:
                 continue
             if head.applies_to == "new_students" and not new:
                 continue
@@ -232,7 +232,7 @@ def mismatches(ctx: Context, campus_id: UUID, year_id: UUID) -> Any:
     charged = _charged(ctx, plan, found)
     result = []
     for id_, (seen, section) in found.items():
-        charges = charged[id_]
+        charges = {k: v for k, v in charged[id_].items() if not plan.heads[k[0]].managed_by}
         wanted = plan.wanted(section.class_id, joined.get(id_), optional[id_])
         first = joined.get(id_, date.min)
         due = {
@@ -278,7 +278,7 @@ def set_optional(ctx: Context, student_id: UUID, body: s.OptionalFeesUpdate) -> 
     known = {
         h.id: h.name
         for h in _heads(ctx, account.school_id)
-        if h.applies_to == "optional" and h.status == "active"
+        if h.applies_to == "optional" and h.status == "active" and not h.managed_by
     }
     if year.school_id != account.school_id:
         raise invalid("year_id", "unknown")

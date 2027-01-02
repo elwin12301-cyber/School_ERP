@@ -17,6 +17,7 @@ from erp.modules.hr.models import TABLES as HR_TABLES
 from erp.modules.payments.models import TABLES as PAYMENT_TABLES
 from erp.modules.portal.models import TABLES as PORTAL_TABLES
 from erp.modules.students.models import TABLES as STUDENT_TABLES
+from erp.modules.transport.models import TABLES as TRANSPORT_TABLES
 from tests.factories import (
     KEY,
     NEW_PASSWORD,
@@ -39,6 +40,9 @@ from tests.factories import (
     portal_bodies,
     student_bodies,
     student_files,
+    transport_bodies,
+    transport_files,
+    transport_query,
 )
 
 # Operations that take no identifier: they can only ever act on the caller's own organization or
@@ -62,6 +66,7 @@ LISTS = {
     "getFamily",
     "listApplySchools",
     "listMyCirculars",
+    "listMyTrips",
     "listFamilyCirculars",
     "listMyThreads",
     "listThreadContacts",
@@ -169,7 +174,9 @@ def test_every_operation(app, world, pair):
     victim = b.person("teacher", 0, name="Private Victim")
     assignment = victim.browser.get("/me").json()["assignments"][0]["id"]
     theirs = b.academics()
-    record = b.comm(b.hr(b.admissions(b.portal(b.exams(b.fees(b.attendance(b.student(theirs))))))))
+    record = b.transport(
+        b.comm(b.hr(b.admissions(b.portal(b.exams(b.fees(b.attendance(b.student(theirs))))))))
+    )
     mine = a.academics()
     own = a.comm(a.admissions(a.portal(a.exams(a.fees(a.student(mine, "Own Child"))))))
     foreign = {
@@ -198,9 +205,10 @@ def test_every_operation(app, world, pair):
         **admission_bodies(own),
         **hr_bodies(own),
         **comm_bodies(own),
+        **transport_bodies(own),
         "assignRole": {"role_id": str(a.role("teacher")), "scope_type": "organization"},
     }
-    forms = student_files(own) | admission_files() | hr_files() | comm_files()
+    forms = student_files(own) | admission_files() | hr_files() | comm_files() | transport_files()
     before = state(b)
     report = {}
     for operation, method, path in all_operations(app):
@@ -226,6 +234,11 @@ def test_every_operation(app, world, pair):
             continue
         if operation == "startTeacherThread":
             answer = attacker.browser.post(path, json=comm_bodies(record)[operation])
+            assert answer.status_code == 404, answer.text
+            report[operation] = "404, same as missing"
+            continue
+        if operation == "openTrip":
+            answer = attacker.browser.post(path, json=transport_bodies(record)[operation])
             assert answer.status_code == 404, answer.text
             report[operation] = "404, same as missing"
             continue
@@ -270,6 +283,7 @@ def test_every_operation(app, world, pair):
             foreign["document_id"] = record.ids["applicant_document_id"]
         sent = forms.get(operation) or {"json": json}
         wanted = attendance_query(operation, theirs) or exam_query(operation, record.ids)
+        wanted = wanted or transport_query(operation, theirs.year_id)
         real = attacker.browser.request(
             method, path.format(**foreign | hr_ids(path, record)) + wanted, headers=KEY, **sent
         )
@@ -317,6 +331,7 @@ def state(org):
                 *ADMISSION_TABLES,
                 *HR_TABLES,
                 *COMM_TABLES,
+                *TRANSPORT_TABLES,
             )
         }
 
@@ -331,6 +346,7 @@ def test_a_guardian_reaches_only_what_is_made_for_guardians(app, world):
             )
         )
     )
+    org.transport(child)
     family = org.guardian(child, link=True)
     ids = {
         **academic_ids(child.setup),
@@ -346,6 +362,7 @@ def test_a_guardian_reaches_only_what_is_made_for_guardians(app, world):
     }
     bodies = {**BODIES, **student_bodies(child), **fee_bodies(child), **portal_bodies(child)}
     bodies |= admission_bodies(child) | hr_bodies(child) | comm_bodies(child)
+    bodies |= transport_bodies(child)
     before, checked = state(org), 0
     for path, item in app.openapi()["paths"].items():
         for method, op in item.items():
@@ -353,6 +370,7 @@ def test_a_guardian_reaches_only_what_is_made_for_guardians(app, world):
                 continue
             url = path.removeprefix("/api/v1").format(**ids | hr_ids(path, child))
             files = student_files(child) | admission_files() | hr_files() | comm_files()
+            files |= transport_files()
             sent = files.get(op["operationId"]) or {"json": bodies.get(op["operationId"])}
             answer = family.browser.request(method.upper(), url, headers=KEY, **sent)
             assert answer.status_code in (403, 404), (op["operationId"], answer.text)

@@ -31,9 +31,9 @@
     "missing": "This is required.",
     "required": "This is required.",
     "invalid": "Check this information.",
-    "unknown": "This is no longer available. Choose again.",
+    "unknown": "Choose from the list.",
     "conflict": "This role cannot be given for that place.",
-    "taken": "This is already in use.",
+    "taken": "This is already used.",
     "reserved": "This address is reserved. Choose another.",
     "string_too_short": "This is too short.",
     "string_too_long": "This is too long.",
@@ -43,9 +43,9 @@
     "known_password": "This password is too easy to guess, or is on a list of leaked passwords. Choose another.",
     "same_password": "Choose a password different from the current one.",
     "not_an_image": "This is not a PNG, JPEG or WebP picture.",
-    "too_large": "The picture is larger than 1 MB.",
+    "too_large": "The file is too large.",
     "unsafe": "The safety check refused this file.",
-    "before_start": "The end must be after the start.",
+    "before_start": "This is before it began.",
     "not_with_absent": "Leave the marks empty for an absent child.",
     "too_long": "A year can last at most 18 months.",
     "outside_year": "A term must stay inside the year.",
@@ -58,7 +58,7 @@
     "outside_dates": "Choose a date inside the academic year, the term and the exam.",
     "needs_sections": "Teachers can be copied only together with sections.",
     "invalid_phone": "Write a 10-digit Indian number, or + and the country code.",
-    "in_future": "This date is in the future.",
+    "in_future": "This cannot be in the future.",
     "past_date": "This date has passed.",
     "too_early": "Check the year.",
     "one_main_contact": "Choose exactly one main contact.",
@@ -74,7 +74,7 @@
     "date_from_datetime_parsing": "Enter a complete date.",
     "date_parsing": "Enter a complete date.",
     "only_for_late": "A time can be given only for late.",
-    "too_late": "Leave can last at most one year.",
+    "too_late": "This is after it already ended.",
     "same_school_only": "Students of one payment must be at the same school.",
     "overlap": "Two grades start at the same percentage.",
     "must_start_at_zero": "The lowest grade must start at 0, so that every result has a grade.",
@@ -101,7 +101,9 @@
     "no_classes": "Add a class with at least one seat first.",
     "too_many": "No more files can be added.",
     "possible_duplicate": "This may be recorded already.",
-    "no_working_day": "These are all days off. Choose a working day."
+    "no_working_day": "These are all days off. Choose a working day.",
+    "nobody": "Nobody rides these routes.",
+    "in_use": "This is already used elsewhere."
   },
   "status": {
     "active": "Active",
@@ -200,7 +202,11 @@
     "notices": "My notices",
     "circulars": "Circulars",
     "messages": "Messages",
-    "news": "School news"
+    "news": "School news",
+    "transport": "Vehicles",
+    "routes": "Bus routes",
+    "trips": "Transport today",
+    "transportSetup": "Transport setup"
   },
   "overview": {
     "title": "Hello, {{name}}",
@@ -1079,7 +1085,22 @@
       "applicant_fee_refund_asked": "Asked to refund an applicant",
       "applicant_fee_refunded": "Refunded an applicant",
       "applicant_fee_refund_refused": "Refused an applicant refund",
-      "admission_list_downloaded": "Downloaded an admission list"
+      "admission_list_downloaded": "Downloaded an admission list",
+      "transport_settings_updated": "Transport settings changed",
+      "transport_vehicle_saved": "Vehicle saved",
+      "transport_crew_saved": "Driver or attendant saved",
+      "transport_licence_viewed": "Licence number viewed",
+      "transport_paper_saved": "Transport paper saved",
+      "transport_route_saved": "Bus route saved",
+      "transport_stops_saved": "Bus stops saved",
+      "transport_amounts_saved": "Transport amounts saved",
+      "transport_allocation_saved": "Student transport saved",
+      "transport_charges_made": "Transport charges made",
+      "transport_trip_changed": "Trip vehicle or crew changed",
+      "transport_trip_closed": "Trip closed",
+      "transport_event_recorded": "Transport event recorded",
+      "transport_maintenance_recorded": "Vehicle service recorded",
+      "transport_device_saved": "Tracking device saved"
     },
     "oneStudent": "one student",
     "hidden": "Changed, but not shown to you: {{names}}"
@@ -2643,6 +2664,19 @@
     },
     "messages": {
       "title": "Messages"
+    },
+    "transport": {
+      "title": "Transport",
+      "route": "Route",
+      "board": "Gets on in the morning at",
+      "leave": "Gets off in the afternoon at",
+      "vehicle": "Vehicle number",
+      "driver": "Driver",
+      "attendant": "Attendant",
+      "record": "The last two weeks",
+      "mark": "{{date}}, {{direction}}: {{mark}}",
+      "noRecord": "Nothing recorded yet.",
+      "notUsing": "This child does not use the school transport."
     }
   },
   "portalAccess": {
@@ -3672,7 +3706,8 @@
       "classes": "Classes",
       "sections": "Sections",
       "students": "Chosen students",
-      "staff": "All staff"
+      "staff": "All staff",
+      "routes": "Families of bus routes"
     },
     "ways": {
       "email": "Email",
@@ -3705,7 +3740,8 @@
       "fee_due": "Fee due soon",
       "fee_overdue": "Fee overdue",
       "leave": "Leave request answered",
-      "admission": "Admission news"
+      "admission": "Admission news",
+      "missed_bus": "Did not board the school transport"
     },
     "circulars": {
       "title": "Circulars",
@@ -3825,6 +3861,227 @@
       "action": "Action",
       "whyOpen": "Why are you opening it?",
       "whyNotice": "Your name and reason are recorded."
+    }
+  },
+  "transport": {
+    "saved": "Saved.",
+    "none": "None",
+    "campus": "Campus",
+    "inactive": "(not in use)",
+    "papersDue": "(papers due)",
+    "change": "Change {{name}}",
+    "directions": {
+      "morning": "Morning",
+      "afternoon": "Afternoon"
+    },
+    "marks": {
+      "boarded": "Got on",
+      "not_boarded": "Did not board",
+      "handed_over": "Handed over"
+    },
+    "checks": {
+      "gps": "Location device (GPS)",
+      "camera": "Camera",
+      "speed_governor": "Speed limiter",
+      "attendant": "Attendant on board"
+    },
+    "fleet": {
+      "title": "Vehicles and crew"
+    },
+    "papers": {
+      "title": "Papers",
+      "line": "{{owner}}: {{kind}}, until {{date}}",
+      "ended": "(ended)",
+      "none": "No papers recorded.",
+      "add": "Add a paper",
+      "owner": "For",
+      "kind": "Kind of paper",
+      "number": "Number",
+      "endsOn": "Valid until",
+      "open": "Open the copy of {{name}}",
+      "attach": "Attach a copy for {{name}}"
+    },
+    "vehicles": {
+      "title": "Vehicles",
+      "none": "No vehicles yet.",
+      "add": "Add a vehicle",
+      "line_one": "{{number}}, {{count}} seat",
+      "line_other": "{{number}}, {{count}} seats",
+      "number": "Registration number",
+      "seats": "Seats",
+      "hired": "Hired from a contractor",
+      "contractor": "Contractor",
+      "isOffRoad": "Off the road",
+      "offRoad": "(off the road)",
+      "checks": "On this vehicle",
+      "work": "Service and repairs of {{number}}"
+    },
+    "work": {
+      "line": "{{date}}: {{what}} ({{cost}})",
+      "next": "Next due {{date}}.",
+      "add": "Record a service or repair",
+      "kind": "Kind of work",
+      "kinds": {
+        "service": "Service",
+        "repair": "Repair"
+      },
+      "on": "Done on",
+      "what": "What was done",
+      "cost": "Cost in rupees",
+      "nextDue": "Next due on",
+      "save": "Record the work"
+    },
+    "device": {
+      "title": "Tracking device",
+      "id": "Device number",
+      "hint": "Leave empty to remove the device.",
+      "save": "Save the device"
+    },
+    "crew": {
+      "title": "Drivers and attendants",
+      "none": "No drivers or attendants yet.",
+      "add": "Add a driver or attendant",
+      "line": "{{name}}, {{kind}}",
+      "kind": "Role",
+      "kinds": {
+        "driver": "Driver",
+        "attendant": "Attendant"
+      },
+      "staff": "Staff member",
+      "hired": "Not on our staff (hired)",
+      "name": "Full name",
+      "account": "Signs in as",
+      "accountHint": "Needed to mark who got on, on a phone.",
+      "licence": "Licence number",
+      "licenceKeep": "Leave empty to keep the one saved.",
+      "active": "Working now",
+      "showLicence": "Show the licence number of {{name}}",
+      "licenceIs": "Licence: {{number}}",
+      "noLicence": "none recorded"
+    },
+    "events": {
+      "title": "Breakdowns and safety events",
+      "none": "Nothing recorded.",
+      "add": "Record an event",
+      "kind": "What kind",
+      "kinds": {
+        "breakdown": "Breakdown",
+        "accident": "Accident",
+        "safety": "Safety concern",
+        "other": "Other"
+      },
+      "vehicle": "Vehicle",
+      "at": "When",
+      "what": "What happened",
+      "action": "What was done",
+      "told": "Who was told",
+      "done": "Done: {{action}}. Told: {{told}}. Recorded by {{by}}."
+    },
+    "places": {
+      "title": "Where the vehicles were last seen",
+      "hint": "Only staff see this. It is the last place a device reported, not a live view.",
+      "line": "{{number}}: {{latitude}}, {{longitude}} at {{time}}",
+      "unknown": "{{number}}: no place reported yet",
+      "old": "(old)",
+      "again": "Ask again"
+    },
+    "routes": {
+      "title": "Bus routes",
+      "none": "No routes yet.",
+      "add": "Add a route",
+      "name": "Route name",
+      "vehicle": "Vehicle",
+      "status": "Status",
+      "active": "In use",
+      "inactive": "Not in use",
+      "reason": "Reason",
+      "reasonHint": "Needed if the vehicle is off the road or a paper has ended.",
+      "filled_one": "{{count}} student, {{seats}} seats",
+      "filled_other": "{{count}} students, {{seats}} seats",
+      "noVehicle_one": "{{count}} student, no vehicle yet",
+      "noVehicle_other": "{{count}} students, no vehicle yet",
+      "stopLine": "{{name}} (morning {{morning}}, afternoon {{afternoon}})",
+      "stops": "Stops of {{name}}",
+      "stopNumber": "Stop {{number}}",
+      "stopName": "Name of stop {{number}}",
+      "morning": "Morning time of stop {{number}}",
+      "afternoon": "Afternoon time of stop {{number}}",
+      "removeStop": "Remove stop {{number}}",
+      "addStop": "Add a stop",
+      "saveStops": "Save the stops"
+    },
+    "riders": {
+      "show": "Show students of {{name}}",
+      "hide": "Hide students of {{name}}",
+      "add": "Add a student to {{name}}",
+      "none": "No students on this route.",
+      "line": "{{name}}: gets on at {{board}}, gets off at {{leave}}, from {{from}}",
+      "until": "until {{date}}",
+      "end": "Stop transport for {{name}}",
+      "lastDay": "Last day of transport",
+      "confirmEnd": "Stop transport",
+      "find": "Student name or number",
+      "search": "Search",
+      "notFound": "No student found.",
+      "student": "Student",
+      "board": "Gets on in the morning at",
+      "leave": "Gets off in the afternoon at",
+      "noRide": "Does not ride",
+      "from": "From",
+      "save": "Add to the route",
+      "charged_one": "{{count}} fee instalment charged.",
+      "charged_other": "{{count}} fee instalments charged.",
+      "asked_one": "{{count}} charge is waiting for a second person to approve its removal.",
+      "asked_other": "{{count}} charges are waiting for a second person to approve their removal."
+    },
+    "trips": {
+      "title": "Transport today",
+      "day": "Day",
+      "none": "No trips on this day.",
+      "name": "{{route}}, {{direction}}",
+      "count_one": "{{boarded}} of {{count}} student on",
+      "count_other": "{{boarded}} of {{count}} students on",
+      "closed": "(closed)",
+      "open": "Open {{name}}",
+      "back": "Back to all trips",
+      "absent": "(absent or on leave)",
+      "marked": "{{mark}}, by {{by}}",
+      "unmarked": "Not marked",
+      "notSaved": "This was not saved: there is no connection. Press the same button again.",
+      "close": "Close the trip",
+      "closeHint": "When you close the trip, families are told about children who did not get on.",
+      "closedNow": "The trip is closed.",
+      "closedNote": "This trip is closed. The office can correct it.",
+      "correct": "This trip is closed. A correction needs a reason.",
+      "reason": "Reason for the correction"
+    },
+    "setup": {
+      "title": "Transport setup",
+      "general": "Settings",
+      "enabled": "This school uses transport",
+      "head": "Fee head for transport",
+      "headHint": "An optional fee head that no class fee plan uses.",
+      "oneWay": "Share paid for one direction only (per cent)",
+      "warning": "Warn this many days before a paper ends",
+      "provider": "Tracking service",
+      "key": "Account key",
+      "secret": "Account secret",
+      "secretKeep": "Leave empty to keep the one saved."
+    },
+    "amounts": {
+      "title": "Amount of each stop",
+      "hint": "Rupees for one fee instalment. A student pays the dearer of their two stops.",
+      "year": "Year",
+      "for": "{{route}}: {{stop}}",
+      "save": "Save the amounts",
+      "none": "Add routes and stops first."
+    },
+    "mismatches": {
+      "title": "Charges that do not match",
+      "line": "{{name}}, {{instalment}}: charged {{charged}}, should be {{expected}}",
+      "waiting": "(waiting for approval)",
+      "charge": "Charge what is missing",
+      "none": "Every charge matches."
     }
   }
 }

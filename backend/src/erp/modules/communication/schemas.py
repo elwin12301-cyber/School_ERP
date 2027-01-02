@@ -15,7 +15,7 @@ Body = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max
 Said = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 Way = Literal["email", "sms", "whatsapp"]
 PhoneWay = Literal["sms", "whatsapp"]
-Event = Literal["absence", "result", "fee_due", "fee_overdue", "leave", "admission"]
+Event = Literal["absence", "result", "fee_due", "fee_overdue", "leave", "admission", "missed_bus"]
 Kind = Literal["circular", "alert", "automatic"]
 Status = Literal["draft", "waiting", "sending", "sent", "withdrawn"]
 
@@ -86,7 +86,7 @@ class RuleSave(Input):
 
 
 class Audience(Input):
-    to: Literal["school", "campus", "classes", "sections", "students", "staff"]
+    to: Literal["school", "campus", "classes", "sections", "students", "staff", "routes"]
     ids: Annotated[list[UUID], Field(max_length=500)] = []
     staff_too: bool = False
 

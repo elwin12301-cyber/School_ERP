@@ -173,6 +173,13 @@ function Write({
   const tos: CircularAudience["to"][] = wide
     ? ["sections", "students", "campus", "school", "staff"]
     : ["sections", "students"];
+  // Only where transport is on and the person sees its routes.
+  const routes = useCommData(
+    ["routes", schoolId],
+    () => send(api.GET("/transport/schools/{school_id}/routes", { params: { path: { school_id: schoolId } } })),
+    wide && canAnywhere("transport.view"),
+  );
+  if (routes.data?.items.length) tos.push("routes");
   const set = (more: Partial<Draft>) => setDraft((d) => ({ ...d, ...more }));
   return (
     <Dialog title={t("comm.circulars.write")} onClose={onClose}>
@@ -200,6 +207,14 @@ function Write({
           />
         )}
         {draft.to === "sections" && <Sections schoolId={schoolId} wide={wide} chosen={draft.ids} onChange={(ids) => set({ ids })} />}
+        {draft.to === "routes" && (
+          <Choices
+            legend={t("comm.audiences.routes")}
+            items={(routes.data?.items ?? []).map((r) => ({ id: r.id, label: r.name }))}
+            chosen={draft.ids}
+            onChange={(ids) => set({ ids })}
+          />
+        )}
         {draft.to === "students" && <Students schoolId={schoolId} wide={wide} chosen={draft.ids} onChange={(ids) => set({ ids })} />}
         {(draft.to === "school" || draft.to === "campus") && (
           <CheckField label={t("comm.circulars.staffToo")} isSelected={draft.staffToo} onChange={(staffToo) => set({ staffToo })} />

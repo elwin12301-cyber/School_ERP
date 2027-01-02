@@ -9,6 +9,7 @@ import type { components as FeeComponents, paths as FeePaths } from "./fees";
 import type { components as PortalComponents, paths as PortalPaths } from "./portal";
 import type { components as HrComponents, paths as HrPaths } from "./hr";
 import type { components, paths } from "./schema";
+import type { components as TransportComponents, paths as TransportPaths } from "./transport";
 import type { components as StudentComponents, paths as StudentPaths } from "./students";
 
 type Schemas = components["schemas"];
@@ -36,6 +37,21 @@ export type MessagingSettings = Comm["MessagingSettings"];
 export type PhoneAccount = Comm["Way"];
 export type NoticeRule = Comm["Rule"];
 export type Preference = Comm["Preference"];
+type Transport = TransportComponents["schemas"];
+export type TransportSettings = Transport["TransportSettings"];
+export type Vehicle = Transport["Vehicle"];
+export type Crew = Transport["Crew"];
+export type TransportPaper = Transport["Paper"];
+export type TransportRoute = Transport["Route"];
+export type Allocation = Transport["Allocation"];
+export type Trip = Transport["Trip"];
+export type TripSummary = Transport["TripSummary"];
+export type SafetyEvent = Transport["SafetyEvent"];
+export type Maintenance = Transport["Maintenance"];
+export type VehiclePosition = Transport["Position"];
+export type FamilyTransport = Transport["FamilyTransport"];
+export type TransportCharged = Transport["ChargeResult"];
+export type StopAmounts = Transport["Amounts"];
 type Hr = HrComponents["schemas"];
 export type StaffRecord = Hr["Staff"];
 export type StaffLeave = Hr["Leave"];
@@ -180,7 +196,7 @@ export class ApiError extends Error {
   }
 }
 
-export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths & FeePaths & ExamPaths & PortalPaths & AdmissionPaths & HrPaths & CommPaths>({
+export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths & FeePaths & ExamPaths & PortalPaths & AdmissionPaths & HrPaths & CommPaths & TransportPaths>({
   baseUrl: `${window.location.origin}/api/v1`,
   fetch: (request) => window.fetch(request),
 });
