@@ -251,5 +251,22 @@ test("create a demonstration school", async ({ platform, page }) => {
   const { thread } = await must(family, "POST", `/family/children/${child}/threads`,
     { teacher_id: teacher.id, body: "Could we talk about the practice sheets?" });
   await must(teacher.page, "POST", `/me/threads/${thread.id}/messages`, { body: "Yes. Come on Friday after school." });
+  // Transport: one route with two stops, the child on it, and this morning's trip marked.
+  const bus = `/transport/schools/${school.id}`;
+  const busFee = await must(page, "POST", `/schools/${school.id}/fee-heads`, { name: "School bus", applies_to: "optional" });
+  await must(page, "PUT", `${bus}/settings`, { version: 0, enabled: true, fee_head_id: busFee.id, one_way_percent: 60, warning_days: 30 });
+  const detail = await must(page, "GET", `/students/${child}`);
+  const campus = detail.admissions[0].campus_id;
+  const vehicle = await must(page, "POST", `${bus}/vehicles`, { campus_id: campus, registration: "TN 01 AB 1234", seats: 40, hired: false, contractor: null, off_road: false, checks: ["gps", "camera", "speed_governor", "attendant"] });
+  const driver = await must(page, "POST", `${bus}/crew`, { campus_id: campus, kind: "driver", staff_id: null, full_name: "Murugan S", user_id: null, licence_number: null, status: "active" });
+  await must(page, "POST", `${bus}/papers`, { vehicle_id: vehicle.id, kind: "Insurance", ends_on: day(12) });
+  const route = await must(page, "POST", `${bus}/routes`, { campus_id: campus, name: "Anna Nagar route", vehicle_id: vehicle.id, driver_id: driver.id, attendant_id: null, status: "active" });
+  const { stops } = await must(page, "PUT", `/transport/routes/${route.id}/stops`, { version: route.version, stops: [{ name: "Anna Nagar", morning_at: "07:30", afternoon_at: "16:20" }, { name: "Lake Road", morning_at: "07:45", afternoon_at: "16:05" }] });
+  await must(page, "PUT", `${bus}/amounts/${year.id}`, { items: stops.map((s: { id: string }, i: number) => ({ stop_id: s.id, amount: (500 + i * 200) * 100 })) });
+  {
+    await must(page, "POST", `${bus}/allocations`, { student_id: child, route_id: route.id, board_stop_id: stops[0].id, leave_stop_id: stops[1].id, starts_on: day(-1) });
+    const trip = await must(page, "POST", "/transport/trips", { route_id: route.id, on: day(0), direction: "morning" });
+    await must(page, "PUT", `/transport/trips/${trip.id}/marks`, { student_id: child, mark: "boarded" });
+  }
   console.log(`\nDEMO ${site(slug)}\nADMIN demo.admin\nTEACHER demo.teacher\nACCOUNTANT demo.accountant (authenticator key ${secret})\nPRINCIPAL demo.principal (authenticator key ${principalKey})\nPARENT ${username}\nPASSWORD ${PASSWORD}\n`);
 });

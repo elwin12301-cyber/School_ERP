@@ -242,6 +242,20 @@ Open "Circulars", then "Communication settings", and turn communication on for t
 
 - `erp migrate` gives the new permissions to the standard roles. Custom roles do not change.
 
+## Transport
+
+Add an optional fee head such as "Transport" under Fees, then open "Transport setup", turn transport on and choose it.
+
+- Add vehicles and crew, then routes with their stops. Set the amount of each stop for the year: it is charged for each
+  fee instalment still to come, once. A student pays the dearer of their two stops, or the school's share for one way.
+- **Ending or changing a student's transport asks for the later charges to be taken back; a second person approves.**
+  Afterwards "Charge what is missing" charges the new amount.
+- **At the start of a new year**, set the stop amounts and press "Charge what is missing": nothing is charged by itself.
+- Crew need a sign-in account (Teacher or Other staff) to mark boarding on a phone, and see only their routes that day.
+  Closing a trip tells families about a child who did not board, if the school turned that notice on in Communication.
+- **No real tracking service is connected**, and there is no live view: only the last place a device reported, for staff.
+- `erp migrate` gives the new permissions to the standard roles. Custom roles do not change.
+
 ## Platform administrator accounts
 
 These commands need access to the server. Each requires the operator's name and a reason, which are
