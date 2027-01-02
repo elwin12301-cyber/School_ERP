@@ -670,7 +670,7 @@ paths:
       summary: Stock checks
       tags:
       - Library
-      x-permission: library.manage
+      x-permission: library.view
       parameters:
       - name: campus_id
         in: path

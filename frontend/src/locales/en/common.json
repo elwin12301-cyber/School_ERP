@@ -175,6 +175,7 @@
     "not_selected": "Not selected"
   },
   "nav": {
+    "groups": { "messages": "News and messages", "people": "Students and staff", "money": "Money", "buses": "Buses", "books": "Books", "setup": "School setup" },
     "skip": "Skip to content",
     "label": "Main",
     "menu": "Menu",

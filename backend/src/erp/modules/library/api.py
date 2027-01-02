@@ -295,7 +295,7 @@ def cancel_library_reservation(ctx: Ctx, reservation_id: UUID) -> Response:
 @router.get(
     "/library/campuses/{campus_id}/stock-checks",
     operation_id="listLibraryStockChecks",
-    openapi_extra=allow("library.manage"),
+    openapi_extra=allow("library.view"),
     response_model=s.LibraryStockChecks,
 )
 def list_library_stock_checks(ctx: Ctx, campus_id: UUID) -> object:

@@ -353,6 +353,31 @@ textarea { font: inherit; color: inherit; background: var(--sheet); border: 1px 
 .violet a, .shortcuts .violet .icon { background: var(--violet); }
 .rose a, .shortcuts .rose .icon { background: var(--rose); }
 .shortcuts li a { background: var(--sheet); }
+@media (max-width: 32rem) { .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); } .figure a { padding: var(--space-4); overflow-wrap: anywhere; } .figure strong { font-size: var(--text-xl, 1.25rem); } }
+
+/* The menu: short groups that stay in view while the page scrolls */
+.nav-group { margin-block: var(--space-4) var(--space-1); padding-inline: var(--space-3); font-size: var(--text-xs); color: var(--menu-text); }
+.board ul[aria-labelledby] { margin-block-start: 0; }
+.board a { min-height: 2.25rem; padding-block: var(--space-1); }
+@media (min-width: 52.01rem) {
+  .board { position: sticky; top: 0; align-self: start; height: 100dvh; overflow-y: auto; scrollbar-width: thin; }
+}
+.initial { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--menu-selected); color: var(--menu-strong); font-weight: var(--weight-bold); }
+
+/* Lists, sections and tables read as rows, not as a printed page */
+main :is(ul:not([class]), ul.lines) { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
+main :is(ul:not([class]), ul.lines) > li { padding: var(--space-3) var(--space-4); background: var(--page); border-radius: var(--radius); }
+main :is(ul:not([class]), ul.lines) > li > .button { margin-inline-start: var(--space-3); }
+.section > .button { justify-self: start; }
+.section > h2 { display: flex; align-items: center; gap: var(--space-2); }
+.section > h2::before { content: ""; width: 4px; height: 1.1em; border-radius: 2px; background: var(--menu-selected); }
+thead th { background: var(--page); padding-inline: var(--space-3); border-bottom: 0; }
+tbody td { padding-inline: var(--space-3); vertical-align: middle; }
+td a, .plain a { display: inline-block; min-height: 1.75rem; }
+.filters { background: var(--page); padding: var(--space-4); border-radius: var(--radius); }
+.empty { border: 1px dashed var(--field-line); border-radius: var(--radius); padding: var(--space-5); max-width: none; }
+.notice { background: var(--selected); border-color: transparent; border-inline-start-color: var(--ink); }
+.notice.error { background: var(--page); border-inline-start-color: var(--margin); }
 
 @media print {
   :root { color-scheme: light; background: var(--print-paper); font-size: 11pt; }

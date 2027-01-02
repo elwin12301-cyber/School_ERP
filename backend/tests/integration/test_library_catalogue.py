@@ -61,6 +61,7 @@ def test_missing_copies_are_written_off_by_a_second_person(world):
     decision = {"approve": True, "version": closed["version"]}
     assert admin.call("POST", f"{url}/write-off", decision, 409)["code"] == "own_request"
     other = admin.as_person(org.person("principal", 0))
+    assert other.get(f"{admin.desk}/stock-checks")["items"]  # whoever approves can open it
     assert other.call("POST", f"{url}/write-off", decision)["approved"]
     (found,) = admin.get(f"{admin.base}/titles")["items"]
     assert (found["copies"], found["free"]) == (2, 1)

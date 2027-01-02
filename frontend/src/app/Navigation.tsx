@@ -31,6 +31,23 @@ const LINKS = [
   ["activity", "audit.view"],
 ] as const;
 
+/** The menu is read in groups, in this order. Anything else belongs to the school's setup. */
+const GROUPS: [string, string[]][] = [
+  ["messages", ["my-record", "notices", "circulars", "messages", "news", "family"]],
+  ["people", ["applications", "staff-records", "students", "attendance", "exams"]],
+  ["money", ["applicant-fees", "fees", "payroll"]],
+  ["buses", ["transport"]],
+  ["books", ["library", "my-library"]],
+];
+
+function grouped(links: [string, string][]): [string, [string, string][]][] {
+  const first = (path: string) => path.split("/")[1] ?? "";
+  const named = new Set(GROUPS.flatMap(([, paths]) => paths));
+  const groups: [string, [string, string][]][] = GROUPS.map(([key, paths]) => [key, links.filter(([p]) => paths.includes(first(p)))]);
+  groups.push(["setup", links.filter(([p]) => !named.has(first(p)))]);
+  return groups.filter(([, own]) => own.length);
+}
+
 export function Navigation({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const me = useMe();
@@ -116,18 +133,27 @@ export function Navigation({ children }: { children: ReactNode }) {
                 </NavLink>
               </li>
             )}
-            {links.map(([path, label]) => (
-              <li key={path}>
-                <NavLink to={path} onClick={() => setOpen(false)}>
-                  <Icon name={iconFor(path)} />
-                  {label}
-                </NavLink>
-              </li>
-            ))}
           </ul>
+          {grouped(links).map(([group, own]) => (
+            <div key={group}>
+              <p className="nav-group" id={`nav-${group}`}>{t(`nav.groups.${group}`)}</p>
+              <ul aria-labelledby={`nav-${group}`}>
+                {own.map(([path, label]) => (
+                  <li key={path}>
+                    {/* A page with others below it is lit only on itself. */}
+                    <NavLink to={path} end={links.some(([other]) => other.startsWith(`${path}/`))} onClick={() => setOpen(false)}>
+                      <Icon name={iconFor(path)} />
+                      {label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
       </div>
       <div className="who">
+        <span className="initial" aria-hidden="true">{me.full_name.slice(0, 1)}</span>
         <NavLink to="/account">{t("nav.account", { name: me.full_name })}</NavLink>
         <Button kind="quiet" isPending={signOut.pending} onPress={() => void signOut.run()}>
           {t("nav.signOut")}
