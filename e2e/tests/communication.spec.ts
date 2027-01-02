@@ -74,6 +74,11 @@ test("a circular, a school notice with approval, and a conversation", async ({ p
   await test.step("the family reads and answers", async () => {
     await family.goto(at("/"));
     await go(family, "School news");
+    // Sending goes on for a moment after the approval.
+    await expect(async () => {
+      await family.reload();
+      await expect(family.getByRole("heading", { name: "Annual day" })).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 30_000 });
     await say(family, "Bring a water bottle");
     await press(family, "Yes to Annual day");
     await say(family, "Saved.");

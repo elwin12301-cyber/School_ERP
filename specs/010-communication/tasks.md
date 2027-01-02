@@ -52,7 +52,7 @@ Paths are under `backend/src/erp`, `backend/tests` and `frontend/src`. **[P]**: 
 - [X] T021 [P] Browser journeys with accessibility checks in e2e/tests/communication.spec.ts
 - [X] T022 [P] Speed with 2,000 guardians in backend/tests/load/comm_timing.py
 - [X] T023 Reviews in specs/010-communication/reviews/, README and demonstration data
-- [ ] T024 Full check and record in reviews/validation.md
+- [X] T024 Full check and record in reviews/validation.md
 
 ## Order
 
