@@ -4,8 +4,20 @@ import { useId } from "react";
 /** Every query of communication starts with this key, so any change refreshes them together. */
 export const COMM = "communication";
 
-export function useCommData<T>(key: unknown[], load: () => Promise<T>, enabled = true) {
-  return useQuery({ queryKey: [COMM, ...key], queryFn: load, enabled, retry: false });
+export function useCommData<T>(
+  key: unknown[],
+  load: () => Promise<T>,
+  enabled = true,
+  again?: (data: T | undefined) => boolean,
+) {
+  return useQuery({
+    queryKey: [COMM, ...key],
+    queryFn: load,
+    enabled,
+    retry: false,
+    // For what changes without the person: sending goes on after the button is pressed.
+    refetchInterval: (query) => (again?.(query.state.data) ? 2000 : false),
+  });
 }
 
 type AreaProps = { label: string; value: string; onChange: (text: string) => void; max: number; rows?: number };

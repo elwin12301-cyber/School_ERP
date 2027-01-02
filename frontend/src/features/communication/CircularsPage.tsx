@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ApiError, type Circular, type CircularAudience, type Reached, api, send } from "../../api/client";
@@ -75,7 +76,7 @@ function School({ schoolId, campuses }: { schoolId: string; campuses: Campus[] }
       </div>
       {writing && <Write schoolId={schoolId} campuses={campuses} onClose={() => setWriting(false)} onSaved={setShown} />}
       <Rows pages={pages} onOpen={setShown} />
-      {shown && <One key={shown.id} id={shown.id} schoolId={schoolId} />}
+      {shown && <One key={shown.id} id={shown.id} />}
     </>
   );
 }
@@ -289,14 +290,22 @@ function Students({ schoolId, wide, chosen, onChange }: Chooser & { schoolId: st
   );
 }
 
-function One({ id, schoolId }: { id: string; schoolId: string }) {
-  const query = useCommData(["circular", id], () =>
-    send(api.GET("/comm/circulars/{circular_id}", { params: { path: { circular_id: id } } })),
+function One({ id }: { id: string }) {
+  const client = useQueryClient();
+  const query = useCommData(
+    ["circular", id],
+    () => send(api.GET("/comm/circulars/{circular_id}", { params: { path: { circular_id: id } } })),
+    true,
+    (row) => row?.status === "sending",
   );
-  return <Loaded query={query}>{(row) => <Shown row={row} schoolId={schoolId} />}</Loaded>;
+  const status = query.data?.status;
+  useEffect(() => {
+    if (status === "sent") void client.invalidateQueries({ queryKey: [COMM, "circulars"] });
+  }, [client, status]);
+  return <Loaded query={query}>{(row) => <Shown row={row} />}</Loaded>;
 }
 
-function Shown({ row, schoolId }: { row: Circular; schoolId: string }) {
+function Shown({ row }: { row: Circular }) {
   const { t } = useTranslation();
   const { canAnywhere } = usePermissions();
   const [reason, setReason] = useState("");
@@ -354,7 +363,7 @@ function Shown({ row, schoolId }: { row: Circular; schoolId: string }) {
           </div>
         </Form>
       )}
-      {(row.status === "sent" || row.status === "withdrawn") && <Who key={schoolId} id={row.id} />}
+      {(row.status === "sent" || row.status === "withdrawn") && <Who id={row.id} />}
     </Section>
   );
 }

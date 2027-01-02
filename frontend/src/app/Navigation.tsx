@@ -43,7 +43,10 @@ export function Navigation({ children }: { children: ReactNode }) {
     ? [...kids.map((c): [string, string] => [`/family/${c.student_id}`, c.full_name]), ["/news", t("nav.news")]]
     : [
         ...(employed ? [["/my-record", t("nav.my-record")] as [string, string]] : []),
-        ["/notices", t("nav.notices")],
+        // The operator of the platform belongs to no school, so no school writes to them.
+        ...(canAnywhere("platform.organizations") || canAnywhere("platform.audit")
+          ? []
+          : [["/notices", t("nav.notices")] as [string, string]]),
         ...(canAnywhere("circular.send") || canAnywhere("circular.section")
           ? [["/circulars", t("nav.circulars")] as [string, string]]
           : []),
