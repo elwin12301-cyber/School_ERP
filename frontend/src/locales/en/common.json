@@ -3635,6 +3635,15 @@
       "made": "Letter made",
       "download": "Download",
       "downloadOf": "Download letter {{number}}"
+    },
+    "report": {
+      "title": "Staff report",
+      "show": "Show the report",
+      "byType": "By kind of employment",
+      "byCampus": "By campus",
+      "expiring": "Documents running out in 60 days, or already out",
+      "nothing": "Nothing is running out.",
+      "download": "Download the staff list"
     }
   }
 }

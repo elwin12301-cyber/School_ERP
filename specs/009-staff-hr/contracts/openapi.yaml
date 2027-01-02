@@ -3247,12 +3247,17 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Count'
+        by_campus:
+          type: array
+          items:
+            $ref: '#/components/schemas/Count'
         expiring:
           type: array
           items:
             $ref: '#/components/schemas/Expiring'
       required:
       - by_type
+      - by_campus
       - expiring
     Count:
       type: object

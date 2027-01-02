@@ -1402,6 +1402,7 @@ export interface components {
         };
         Report: {
             by_type: components["schemas"]["Count"][];
+            by_campus: components["schemas"]["Count"][];
             expiring: components["schemas"]["Expiring"][];
         };
         Count: {

@@ -26,6 +26,7 @@ import { NotFound } from "../errors/NotFound";
 import { SchoolChoice, useStudentSchools } from "../students/data";
 import { HR, WEEK, useHrData } from "./data";
 import { StaffForm } from "./StaffForm";
+import { StaffReport } from "./StaffReport";
 
 /** The people who work at a school (Story 1). */
 export function StaffList() {
@@ -68,6 +69,7 @@ function School({ schoolId, campuses }: { schoolId: string; campuses: { id: stri
             </div>
           )}
           {now.enabled && <People schoolId={schoolId} campuses={campuses} />}
+          {now.enabled && <StaffReport schoolId={schoolId} />}
         </>
       )}
     </Loaded>

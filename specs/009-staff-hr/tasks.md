@@ -46,8 +46,8 @@ Paths are under `backend/src/erp`, `backend/tests` and `frontend/src`. **[P]**: 
 
 ## Phase 7: Story 6, reports (P3)
 
-- [ ] T021 [US6] Tests in backend/tests/integration/test_hr_reports.py [6.1, 6.2]
-- [ ] T022 [US6] modules/hr/reports.py and routes_reports.py, and the report screen
+- [x] T021 [US6] Tests in backend/tests/integration/test_hr_reports.py [6.1, 6.2]
+- [x] T022 [US6] modules/hr/reports.py and routes_reports.py, and the report screen
 
 ## Phase 8: All stories
 

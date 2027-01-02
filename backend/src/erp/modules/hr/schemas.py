@@ -630,3 +630,21 @@ class Letter(Output):
 
 class Letters(Output):
     items: list[Letter]
+
+
+class Count(Output):
+    name: str
+    count: int
+
+
+class Expiring(Output):
+    staff_id: UUID
+    full_name: str
+    kind: str
+    expires_on: date
+
+
+class Report(Output):
+    by_type: list[Count]
+    by_campus: list[Count]
+    expiring: list[Expiring]  # empty for those who may not see documents

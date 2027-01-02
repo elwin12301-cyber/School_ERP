@@ -41,6 +41,7 @@ from erp.modules.hr import routes_leave as hr_leave
 from erp.modules.hr import routes_leaving as hr_leaving
 from erp.modules.hr import routes_payroll as hr_payroll
 from erp.modules.hr import routes_records as hr_records
+from erp.modules.hr import routes_reports as hr_reports
 from erp.modules.hr import routes_settings as hr_settings
 from erp.modules.identity import (
     routes_account,
@@ -113,6 +114,7 @@ ROUTERS = (
     admission_reports.router,
     hr_settings.router,
     hr_records.router,
+    hr_reports.router,
     hr_leave.router,
     hr_leaving.router,
     hr_attendance.router,
