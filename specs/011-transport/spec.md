@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-02
 
-**Status**: Draft
+**Status**: Approved by the project owner on 2027-01-02
 
 **Input**: User description: "start the next feature specification". Section 5K of the project brief (roadmap phase 3):
 vehicles, routes, drivers, student allocation, GPS, pickup and drop tracking, transport fees, route notices,
@@ -69,7 +69,11 @@ allocation ends.
 2. **Given** an allocation that ends, **When** later periods have not been paid, **Then** they are no longer asked for,
    and what was paid is never changed without the approvals of the fees feature.
 
-[NEEDS CLARIFICATION: How is the transport amount decided: by stop, by route, or entered for each student?]
+3. **Given** stops with different amounts, **When** a student's stop changes, **Then** the new amount applies to periods
+   that are not yet paid.
+4. **Given** a student who boards and leaves at stops with different amounts, or uses one direction only, **When** they
+   are allocated, **Then** the charge is the higher of their stops' amounts, and for one direction the share the school
+   has set.
 
 ---
 
@@ -88,7 +92,10 @@ Each trip has a list of its students, marked as boarded, not boarded or handed o
    guardians and the office are told.
 3. **Given** a closed trip, **When** a mark is corrected, **Then** the old mark stays in the history with a reason.
 
-[NEEDS CLARIFICATION: Who marks the students, and when?]
+4. **Given** the attendant of a route, **When** they open today's trip on a phone, **Then** they can mark each student
+   during the trip. The office can mark or correct a trip as well.
+5. **Given** no network, **When** a mark cannot be saved, **Then** the screen says so plainly and keeps the choice to try
+   again, and saving twice records it once.
 
 ---
 
@@ -127,16 +134,19 @@ Servicing and repairs are recorded with their cost and the next due date.
 
 ### User Story 7 - See where the vehicle is (Priority: P3)
 
-[NEEDS CLARIFICATION: Is live vehicle location part of this feature, and who may see it?]
+The transport office sees the last known place of each vehicle. Families do not see it in this release.
 
 **Why this priority**: Helpful, but it needs devices that the school may not have.
 
-**Independent Test**: Depends on the answer above.
+**Independent Test**: Send positions with the invented provider and confirm that staff see the latest one.
 
 **Acceptance Scenarios**:
 
-1. **Given** location is in use, **When** a position is older than a few minutes, **Then** it is shown as old and never
-   as the present position.
+1. **Given** a vehicle with a connected device, **When** a member of staff with the right opens it, **Then** they see the
+   last position and its time.
+2. **Given** a position older than a few minutes, **When** it is shown, **Then** it is marked as old and never as the
+   present position.
+3. **Given** a guardian, **When** they use the portal, **Then** no vehicle position is available to them.
 
 ### Edge Cases
 
@@ -163,12 +173,13 @@ Servicing and repairs are recorded with their cost and the next due date.
   MUST NOT exceed the seats of the vehicle.
 - **FR-007**: A guardian MUST see transport details of their own children only, and MUST NOT see other students, home
   places of others or crew documents.
-- **FR-008**: Transport charges MUST go through the fees of feature 005, with its rules for changes, waivers and refunds.
+- **FR-008**: The school MUST set an amount for each stop for each year, and charges MUST go through the fees of feature 005,
+  with its rules for changes, waivers and refunds.
 - **FR-009**: Boarding records MUST NOT be deleted; a correction keeps the earlier value and a reason.
 - **FR-010**: A child not boarding MUST NOT change the school attendance record of feature 004.
 - **FR-011**: Notices and alerts to a route MUST use feature 010, with its consent, language and delivery records.
 - **FR-012**: The system MUST record safety events and maintenance.
-- **FR-013**: Any tracking device or service MUST be reached through a replaceable provider, and the school's data MUST
+- **FR-013**: Vehicle positions MUST be visible only to staff with the right. Any tracking device or service MUST be reached through a replaceable provider, and the school's data MUST
   stay usable if the provider changes.
 - **FR-014**: Access MUST follow the roles of feature 001, by organization, school and campus, and changes to vehicles,
   crew, routes, allocations and records MUST be in the activity history.
@@ -214,6 +225,14 @@ read. This is not legal advice, no compliance is claimed, and every line is **un
 - **SC-003**: In 100% of tests, no family sees another child's transport details.
 - **SC-004**: In 100% of tests, no vehicle is given more students than it has seats.
 - **SC-005**: A delay notice to one route of 50 families leaves within 2 minutes when the provider accepts it.
+
+## Decisions
+
+Made by the project owner on 2027-01-02.
+
+1. Vehicle location is prepared and tested with an invented provider. Only staff see it.
+2. The transport amount is set for each stop.
+3. The attendant marks boarding on a phone during the trip; the office can also mark and correct.
 
 ## Assumptions
 
