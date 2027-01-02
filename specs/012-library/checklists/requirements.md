@@ -13,8 +13,8 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous, apart from the three open questions
+- [x] No [NEEDS CLARIFICATION] markers remain
+- [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Open: Q1 digital library, Q2 staff fines, Q3 who can reserve.
+- The three questions were answered on 2027-01-02.

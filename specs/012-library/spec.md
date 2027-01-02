@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-02
 
-**Status**: Draft, three questions open for the project owner
+**Status**: Approved by the project owner on 2027-01-02
 
 **Input**: User description: "start the next feature specification". Section 5L of the project brief (roadmap phase 3):
 book catalogue, barcode or QR, issue and return, reservations, fines, digital library, inventory and reports. It follows
@@ -107,7 +107,7 @@ The librarian checks the shelves against the records and keeps items that can be
 2. **Given** a period, **When** a report is opened, **Then** it shows loans, overdue books, fines and popular titles for
    the campus.
 3. **Given** a digital item the school may share, **When** it is added with its audience, **Then** only that audience can
-   open it. [NEEDS CLARIFICATION: Q1 - what the digital library holds]
+   open it. The audience is staff, families, or both.
 
 ### Edge Cases
 
@@ -134,14 +134,17 @@ The librarian checks the shelves against the records and keeps items that can be
 - **FR-009**: Loan records MUST NOT be deleted; a correction keeps the earlier value and a reason.
 - **FR-010**: The system MUST work out late fines from the school's rule, and record lost and damaged copies.
 - **FR-011**: Student fines MUST go through the fees of feature 005. Removing a charged fine MUST need a second person.
-  Staff fines: [NEEDS CLARIFICATION: Q2 - how staff are charged]
+  A staff fine MUST be recorded and then marked paid by the office, or waived with a second person's approval. Salary is
+  not changed.
 - **FR-012**: The system MUST keep a queue of reservations and hold a returned copy for the first in it.
-  Who can reserve: [NEEDS CLARIFICATION: Q3 - librarian only, or families too]
+  The librarian can reserve for anyone, and a guardian for their own child from the family portal.
 - **FR-013**: Due, overdue and ready-to-collect messages MUST use feature 010, with its consent and delivery records.
 - **FR-014**: The system MUST run stock checks and list copies not seen.
 - **FR-015**: A guardian MUST see the loans, due dates and fines of their own children only.
 - **FR-016**: What a person borrowed MUST be visible only to library staff, the borrower and the child's guardians.
   Reports for others MUST NOT name borrowers.
+- **FR-018**: A digital item MUST be a file or a link that the person adding it confirms the school may share, and MUST
+  open only for its audience.
 - **FR-017**: Access MUST follow the roles of feature 001, by organization, school and campus, and changes to the
   catalogue, loans, fines and rules MUST be in the activity history.
 
@@ -180,6 +183,14 @@ collection; this is **unverified** and the system does not check it.
 - **SC-003**: In 100% of tests, no copy is on loan to two borrowers.
 - **SC-004**: In 100% of tests, no family sees another child's borrowing.
 - **SC-005**: A late fine matches the school's rule in 100% of tests.
+
+## Decisions
+
+Made by the project owner on 2027-01-02.
+
+1. The digital library holds files and links the school confirms it may share, for staff, families or both.
+2. Staff fines are recorded and marked paid or, with a second person, waived. Salary is not touched.
+3. The librarian reserves for anyone; parents reserve for their own children.
 
 ## Assumptions
 
