@@ -1,0 +1,2073 @@
+openapi: 3.1.0
+info:
+  title: 'School ERP API: library'
+  version: 1.0.0
+  description: The rules of the feature 001 contract apply. Permissions are in permissions.md. Money is in paise.
+servers:
+- url: https://{address}.platform.example.com/api/v1
+  variables:
+    address:
+      default: example-trust
+security:
+- session: []
+paths:
+  /library/schools/{school_id}/settings:
+    get:
+      operationId: getLibrarySettings
+      summary: Settings
+      tags:
+      - Library
+      x-permission: library.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibrarySettings'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveLibrarySettings
+      summary: Turn on, fee head, borrowing rules
+      tags:
+      - Library
+      x-permission: library.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibrarySettings'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibrarySettings'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/schools/{school_id}/titles:
+    get:
+      operationId: listLibraryTitles
+      summary: Search the catalogue
+      tags:
+      - Library
+      x-permission: library.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryTitles'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addLibraryTitle
+      summary: Add a title
+      tags:
+      - Library
+      x-permission: library.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryTitleSave'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryTitle'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/titles/{title_id}:
+    get:
+      operationId: getLibraryTitle
+      summary: A title and its copies
+      tags:
+      - Library
+      x-permission: library.view
+      parameters:
+      - name: title_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryTitleDetail'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveLibraryTitle
+      summary: Change a title
+      tags:
+      - Library
+      x-permission: library.manage
+      parameters:
+      - name: title_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryTitleSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryTitle'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/titles/{title_id}/copies:
+    post:
+      operationId: addLibraryCopies
+      summary: Add copies
+      tags:
+      - Library
+      x-permission: library.manage
+      parameters:
+      - name: title_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryCopyAdd'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryTitleDetail'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/copies/{copy_id}:
+    put:
+      operationId: changeLibraryCopy
+      summary: Withdraw, restore or found
+      tags:
+      - Library
+      x-permission: library.manage
+      parameters:
+      - name: copy_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryCopyChange'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryCopy'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/titles/{title_id}/labels:
+    get:
+      operationId: getLibraryLabels
+      summary: Numbers to print
+      tags:
+      - Library
+      x-permission: library.manage
+      parameters:
+      - name: title_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryLabels'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/campuses/{campus_id}/imports:
+    post:
+      operationId: importLibraryBooks
+      summary: Check or save a file
+      tags:
+      - Library
+      x-permission: library.manage
+      x-large: true
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryImport'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryImportResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/campuses/{campus_id}/borrowers:
+    get:
+      operationId: findLibraryBorrowers
+      summary: Find a student or staff member
+      tags:
+      - Library
+      x-permission: library.lend
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryBorrowers'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/campuses/{campus_id}/cards:
+    post:
+      operationId: getLibraryCard
+      summary: What a borrower has
+      tags:
+      - Library
+      x-permission: library.lend
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryWho'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryCard'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/campuses/{campus_id}/loans:
+    get:
+      operationId: listLibraryLoans
+      summary: Out, overdue or held by people who left
+      tags:
+      - Library
+      x-permission: library.lend
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: show
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - out
+          - overdue
+          - left
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryLoans'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: lendLibraryCopy
+      summary: Lend
+      tags:
+      - Library
+      x-permission: library.lend
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryLend'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryLoan'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/campuses/{campus_id}/returns:
+    post:
+      operationId: returnLibraryCopy
+      summary: Return
+      tags:
+      - Library
+      x-permission: library.lend
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryReturn'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryReturned'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/loans/{loan_id}/renewals:
+    post:
+      operationId: renewLibraryLoan
+      summary: Renew
+      tags:
+      - Library
+      x-permission: library.lend
+      parameters:
+      - name: loan_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryRenew'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryLoan'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/loans/{loan_id}:
+    put:
+      operationId: correctLibraryLoan
+      summary: Correct the due date
+      tags:
+      - Library
+      x-permission: library.lend
+      parameters:
+      - name: loan_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryLoanCorrection'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryLoan'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/loans/{loan_id}/problem:
+    post:
+      operationId: reportLibraryProblem
+      summary: Lost or damaged
+      tags:
+      - Library
+      x-permission: library.lend
+      parameters:
+      - name: loan_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryProblem'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryReturned'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/campuses/{campus_id}/charges:
+    get:
+      operationId: listLibraryCharges
+      summary: Fines and replacement charges
+      tags:
+      - Library
+      x-permission: library.lend
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryCharges'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/charges/{charge_id}/actions:
+    post:
+      operationId: actOnLibraryCharge
+      summary: Mark paid or ask to waive
+      tags:
+      - Library
+      x-permission: library.lend
+      parameters:
+      - name: charge_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryChargeAction'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryCharge'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/charges/{charge_id}/decision:
+    post:
+      operationId: decideLibraryCharge
+      summary: Approve or refuse a waiver
+      tags:
+      - Library
+      x-permission: library.approve
+      parameters:
+      - name: charge_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryDecision'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryCharge'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/campuses/{campus_id}/reservations:
+    get:
+      operationId: listLibraryReservations
+      summary: The queues
+      tags:
+      - Library
+      x-permission: library.lend
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryReservations'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: reserveLibraryTitle
+      summary: Reserve for a borrower
+      tags:
+      - Library
+      x-permission: library.lend
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryReserve'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryReservation'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/reservations/{reservation_id}:
+    delete:
+      operationId: cancelLibraryReservation
+      summary: Cancel
+      tags:
+      - Library
+      x-permission: library.lend
+      parameters:
+      - name: reservation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /library/campuses/{campus_id}/stock-checks:
+    get:
+      operationId: listLibraryStockChecks
+      summary: Stock checks
+      tags:
+      - Library
+      x-permission: library.manage
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryStockChecks'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: startLibraryStockCheck
+      summary: Start
+      tags:
+      - Library
+      x-permission: library.manage
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryStockCheck'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/stock-checks/{check_id}/scans:
+    post:
+      operationId: scanLibraryStock
+      summary: Scan a copy
+      tags:
+      - Library
+      x-permission: library.manage
+      parameters:
+      - name: check_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryScan'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryScanned'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/stock-checks/{check_id}/actions:
+    post:
+      operationId: closeLibraryStockCheck
+      summary: Close
+      tags:
+      - Library
+      x-permission: library.manage
+      parameters:
+      - name: check_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryCheckAction'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryStockCheck'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/stock-checks/{check_id}/write-off:
+    post:
+      operationId: writeOffLibraryStock
+      summary: Approve the missing as lost
+      tags:
+      - Library
+      x-permission: library.approve
+      parameters:
+      - name: check_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryDecision'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryStockCheck'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/campuses/{campus_id}/report:
+    get:
+      operationId: getLibraryReport
+      summary: Figures without borrower names
+      tags:
+      - Library
+      x-permission: library.view
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryReport'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/schools/{school_id}/digital:
+    get:
+      operationId: listLibraryDigital
+      summary: Digital items
+      tags:
+      - Library
+      x-permission: library.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryDigitalItems'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addLibraryDigital
+      summary: Add a file or link
+      tags:
+      - Library
+      x-permission: library.manage
+      x-large: true
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryDigitalSave'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryDigital'
+        default:
+          $ref: '#/components/responses/Error'
+  /library/digital/{item_id}:
+    delete:
+      operationId: removeLibraryDigital
+      summary: Remove
+      tags:
+      - Library
+      x-permission: library.manage
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /me/library:
+    get:
+      operationId: getMyLibrary
+      summary: My loans and items for staff
+      tags:
+      - My record
+      x-permission: session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryMine'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/library/digital/{item_id}/file:
+    get:
+      operationId: getMyLibraryFile
+      summary: Open a staff item
+      tags:
+      - My record
+      x-permission: session
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/library:
+    get:
+      operationId: getChildLibrary
+      summary: Own child's library
+      tags:
+      - Library
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyLibrary'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/library/titles:
+    get:
+      operationId: searchChildLibrary
+      summary: Search the child's library
+      tags:
+      - Library
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryFamilyTitles'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/library/reservations:
+    post:
+      operationId: reserveForChild
+      summary: Reserve
+      tags:
+      - Library
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryFamilyReserve'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyLibrary'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/library/reservations/{reservation_id}:
+    delete:
+      operationId: cancelForChild
+      summary: Cancel
+      tags:
+      - Library
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: reservation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/library/digital/{item_id}/file:
+    get:
+      operationId: getChildLibraryFile
+      summary: Open a family item
+      tags:
+      - Library
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: session
+  responses:
+    Error:
+      description: Refused
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    LibraryRule:
+      type: object
+      additionalProperties: false
+      properties:
+        books:
+          type: integer
+        days:
+          type: integer
+        renewals:
+          type: integer
+        fine_per_day:
+          type: integer
+        highest_fine:
+          anyOf:
+          - type: integer
+          - type: 'null'
+      required:
+      - books
+      - days
+      - renewals
+      - fine_per_day
+    LibrarySettings:
+      type: object
+      additionalProperties: false
+      properties:
+        enabled:
+          type: boolean
+        fee_head_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        students:
+          $ref: '#/components/schemas/LibraryRule'
+        staff:
+          $ref: '#/components/schemas/LibraryRule'
+        skip_holidays:
+          type: boolean
+        hold_days:
+          type: integer
+        version:
+          type: integer
+      required:
+      - enabled
+      - students
+      - staff
+      - skip_holidays
+      - hold_days
+      - version
+    LibraryTitle:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        authors:
+          type: string
+        subject:
+          type: string
+        language:
+          type: string
+        isbn:
+          anyOf:
+          - type: string
+          - type: 'null'
+        publisher:
+          anyOf:
+          - type: string
+          - type: 'null'
+        copies:
+          type: integer
+        free:
+          type: integer
+        version:
+          type: integer
+      required:
+      - id
+      - name
+      - authors
+      - subject
+      - language
+      - copies
+      - free
+      - version
+    LibraryTitleSave:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        authors:
+          type: string
+        subject:
+          type: string
+        language:
+          type: string
+        isbn:
+          anyOf:
+          - type: string
+          - type: 'null'
+        publisher:
+          anyOf:
+          - type: string
+          - type: 'null'
+        version:
+          type: integer
+      required:
+      - name
+      - authors
+      - subject
+      - language
+      - version
+    LibraryCopy:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        campus_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        state:
+          type: string
+        price:
+          anyOf:
+          - type: integer
+          - type: 'null'
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+        version:
+          type: integer
+      required:
+      - id
+      - campus_id
+      - number
+      - state
+      - version
+    LibraryTitleDetail:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          $ref: '#/components/schemas/LibraryTitle'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryCopy'
+      required:
+      - title
+      - items
+    LibraryCopyAdd:
+      type: object
+      additionalProperties: false
+      properties:
+        campus_id:
+          type: string
+          format: uuid
+        numbers:
+          type: array
+          items:
+            type: string
+        count:
+          anyOf:
+          - type: integer
+          - type: 'null'
+        price:
+          anyOf:
+          - type: integer
+          - type: 'null'
+      required:
+      - campus_id
+      - numbers
+    LibraryCopyChange:
+      type: object
+      additionalProperties: false
+      properties:
+        action:
+          type: string
+          enum:
+          - withdraw
+          - restore
+          - found
+        reason:
+          type: string
+        version:
+          type: integer
+      required:
+      - action
+      - reason
+      - version
+    LibraryLabel:
+      type: object
+      additionalProperties: false
+      properties:
+        number:
+          type: string
+        title:
+          type: string
+      required:
+      - number
+      - title
+    LibraryImportFault:
+      type: object
+      additionalProperties: false
+      properties:
+        row:
+          type: integer
+        column:
+          type: string
+        code:
+          type: string
+      required:
+      - row
+      - column
+      - code
+    LibraryImportResult:
+      type: object
+      additionalProperties: false
+      properties:
+        saved:
+          type: boolean
+        titles:
+          type: integer
+        copies:
+          type: integer
+        faults:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryImportFault'
+      required:
+      - saved
+      - titles
+      - copies
+      - faults
+    LibraryBorrower:
+      type: object
+      additionalProperties: false
+      properties:
+        student_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        staff_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        name:
+          type: string
+        detail:
+          type: string
+        left:
+          type: boolean
+      required:
+      - name
+      - detail
+      - left
+    LibraryWho:
+      type: object
+      additionalProperties: false
+      properties:
+        student_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        staff_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+      required: []
+    LibraryLoan:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        copy_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        title:
+          type: string
+        borrower:
+          $ref: '#/components/schemas/LibraryBorrower'
+        lent_on:
+          type: string
+          format: date
+        due_on:
+          type: string
+          format: date
+        renewals:
+          type: integer
+        returned_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        overdue:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - id
+      - copy_id
+      - number
+      - title
+      - borrower
+      - lent_on
+      - due_on
+      - renewals
+      - overdue
+      - version
+    LibraryCharge:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        loan_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        borrower:
+          $ref: '#/components/schemas/LibraryBorrower'
+        kind:
+          type: string
+        amount:
+          type: integer
+        state:
+          type: string
+        'on':
+          type: string
+          format: date
+        version:
+          type: integer
+      required:
+      - id
+      - loan_id
+      - title
+      - borrower
+      - kind
+      - amount
+      - state
+      - 'on'
+      - version
+    LibraryReservation:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        title_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        borrower:
+          $ref: '#/components/schemas/LibraryBorrower'
+        asked_on:
+          type: string
+          format: date
+        state:
+          type: string
+        held_until:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        number:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - id
+      - title_id
+      - title
+      - borrower
+      - asked_on
+      - state
+    LibraryCard:
+      type: object
+      additionalProperties: false
+      properties:
+        borrower:
+          $ref: '#/components/schemas/LibraryBorrower'
+        limit:
+          type: integer
+        loans:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryLoan'
+        charges:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryCharge'
+        reservations:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryReservation'
+      required:
+      - borrower
+      - limit
+      - loans
+      - charges
+      - reservations
+    LibraryLend:
+      type: object
+      additionalProperties: false
+      properties:
+        number:
+          type: string
+        student_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        staff_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - number
+    LibraryReturn:
+      type: object
+      additionalProperties: false
+      properties:
+        number:
+          type: string
+      required:
+      - number
+    LibraryReturned:
+      type: object
+      additionalProperties: false
+      properties:
+        loan:
+          $ref: '#/components/schemas/LibraryLoan'
+        charge:
+          anyOf:
+          - $ref: '#/components/schemas/LibraryCharge'
+          - type: 'null'
+        held_for:
+          anyOf:
+          - $ref: '#/components/schemas/LibraryBorrower'
+          - type: 'null'
+      required:
+      - loan
+    LibraryRenew:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+      required:
+      - version
+    LibraryLoanCorrection:
+      type: object
+      additionalProperties: false
+      properties:
+        due_on:
+          type: string
+          format: date
+        reason:
+          type: string
+        version:
+          type: integer
+      required:
+      - due_on
+      - reason
+      - version
+    LibraryProblem:
+      type: object
+      additionalProperties: false
+      properties:
+        kind:
+          type: string
+          enum:
+          - lost
+          - damaged
+        amount:
+          anyOf:
+          - type: integer
+          - type: 'null'
+        reason:
+          type: string
+        version:
+          type: integer
+      required:
+      - kind
+      - reason
+      - version
+    LibraryChargeAction:
+      type: object
+      additionalProperties: false
+      properties:
+        action:
+          type: string
+          enum:
+          - paid
+          - waive
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+        version:
+          type: integer
+      required:
+      - action
+      - version
+    LibraryDecision:
+      type: object
+      additionalProperties: false
+      properties:
+        approve:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - approve
+      - version
+    LibraryReserve:
+      type: object
+      additionalProperties: false
+      properties:
+        title_id:
+          type: string
+          format: uuid
+        student_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        staff_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+      required:
+      - title_id
+    LibraryStockCheck:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        campus_id:
+          type: string
+          format: uuid
+        started_on:
+          type: string
+          format: date
+        closed:
+          type: boolean
+        expected:
+          type: integer
+        seen:
+          type: integer
+        missing:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryCopy'
+        approved:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - id
+      - campus_id
+      - started_on
+      - closed
+      - expected
+      - seen
+      - missing
+      - approved
+      - version
+    LibraryScan:
+      type: object
+      additionalProperties: false
+      properties:
+        number:
+          type: string
+      required:
+      - number
+    LibraryScanned:
+      type: object
+      additionalProperties: false
+      properties:
+        number:
+          type: string
+        title:
+          type: string
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - number
+      - title
+    LibraryCheckAction:
+      type: object
+      additionalProperties: false
+      properties:
+        action:
+          type: string
+          enum:
+          - close
+          - write_off
+        version:
+          type: integer
+      required:
+      - action
+      - version
+    LibraryCount:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+      required:
+      - name
+      - count
+    LibraryReport:
+      type: object
+      additionalProperties: false
+      properties:
+        lent:
+          type: integer
+        returned:
+          type: integer
+        out:
+          type: integer
+        overdue:
+          type: integer
+        fines_charged:
+          type: integer
+        popular:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryCount'
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryCount'
+      required:
+      - lent
+      - returned
+      - out
+      - overdue
+      - fines_charged
+      - popular
+      - subjects
+    LibraryDigital:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        subject:
+          type: string
+        link:
+          anyOf:
+          - type: string
+          - type: 'null'
+        file:
+          type: boolean
+        staff:
+          type: boolean
+        families:
+          type: boolean
+      required:
+      - id
+      - name
+      - subject
+      - file
+      - staff
+      - families
+    LibraryDigitalSave:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        subject:
+          type: string
+        link:
+          anyOf:
+          - type: string
+          - type: 'null'
+        file_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+        file_base64:
+          anyOf:
+          - type: string
+          - type: 'null'
+        staff:
+          type: boolean
+        families:
+          type: boolean
+        may_share:
+          type: boolean
+      required:
+      - name
+      - subject
+      - staff
+      - families
+      - may_share
+    LibraryMine:
+      type: object
+      additionalProperties: false
+      properties:
+        loans:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryLoan'
+        charges:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryCharge'
+        digital:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryDigital'
+      required:
+      - loans
+      - charges
+      - digital
+    LibraryFamilyTitle:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        authors:
+          type: string
+        free:
+          type: integer
+      required:
+      - id
+      - name
+      - authors
+      - free
+    LibraryFamilyLoan:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+        lent_on:
+          type: string
+          format: date
+        due_on:
+          type: string
+          format: date
+        returned_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        overdue:
+          type: boolean
+      required:
+      - title
+      - lent_on
+      - due_on
+      - overdue
+    LibraryFamilyReservation:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        state:
+          type: string
+        held_until:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+      required:
+      - id
+      - title
+      - state
+    LibraryFamilyCharge:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+        kind:
+          type: string
+        amount:
+          type: integer
+        state:
+          type: string
+      required:
+      - title
+      - kind
+      - amount
+      - state
+    FamilyLibrary:
+      type: object
+      additionalProperties: false
+      properties:
+        loans:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryFamilyLoan'
+        reservations:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryFamilyReservation'
+        charges:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryFamilyCharge'
+        digital:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryDigital'
+      required:
+      - loans
+      - reservations
+      - charges
+      - digital
+    LibraryFamilyReserve:
+      type: object
+      additionalProperties: false
+      properties:
+        title_id:
+          type: string
+          format: uuid
+      required:
+      - title_id
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - code
+      - message
+      - request_id
+      - fields
+    LibraryTitles:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryTitle'
+      required:
+      - items
+    LibraryLabels:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryLabel'
+      required:
+      - items
+    LibraryImport:
+      type: object
+      additionalProperties: false
+      properties:
+        file_name:
+          type: string
+        file_base64:
+          type: string
+        save:
+          type: boolean
+      required:
+      - file_name
+      - file_base64
+      - save
+    LibraryBorrowers:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryBorrower'
+      required:
+      - items
+    LibraryLoans:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryLoan'
+      required:
+      - items
+    LibraryCharges:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryCharge'
+      required:
+      - items
+    LibraryReservations:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryReservation'
+      required:
+      - items
+    LibraryStockChecks:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryStockCheck'
+      required:
+      - items
+    LibraryDigitalItems:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryDigital'
+      required:
+      - items
+    LibraryFamilyTitles:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryFamilyTitle'
+      required:
+      - items
