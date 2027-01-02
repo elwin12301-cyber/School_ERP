@@ -11,6 +11,7 @@ import { Documents } from "./Documents";
 import { Facts } from "./Facts";
 import { MyAttendance } from "./MyAttendance";
 import { MyLeave } from "./MyLeave";
+import { MySlips } from "./MySlips";
 
 /** A staff member's own record, and the corrections they asked for. */
 export function MyRecord() {
@@ -32,6 +33,7 @@ export function MyRecord() {
       <Facts record={mine.data.staff} />
       <MyLeave />
       <MyAttendance />
+      <MySlips />
       <Documents />
       <Section title={t("staffing.corrections.title")}>
         {mine.data.corrections.length > 0 && (

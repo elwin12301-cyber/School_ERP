@@ -1641,6 +1641,29 @@ paths:
             image/jpeg: {}
         default:
           $ref: '#/components/responses/Error'
+  /hr/schools/{school_id}/payroll-staff:
+    get:
+      operationId: listPayrollStaff
+      summary: People to pay
+      tags:
+      - Payroll
+      x-permission: payroll.prepare
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayStaff'
+        default:
+          $ref: '#/components/responses/Error'
 components:
   securitySchemes:
     session:
@@ -3262,3 +3285,32 @@ components:
       required:
       - staff
       - corrections
+    PayPerson:
+      type: object
+      properties:
+        staff_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        employee_number:
+          type: string
+        designation:
+          type: string
+        has_salary:
+          type: boolean
+      required:
+      - staff_id
+      - full_name
+      - employee_number
+      - designation
+      - has_salary
+    PayStaff:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayPerson'
+      required:
+      - items

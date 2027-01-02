@@ -803,6 +803,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/hr/schools/{school_id}/payroll-staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People to pay */
+        get: operations["listPayrollStaff"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1400,6 +1417,17 @@ export interface components {
         MyRecord: {
             staff: components["schemas"]["Staff"];
             corrections: components["schemas"]["Correction"][];
+        };
+        PayPerson: {
+            /** Format: uuid */
+            staff_id: string;
+            full_name: string;
+            employee_number: string;
+            designation: string;
+            has_salary: boolean;
+        };
+        PayStaff: {
+            items: components["schemas"]["PayPerson"][];
         };
     };
     responses: {
@@ -2990,6 +3018,29 @@ export interface operations {
                 content: {
                     "application/pdf": unknown;
                     "image/jpeg": unknown;
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listPayrollStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                school_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayStaff"];
                 };
             };
             default: components["responses"]["Error"];

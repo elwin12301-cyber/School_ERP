@@ -34,6 +34,8 @@ import { EnterApplication } from "../features/admissions/EnterApplication";
 import { AttendancePage as StaffAttendancePage } from "../features/hr/AttendancePage";
 import { LeavePage as StaffLeavePage } from "../features/hr/LeavePage";
 import { MyRecord } from "../features/hr/MyRecord";
+import { PayrollPage } from "../features/hr/PayrollPage";
+import { PersonPay } from "../features/hr/PersonPay";
 import { StaffList } from "../features/hr/StaffList";
 import { StaffRecordPage } from "../features/hr/StaffRecordPage";
 import { ApplicantPaymentPage } from "../features/apply/ApplicantPayment";
@@ -246,6 +248,8 @@ function SignedIn() {
           <Route path="staff-records/leave" element={<Allowed code="hr.view" page={<StaffLeavePage />} />} />
           <Route path="staff-records/attendance" element={<Allowed code="hr.attendance" page={<StaffAttendancePage />} />} />
           <Route path="staff-records/:id" element={<Allowed code="hr.view" page={<StaffRecordPage />} />} />
+          <Route path="payroll" element={<PayrollPage />} />
+          <Route path="payroll/staff/:id" element={<Allowed code="payroll.prepare" page={<PersonPay />} />} />
           <Route path="my-record" element={<MyRecord />} />
           <Route path="exams" element={<Allowed code="exam.view" page={<ExamsPage />} />} />
           <Route path="exams/setup" element={<Allowed code="exam.view" page={<ExamSetup />} />} />

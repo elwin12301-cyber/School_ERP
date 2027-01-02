@@ -36,7 +36,7 @@ Paths are under `backend/src/erp`, `backend/tests` and `frontend/src`. **[P]**: 
 - [x] T014 [US4] modules/hr/calculation.py [FR-010, FR-011, FR-021, research R3]
 - [x] T015 [US4] Tests in backend/tests/integration/test_hr_payroll.py [4.1-4.5]
 - [x] T016 [US4] modules/hr/payroll.py and routes_payroll.py, slips as PDF, bank file [FR-012 to FR-014, R5, R6, R10]
-- [ ] T017 [US4] Screens: parts, rates, salary of a person, month, my slips
+- [x] T017 [US4] Screens: parts, rates, salary of a person, month, my slips
 
 ## Phase 6: Story 5, leaving (P2)
 

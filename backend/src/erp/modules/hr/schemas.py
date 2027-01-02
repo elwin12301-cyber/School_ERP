@@ -578,6 +578,18 @@ class Paid(Input):
     )
 
 
+class PayPerson(Output):
+    staff_id: UUID
+    full_name: str
+    employee_number: str
+    designation: str
+    has_salary: bool
+
+
+class PayStaff(Output):
+    items: list[PayPerson]
+
+
 class SlipSummary(Output):
     id: UUID
     month: str

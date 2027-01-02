@@ -20,6 +20,17 @@ SPREADSHEET = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 
 
 @router.get(
+    "/hr/schools/{school_id}/payroll-staff",
+    operation_id="listPayrollStaff",
+    openapi_extra=allow("payroll.prepare"),
+    response_model=s.PayStaff,
+)
+def list_staff(ctx: Ctx, school_id: UUID) -> object:
+    """People to pay."""
+    return pay_setup.staff(ctx, school_id)
+
+
+@router.get(
     PARTS,
     operation_id="listSalaryParts",
     openapi_extra=allow("payroll.prepare"),

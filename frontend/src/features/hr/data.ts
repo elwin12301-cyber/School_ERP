@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 
 import { api, send } from "../../api/client";
 
@@ -35,3 +36,10 @@ export const useMyStaffRecord = (enabled = true) =>
 /** What was typed, without the fields left empty. */
 export const filled = (values: Record<string, string>) =>
   Object.fromEntries(Object.entries(values).filter(([, v]) => v !== ""));
+
+/** "2027-04" as April 2027. */
+export function useMonthName() {
+  const { i18n } = useTranslation();
+  const format = new Intl.DateTimeFormat(`${i18n.language}-IN`, { month: "long", year: "numeric", timeZone: "UTC" });
+  return (month: string) => format.format(new Date(`${month}-01`));
+}

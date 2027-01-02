@@ -1,10 +1,10 @@
 """What payroll needs before a month: parts, rates, salaries, numbers and advances."""
 
-from datetime import date
+from datetime import date, timedelta
 from typing import Any, cast
 from uuid import UUID, uuid7
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from erp.core.errors import conflict, invalid, not_found
 from erp.core.request_context import Context
@@ -59,6 +59,31 @@ def not_own(ctx: Context, staff: Staff) -> None:
 
 def names(ctx: Context, ids: set[UUID]) -> dict[UUID, str]:
     return {i: u.full_name for i, u in identity.get_users(ctx.db, ids).items()}
+
+
+# The people to pay
+
+
+def staff(ctx: Context, school_id: UUID) -> s.PayStaff:
+    """Those who work or worked here, with only what payroll needs to pick them."""
+    school(ctx, school_id)
+    query = select(Staff).where(
+        Staff.school_id == school_id,
+        or_(Staff.left_on.is_(None), Staff.left_on >= today(ctx) - timedelta(days=62)),
+    )
+    paid = set(ctx.db.scalars(select(Salary.staff_id)))
+    return s.PayStaff(
+        items=[
+            s.PayPerson(
+                staff_id=p.id,
+                full_name=p.full_name,
+                employee_number=p.employee_number,
+                designation=p.designation,
+                has_salary=p.id in paid,
+            )
+            for p in ctx.db.scalars(query.order_by(Staff.search_name, Staff.id))
+        ]
+    )
 
 
 # Parts of a salary

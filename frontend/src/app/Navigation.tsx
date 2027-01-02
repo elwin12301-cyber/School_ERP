@@ -43,6 +43,9 @@ export function Navigation({ children }: { children: ReactNode }) {
     ? kids.map((c) => [`/family/${c.student_id}`, c.full_name])
     : [
         ...(employed ? [["/my-record", t("nav.my-record")] as [string, string]] : []),
+        ...(canAnywhere("payroll.prepare") || canAnywhere("payroll.approve")
+          ? [["/payroll", t("nav.payroll")] as [string, string]]
+          : []),
         ...LINKS.filter(([, code]) => canAnywhere(code)).map(([path]): [string, string] => [`/${path}`, t(`nav.${path}`)]),
       ];
 
