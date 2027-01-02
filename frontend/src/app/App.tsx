@@ -26,6 +26,12 @@ import { MessagesPage } from "../features/communication/MessagesPage";
 import { MyNotices } from "../features/communication/MyNotices";
 import { CommSetupPage } from "../features/communication/SetupPage";
 import { NotFound } from "../features/errors/NotFound";
+import { CataloguePage } from "../features/library/CataloguePage";
+import { DeskPage } from "../features/library/DeskPage";
+import { MyLibraryPage } from "../features/library/MyLibraryPage";
+import { LibraryReportPage } from "../features/library/ReportPage";
+import { LibrarySetupPage } from "../features/library/SetupPage";
+import { StockPage } from "../features/library/StockPage";
 import { FleetPage } from "../features/transport/FleetPage";
 import { RoutesPage } from "../features/transport/RoutesPage";
 import { TransportSetupPage } from "../features/transport/SetupPage";
@@ -243,6 +249,12 @@ function SignedIn() {
             element={<Allowed code="attendance.view" page={<MonthPage />} />}
           />
           <Route path="attendance/sections/:id/:on" element={<Allowed code="attendance.view" page={<RegisterPage />} />} />
+          <Route path="library" element={<Allowed code={["library.lend", "library.approve"]} page={<DeskPage />} />} />
+          <Route path="library/catalogue" element={<Allowed code="library.view" page={<CataloguePage />} />} />
+          <Route path="library/stock" element={<Allowed code={["library.manage", "library.approve"]} page={<StockPage />} />} />
+          <Route path="library/reports" element={<Allowed code="library.view" page={<LibraryReportPage />} />} />
+          <Route path="library/setup" element={<Allowed code="library.manage" page={<LibrarySetupPage />} />} />
+          <Route path="my-library" element={<MyLibraryPage />} />
           <Route path="transport" element={<Allowed code="transport.view" page={<FleetPage />} />} />
           <Route path="transport/routes" element={<Allowed code="transport.view" page={<RoutesPage />} />} />
           <Route path="transport/trips" element={<Allowed code={["transport.view", "trip.mark"]} page={<TripsPage />} />} />

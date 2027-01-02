@@ -335,3 +335,7 @@ textarea { font: inherit; color: inherit; background: var(--sheet); border: 1px 
 .apply-sheet { width: min(48rem, 100%); margin: 1.5rem auto; }
 .filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
 @media print { .apply-board, .actions { display: none; } }
+
+.labels { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.label { margin: 0; padding: 0.5rem; border: 1px solid #888; display: grid; justify-items: center; gap: 0.25rem; background: #fff; color: #000; break-inside: avoid; max-width: 100%; }
+.label svg { max-width: 100%; }

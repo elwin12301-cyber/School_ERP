@@ -12,11 +12,10 @@ from uuid import UUID, uuid7
 
 from sqlalchemy import select
 
-from erp.core.errors import invalid
 from erp.core.request_context import Context
 from erp.modules.academics import public as academics
-from erp.modules.fees import charging, ledger, requests
-from erp.modules.fees.models import FeeAmount, FeeEntry, FeeHead, FeeInstalment, FeeRequest
+from erp.modules.fees import charging, ledger, managed, requests
+from erp.modules.fees.models import FeeEntry, FeeInstalment, FeeRequest
 from erp.modules.students import public as students
 
 MANAGED = "transport"
@@ -39,17 +38,7 @@ class Charged:
 
 def use_head(ctx: Context, school_id: UUID, head_id: UUID | None) -> None:
     """From now on this head is charged by transport, and the one before it is not."""
-    heads = list(ctx.db.scalars(select(FeeHead).where(FeeHead.school_id == school_id)))
-    chosen = next((h for h in heads if h.id == head_id), None)
-    if head_id is not None:
-        if chosen is None or chosen.status != "active" or chosen.applies_to != "optional":
-            raise invalid("fee_head_id", "unknown")
-        in_plan = select(FeeAmount.fee_head_id).where(FeeAmount.fee_head_id == head_id).limit(1)
-        if ctx.db.scalar(in_plan):
-            raise invalid("fee_head_id", "in_use")
-    for head in heads:
-        head.managed_by = MANAGED if head is chosen else None
-    ctx.db.flush()
+    managed.use_head(ctx, school_id, head_id, MANAGED)
 
 
 def instalments(ctx: Context, year_id: UUID) -> list[Instalment]:

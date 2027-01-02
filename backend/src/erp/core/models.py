@@ -12,6 +12,7 @@ from erp.modules.exams import models as exams
 from erp.modules.fees import models as fees
 from erp.modules.hr import models as hr
 from erp.modules.identity import models as identity
+from erp.modules.library import models as library
 from erp.modules.organizations import models as organizations
 from erp.modules.payments import models as payments
 from erp.modules.portal import models as portal
@@ -30,6 +31,7 @@ __all__ = [
     "hr",
     "identity",
     "jobs",
+    "library",
     "metadata",
     "organizations",
     "payments",

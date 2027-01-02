@@ -15,7 +15,18 @@ Body = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max
 Said = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 Way = Literal["email", "sms", "whatsapp"]
 PhoneWay = Literal["sms", "whatsapp"]
-Event = Literal["absence", "result", "fee_due", "fee_overdue", "leave", "admission", "missed_bus"]
+Event = Literal[
+    "absence",
+    "result",
+    "fee_due",
+    "fee_overdue",
+    "leave",
+    "admission",
+    "missed_bus",
+    "book_due",
+    "book_overdue",
+    "book_ready",
+]
 Kind = Literal["circular", "alert", "automatic"]
 Status = Literal["draft", "waiting", "sending", "sent", "withdrawn"]
 

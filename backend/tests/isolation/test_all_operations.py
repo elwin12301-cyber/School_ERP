@@ -14,6 +14,7 @@ from erp.modules.communication.models import TABLES as COMM_TABLES
 from erp.modules.exams.models import TABLES as EXAM_TABLES
 from erp.modules.fees.models import TABLES as FEE_TABLES
 from erp.modules.hr.models import TABLES as HR_TABLES
+from erp.modules.library.models import TABLES as LIBRARY_TABLES
 from erp.modules.payments.models import TABLES as PAYMENT_TABLES
 from erp.modules.portal.models import TABLES as PORTAL_TABLES
 from erp.modules.students.models import TABLES as STUDENT_TABLES
@@ -36,6 +37,8 @@ from tests.factories import (
     hr_bodies,
     hr_files,
     hr_ids,
+    library_bodies,
+    library_query,
     onboarding,
     portal_bodies,
     student_bodies,
@@ -67,6 +70,7 @@ LISTS = {
     "listApplySchools",
     "listMyCirculars",
     "listMyTrips",
+    "getMyLibrary",
     "listFamilyCirculars",
     "listMyThreads",
     "listThreadContacts",
@@ -177,6 +181,7 @@ def test_every_operation(app, world, pair):
     record = b.transport(
         b.comm(b.hr(b.admissions(b.portal(b.exams(b.fees(b.attendance(b.student(theirs))))))))
     )
+    b.library(record)
     mine = a.academics()
     own = a.comm(a.admissions(a.portal(a.exams(a.fees(a.student(mine, "Own Child"))))))
     foreign = {
@@ -206,6 +211,7 @@ def test_every_operation(app, world, pair):
         **hr_bodies(own),
         **comm_bodies(own),
         **transport_bodies(own),
+        **library_bodies(own),
         "assignRole": {"role_id": str(a.role("teacher")), "scope_type": "organization"},
     }
     forms = student_files(own) | admission_files() | hr_files() | comm_files() | transport_files()
@@ -284,6 +290,7 @@ def test_every_operation(app, world, pair):
         sent = forms.get(operation) or {"json": json}
         wanted = attendance_query(operation, theirs) or exam_query(operation, record.ids)
         wanted = wanted or transport_query(operation, theirs.year_id)
+        wanted = wanted or library_query(operation, theirs.first)
         real = attacker.browser.request(
             method, path.format(**foreign | hr_ids(path, record)) + wanted, headers=KEY, **sent
         )
@@ -332,6 +339,7 @@ def state(org):
                 *HR_TABLES,
                 *COMM_TABLES,
                 *TRANSPORT_TABLES,
+                *LIBRARY_TABLES,
             )
         }
 
@@ -347,6 +355,7 @@ def test_a_guardian_reaches_only_what_is_made_for_guardians(app, world):
         )
     )
     org.transport(child)
+    org.library(child)
     family = org.guardian(child, link=True)
     ids = {
         **academic_ids(child.setup),
@@ -362,7 +371,7 @@ def test_a_guardian_reaches_only_what_is_made_for_guardians(app, world):
     }
     bodies = {**BODIES, **student_bodies(child), **fee_bodies(child), **portal_bodies(child)}
     bodies |= admission_bodies(child) | hr_bodies(child) | comm_bodies(child)
-    bodies |= transport_bodies(child)
+    bodies |= transport_bodies(child) | library_bodies(child)
     before, checked = state(org), 0
     for path, item in app.openapi()["paths"].items():
         for method, op in item.items():
@@ -389,8 +398,10 @@ def test_a_guardian_reaches_only_own_children(app, world):
     )
     theirs = b.comm(b.portal(b.exams(b.fees(b.student(b.academics())))))
     a.portal(other)
+    a.library(other)
+    b.library(theirs)
     family, before = a.guardian(own), (state(a), state(b))
-    bodies = portal_bodies(own) | comm_bodies(own)
+    bodies = portal_bodies(own) | comm_bodies(own) | library_bodies(own)
     missing = {name: uuid7() for name in theirs.ids}
     checked = 0
     for path, item in app.openapi()["paths"].items():

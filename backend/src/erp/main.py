@@ -56,6 +56,7 @@ from erp.modules.identity import (
     routes_security,
     routes_users,
 )
+from erp.modules.library import api as library_api
 from erp.modules.organizations import routes as organization_routes
 from erp.modules.payments import jobs as payment_jobs  # noqa: F401  sends refunds for fees
 from erp.modules.payments import routes_applicant as payments_applicant
@@ -90,6 +91,9 @@ ROUTERS = (
     transport_planning.router,
     transport_trips.router,
     transport_trips.family_router,
+    library_api.router,
+    library_api.self_router,
+    library_api.family_router,
     routes_login.router,
     routes_google.router,
     routes_account.router,

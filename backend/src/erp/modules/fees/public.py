@@ -13,7 +13,15 @@ from sqlalchemy import select
 from erp.core.errors import not_found
 from erp.core.request_context import Context
 from erp.modules.academics import public as academics
-from erp.modules.fees import accounts, applicants, collecting, ledger, receipt_file, transport
+from erp.modules.fees import (
+    accounts,
+    applicants,
+    collecting,
+    ledger,
+    library,
+    receipt_file,
+    transport,
+)
 from erp.modules.fees.ledger import PROVIDER
 from erp.modules.fees.models import Receipt
 from erp.modules.fees.online import (
@@ -35,6 +43,7 @@ __all__ = [
     "applicants",
     "due_students",
     "enter",
+    "library",
     "open_dues",
     "receipt",
     "receipt_as_file",

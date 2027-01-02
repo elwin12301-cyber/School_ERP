@@ -24,6 +24,7 @@ from erp.modules.fees import models as fe
 from erp.modules.hr import models as hm
 from erp.modules.identity import accounts, cleanup, mail, mfa, passwords, sessions
 from erp.modules.identity.models import Session, TotpCredential, User
+from erp.modules.library import models as lm
 from erp.modules.organizations import public as organizations
 from erp.modules.organizations.models import Campus, School
 from erp.modules.payments import models as pa
@@ -816,6 +817,74 @@ class Org:
         }
         return child
 
+    def staff_record(self, person: Person, campus: int = 0) -> UUID:
+        """A member of staff who signs in, as staff records know them."""
+        place = self.schools[0]
+        with tenant_transaction(self.id) as db:
+            row = hm.Staff(
+                organization_id=self.id, school_id=place.id, campus_id=place.campuses[campus],
+                user_id=person.id, employee_number=f"E-{secrets.token_hex(3)}",
+                full_name="Meena Teacher", search_name="meena teacher", born_on=date(1980, 1, 1),
+                gender="female", phone="98400 00000", teaching=True, designation="Teacher",
+                employment_type="permanent", joined_on=date(2020, 1, 1),
+            )  # fmt: skip
+            db.add(row)
+            db.flush()
+            return row.id
+
+    def library(self, child: Records) -> Records:
+        """The library turned on, with one of everything, and a book with the child."""
+        setup, by = child.setup, child.setup.teacher.id
+        inside = {"organization_id": self.id, "school_id": setup.school_id}
+        placed = {**inside, "campus_id": setup.campus_id}
+        with tenant_transaction(self.id) as db:
+
+            def add(row: Any) -> UUID:
+                db.add(row)
+                db.flush()
+                return getattr(row, "id", None)  # type: ignore[return-value]
+
+            if db.get(lm.Settings, setup.school_id) is None:
+                rule = {"books": 2, "days": 14, "renewals": 1, "fine_per_day": 100}
+                add(lm.Settings(**inside, enabled=True, students=rule, staff=rule))
+            label = secrets.token_hex(4)
+            title = add(
+                lm.Title(
+                    **inside, name="Private book", authors="Private", subject="Private",
+                    language="English", search_text="private book",
+                )
+            )  # fmt: skip
+            copy = add(lm.Copy(**placed, title_id=title, number=f"P{label}", state="on_loan"))
+            loan = add(
+                lm.Loan(
+                    **placed, copy_id=copy, student_id=child.student, lent_on=setup.first,
+                    due_on=setup.first,
+                )
+            )  # fmt: skip
+            reservation = add(
+                lm.Reservation(
+                    **placed, title_id=title, student_id=child.student, asked_on=setup.first
+                )
+            )  # fmt: skip
+            charge = add(lm.Charge(**placed, loan_id=loan, kind="late", amount=100, on=setup.first))
+            check = add(lm.StockCheck(**placed, started_on=setup.first, missing=[]))
+            item = add(
+                lm.Digital(
+                    **inside, name="Private item", subject="Private", file_key="private.pdf",
+                    media_type="application/pdf", staff=True, families=True, confirmed_by=by,
+                )
+            )  # fmt: skip
+        child.ids |= {
+            "title_id": title,
+            "copy_id": copy,
+            "loan_id": loan,
+            "reservation_id": reservation,
+            "charge_id": charge,
+            "check_id": check,
+            "item_id": item,
+        }
+        return child
+
     def hr(self, child: Records) -> Records:
         """Staff turned on, with a person who has a correction waiting and a document."""
         setup, by = child.setup, child.setup.teacher.id
@@ -1599,3 +1668,44 @@ def transport_query(operation: str, year_id: Any) -> str:
 
 def comm_files() -> dict[str, Any]:
     return {"attachCircularFile": {"files": {"file": ("a.pdf", b"%PDF-1.4 invented")}}}
+
+
+def library_bodies(child: Records) -> dict[str, Any]:
+    """A valid request for each operation of the library that takes one."""
+    campus, day = str(child.setup.campus_id), child.setup.first.isoformat()
+    student = str(child.student)
+    title = str(child.ids.get("title_id", uuid7()))
+    rule = {"books": 2, "days": 14, "renewals": 1, "fine_per_day": 100}
+    named = {"name": "x", "authors": "x", "subject": "x", "language": "x", "version": 1}
+    return {
+        "saveLibrarySettings": {"enabled": True, "students": rule, "staff": rule,
+                                "skip_holidays": True, "hold_days": 3, "version": 0},
+        "addLibraryTitle": named,
+        "saveLibraryTitle": named,
+        "addLibraryCopies": {"campus_id": campus, "numbers": ["X1"]},
+        "changeLibraryCopy": {"action": "withdraw", "reason": "taking over", "version": 1},
+        "importLibraryBooks": {"file_name": "a.xlsx", "file_base64": "eA==", "save": True},
+        "getLibraryCard": {"student_id": student},
+        "lendLibraryCopy": {"number": "X1", "student_id": student},
+        "returnLibraryCopy": {"number": "X1"},
+        "renewLibraryLoan": {"version": 1},
+        "correctLibraryLoan": {"due_on": day, "reason": "taking over", "version": 1},
+        "reportLibraryProblem": {"kind": "lost", "amount": 1, "reason": "taking over",
+                                 "version": 1},
+        "actOnLibraryCharge": {"action": "waive", "reason": "taking over", "version": 1},
+        "decideLibraryCharge": {"approve": True, "version": 1},
+        "reserveLibraryTitle": {"title_id": title, "student_id": student},
+        "scanLibraryStock": {"number": "X1"},
+        "closeLibraryStockCheck": {"action": "close", "version": 1},
+        "writeOffLibraryStock": {"approve": True, "version": 1},
+        "addLibraryDigital": {"name": "x", "subject": "x", "link": "https://example.org/x",
+                              "staff": True, "families": False, "may_share": True},
+        "reserveForChild": {"title_id": title},
+    }  # fmt: skip
+
+
+def library_query(operation: str, on: Any) -> str:
+    return {
+        "getLibraryReport": f"?from={on}&to={on}",
+        "findLibraryBorrowers": "?q=Private",
+    }.get(operation, "")

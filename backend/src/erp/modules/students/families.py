@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import date
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from erp.adapters import storage
 from erp.core.errors import not_found
@@ -215,6 +215,54 @@ def riders(ctx: Context, student_ids: Collection[UUID], on: date) -> dict[UUID, 
                     sections[r.section_id].class_id)
         for r in rows
     }  # fmt: skip
+
+
+@dataclass(frozen=True)
+class Reader:
+    """A student as the library knows a borrower."""
+
+    name: str
+    number: str  # admission number
+    campus_id: UUID
+    here: bool  # has a place today or later
+
+
+def readers(
+    ctx: Context,
+    school_id: UUID,
+    on: date,
+    *,
+    ids: Collection[UUID] | None = None,
+    campus_id: UUID | None = None,
+    text: str | None = None,
+) -> dict[UUID, Reader]:
+    """Names and numbers only; the caller checks who may ask."""
+    if ids is not None and not ids:
+        return {}
+    placed = (
+        select(Enrolment.id)
+        .where(Enrolment.admission_id == Admission.id, Enrolment.ends_on >= on)
+        .exists()
+    )
+    query = (
+        select(Student.id, Student.full_name, Admission.number, Admission.campus_id,
+               placed.label("here"))
+        .join(Admission, Admission.student_id == Student.id)
+        .where(Admission.school_id == school_id)
+        .order_by(Admission.joined_on)
+    )  # fmt: skip
+    if ids is not None:
+        query = query.where(Student.id.in_(ids))
+    if campus_id is not None:
+        query = query.where(Admission.campus_id == campus_id)
+    if text is not None:
+        form = rules.search_form(text)
+        query = query.where(
+            placed,
+            Student.search_name.contains(form, autoescape=True)
+            | (func.lower(Admission.number) == text.strip().lower()),
+        ).limit(30)
+    return {r.id: Reader(r.full_name, r.number, r.campus_id, r.here) for r in ctx.db.execute(query)}
 
 
 def names(ctx: Context, student_ids: Collection[UUID]) -> dict[UUID, str]:

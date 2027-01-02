@@ -256,6 +256,20 @@ Add an optional fee head such as "Transport" under Fees, then open "Transport se
 - **No real tracking service is connected**, and there is no live view: only the last place a device reported, for staff.
 - `erp migrate` gives the new permissions to the standard roles. Custom roles do not change.
 
+## Library
+
+Add an optional fee head such as "Library" under Fees, then open "Library setup", turn the library on, choose it and set
+how many books students and staff may take, for how long, and the daily fine.
+
+- Add titles and their copies in the catalogue, or import them from a spreadsheet. Labels with bar codes can be printed.
+  A scanner that types like a keyboard can be used at the desk; none was tried with a real device.
+- The librarian lends and returns at the "Library desk". A returned book that someone reserved is kept aside for them.
+- Students' fines are charged through fees when the chosen fee head and a current year exist; otherwise they stay open.
+  Staff fines are recorded, then marked paid or waived with a second person's approval. Salary is not touched.
+- Parents search, reserve for their own children and see loans. Staff see their own under "My library".
+- Digital items are files or links. **The school confirms that it may share each one.**
+- `erp migrate` gives the new permissions to the standard roles. Custom roles do not change.
+
 ## Platform administrator accounts
 
 These commands need access to the server. Each requires the operator's name and a reason, which are

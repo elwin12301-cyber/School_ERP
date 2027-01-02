@@ -113,5 +113,13 @@
   "already_sent": "This has already been sent and cannot change.",
   "needs_approval": "Someone else must approve this first.",
   "nobody_to_reach": "There is nobody to send this to.",
-  "way_not_set_up": "Set up this way and send a test message first."
+  "way_not_set_up": "Set up this way and send a test message first.",
+  "not_available": "This copy is not free to do that.",
+  "limit_reached": "The borrower is at the limit or has an overdue book. Give a reason to lend anyway.",
+  "no_renewal": "This loan cannot be renewed.",
+  "already_reserved": "This book is already reserved.",
+  "check_open": "A stock check is already open.",
+  "no_fee_head": "Choose the library fee type in the library settings first.",
+  "no_current_year": "The school has no current academic year.",
+  "fine_paid": "This fine is already paid. Refund it from the fees screens."
 }

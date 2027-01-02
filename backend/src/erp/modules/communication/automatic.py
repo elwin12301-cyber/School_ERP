@@ -24,6 +24,7 @@ from erp.modules.communication import schemas as s
 from erp.modules.communication.models import EVENTS, Circular, CircularText, Rule, Settings
 from erp.modules.exams import public as exams
 from erp.modules.fees import public as fees
+from erp.modules.library import public as library
 from erp.modules.portal import public as portal
 from erp.modules.students import public as students
 from erp.modules.transport import public as transport
@@ -31,6 +32,7 @@ from erp.modules.transport import public as transport
 FEES_KIND = "comm_fees"
 DUE_AHEAD = timedelta(days=3)
 MONEY = ("fee_due", "fee_overdue")
+BOOKS = ("book_due", "book_overdue", "book_ready")
 
 
 def _rule(db: Session, school_id: UUID, event: str) -> Rule | None:
@@ -197,6 +199,20 @@ def happened(db: Session, payload: dict[str, Any]) -> None:
                 ctx, school, event, f"{trip}:{student}", about,
                 student=_name(ctx, school, student), on=found_trip.on,
             )  # fmt: skip
+    elif event in BOOKS:
+        source = UUID(payload["reservation_id" if event == "book_ready" else "loan_id"])
+        if found_book := library.notice(ctx, event, source):
+            book: dict[str, Any] = {"ids": [], "source": str(source)}
+            if found_book.student_id:
+                book["ids"] = [str(found_book.student_id)]
+                name = _name(ctx, found_book.school_id, found_book.student_id)
+            else:
+                book["to"] = "staff_member"
+                name = found_book.name
+            _notice(
+                ctx, found_book.school_id, event, f"{source}:{found_book.on}", book,
+                student=name, on=found_book.on,
+            )  # fmt: skip
     elif event == "admission":
         application = UUID(payload["application_id"])
         if news := admissions.applicant_news(ctx, application):
@@ -245,6 +261,8 @@ def _still_so(ctx: Context, row: Circular) -> bool:
         return transport.still_missed(ctx, UUID(about["source"]), UUID(about["ids"][0]))
     if row.event == "leave":
         return attendance.answered(ctx, UUID(about["source"])) is not None
+    if row.event in BOOKS:
+        return library.notice(ctx, row.event, UUID(about["source"])) is not None
     if row.event in MONEY:
         due = date.fromisoformat(about["due"])
         return UUID(about["ids"][0]) in fees.due_students(ctx, row.school_id, due)
@@ -267,6 +285,16 @@ def _people(ctx: Context, row: Circular) -> list[audience.Person] | None:
         ]
     if not _still_so(ctx, row):
         return None
+    if row.audience.get("to") == "staff_member":
+        found_book = library.notice(ctx, str(row.event), UUID(row.audience["source"]))
+        if found_book is None or found_book.user_id is None:
+            return []
+        return [
+            audience.Person(
+                user_id=found_book.user_id, name=found_book.name, email=found_book.email,
+                portal=True,
+            )
+        ]  # fmt: skip
     found = students.family_contacts(
         ctx,
         row.school_id,

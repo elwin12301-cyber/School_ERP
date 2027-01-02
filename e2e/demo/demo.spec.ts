@@ -268,5 +268,22 @@ test("create a demonstration school", async ({ platform, page }) => {
     const trip = await must(page, "POST", "/transport/trips", { route_id: route.id, on: day(0), direction: "morning" });
     await must(page, "PUT", `/transport/trips/${trip.id}/marks`, { student_id: child, mark: "boarded" });
   }
+  // Library: a few books, one lent to the child and one to a classmate, and one e-book link.
+  const lib = `/library/schools/${school.id}`;
+  const libraryFee = await must(page, "POST", `/schools/${school.id}/fee-heads`, { name: "Library fines", applies_to: "optional" });
+  const rule = (books: number, days: number) => ({ books, days, renewals: 1, fine_per_day: 200 });
+  await must(page, "PUT", `${lib}/settings`, { version: 0, enabled: true, fee_head_id: libraryFee.id, students: rule(2, 14), staff: rule(5, 30), skip_holidays: true, hold_days: 3 });
+  const shelf: [string, string, string, string[]][] = [
+    ["Malgudi Days", "R. K. Narayan", "Fiction", ["L1", "L2"]],
+    ["Wings of Fire", "A. P. J. Abdul Kalam", "Biography", ["L3"]],
+    ["Panchatantra Stories", "Vishnu Sharma", "Stories", ["L4", "L5"]],
+  ];
+  for (const [name, authors, subject, numbers] of shelf) {
+    const title = await must(page, "POST", `${lib}/titles`, { name, authors, subject, language: "English", version: 0 });
+    await must(page, "POST", `/library/titles/${title.id}/copies`, { campus_id: campus, numbers });
+  }
+  await must(page, "POST", `/library/campuses/${campus}/loans`, { number: "L1", student_id: child });
+  await must(page, "POST", `/library/campuses/${campus}/loans`, { number: "L3", student_id: children[41] });
+  await must(page, "POST", `${lib}/digital`, { name: "Science reading list", subject: "Science", link: "https://example.org/science", staff: true, families: true, may_share: true });
   console.log(`\nDEMO ${site(slug)}\nADMIN demo.admin\nTEACHER demo.teacher\nACCOUNTANT demo.accountant (authenticator key ${secret})\nPRINCIPAL demo.principal (authenticator key ${principalKey})\nPARENT ${username}\nPASSWORD ${PASSWORD}\n`);
 });

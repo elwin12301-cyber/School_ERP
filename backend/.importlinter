@@ -21,6 +21,7 @@ source_modules =
     erp.modules.admissions
     erp.modules.hr
     erp.modules.transport
+    erp.modules.library
 forbidden_modules =
     erp.modules.access.models
     erp.modules.access.service
@@ -47,6 +48,7 @@ source_modules =
     erp.modules.admissions
     erp.modules.hr
     erp.modules.transport
+    erp.modules.library
 forbidden_modules =
     erp.modules.identity.models
     erp.modules.identity.accounts
@@ -77,6 +79,7 @@ source_modules =
     erp.modules.admissions
     erp.modules.hr
     erp.modules.transport
+    erp.modules.library
 forbidden_modules =
     erp.modules.organizations.models
     erp.modules.organizations.service
@@ -102,6 +105,7 @@ source_modules =
     erp.modules.admissions
     erp.modules.hr
     erp.modules.transport
+    erp.modules.library
 forbidden_modules =
     erp.modules.audit.models
     erp.modules.audit.service
@@ -147,6 +151,7 @@ source_modules =
     erp.modules.admissions
     erp.modules.hr
     erp.modules.transport
+    erp.modules.library
 forbidden_modules =
     erp.modules.academics.catalogue
     erp.modules.academics.class_setup
@@ -188,6 +193,7 @@ source_modules =
     erp.modules.admissions
     erp.modules.hr
     erp.modules.transport
+    erp.modules.library
 forbidden_modules =
     erp.modules.students.admissions
     erp.modules.students.choices
@@ -265,6 +271,7 @@ source_modules =
     erp.modules.admissions
     erp.modules.hr
     erp.modules.transport
+    erp.modules.library
 forbidden_modules =
     erp.modules.attendance.leaves
     erp.modules.attendance.models
@@ -309,6 +316,7 @@ source_modules =
     erp.modules.admissions
     erp.modules.hr
     erp.modules.transport
+    erp.modules.library
 forbidden_modules =
     erp.modules.fees.accounts
     erp.modules.fees.applicants
@@ -339,6 +347,7 @@ source_modules =
     erp.modules.admissions
     erp.modules.hr
     erp.modules.transport
+    erp.modules.library
 forbidden_modules =
     erp.modules.exams.assessments
     erp.modules.exams.calculation
@@ -494,6 +503,7 @@ source_modules =
     erp.modules.admissions
     erp.modules.hr
     erp.modules.transport
+    erp.modules.library
 forbidden_modules =
     erp.modules.communication
 
@@ -563,3 +573,69 @@ forbidden_modules =
     erp.modules.hr.routes_settings
     erp.modules.hr.schemas
     erp.modules.hr.settings
+
+[importlinter:contract:library-reach]
+name = Only communication uses the library, and only its public part
+type = forbidden
+ignored_imports =
+    erp.core.models -> erp.modules.library.models
+allow_indirect_imports = True
+source_modules =
+    erp.core
+    erp.modules.organizations
+    erp.modules.access
+    erp.modules.identity
+    erp.modules.audit
+    erp.modules.platform_admin
+    erp.modules.academics
+    erp.modules.students
+    erp.modules.attendance
+    erp.modules.fees
+    erp.modules.exams
+    erp.modules.portal
+    erp.modules.payments
+    erp.modules.admissions
+    erp.modules.hr
+    erp.modules.transport
+forbidden_modules =
+    erp.modules.library
+
+[importlinter:contract:library-public]
+name = Communication uses only the public part of the library
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    erp.modules.communication
+forbidden_modules =
+    erp.modules.library.models
+    erp.modules.library.reach
+    erp.modules.library.borrowers
+    erp.modules.library.catalogue
+    erp.modules.library.lending
+    erp.modules.library.fines
+    erp.modules.library.digital
+    erp.modules.library.own
+    erp.modules.library.schemas
+    erp.modules.library.api
+
+[importlinter:contract:library-uses]
+name = The library uses only the public parts of fees, attendance and portal
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    erp.modules.library
+forbidden_modules =
+    erp.modules.fees.models
+    erp.modules.fees.ledger
+    erp.modules.fees.transport
+    erp.modules.fees.library
+    erp.modules.fees.managed
+    erp.modules.attendance.models
+    erp.modules.attendance.school_days
+    erp.modules.portal.reach
+    erp.modules.portal.models
+    erp.modules.hr.models
+    erp.modules.hr.records
+    erp.modules.students.models
+    erp.modules.students.visibility
+    erp.modules.students.families

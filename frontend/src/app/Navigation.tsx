@@ -6,6 +6,7 @@ import { api, send } from "../api/client";
 import { Button } from "../components";
 import { useFamily } from "../features/family/data";
 import { useMyStaffRecord } from "../features/hr/data";
+import { useMyLibrary } from "../features/library/MyLibraryPage";
 import { useMyTrips } from "../features/transport/TripsPage";
 import { useAction } from "./actions";
 import { usePermissions } from "./permissions";
@@ -53,6 +54,14 @@ export function Navigation({ children }: { children: ReactNode }) {
       ? [["/transport/trips", t("nav.trips")]]
       : [];
   if (canAnywhere("transport.manage") || canAnywhere("transport.fees")) transport.push(["/transport/setup", t("nav.transportSetup")]);
+  // Staff see their own page once there is something on it.
+  const own = useMyLibrary(employed).data;
+  const borrows = Boolean(own && (own.loans.length || own.charges.length || own.digital.length));
+  const library: [string, string][] = borrows ? [["/my-library", t("nav.myLibrary")]] : [];
+  if (canAnywhere("library.lend") || canAnywhere("library.approve")) library.push(["/library", t("nav.libraryDesk")]);
+  if (canAnywhere("library.view")) library.push(["/library/catalogue", t("nav.libraryCatalogue")], ["/library/reports", t("nav.libraryReports")]);
+  if (canAnywhere("library.manage") || canAnywhere("library.approve")) library.push(["/library/stock", t("nav.libraryStock")]);
+  if (canAnywhere("library.manage")) library.push(["/library/setup", t("nav.librarySetup")]);
   const links: [string, string][] = guardian
     ? [...kids.map((c): [string, string] => [`/family/${c.student_id}`, c.full_name]), ["/news", t("nav.news")]]
     : [
@@ -71,6 +80,7 @@ export function Navigation({ children }: { children: ReactNode }) {
           ? [["/payroll", t("nav.payroll")] as [string, string]]
           : []),
         ...transport,
+        ...library,
         ...LINKS.filter(([, code]) => canAnywhere(code)).map(([path]): [string, string] => [`/${path}`, t(`nav.${path}`)]),
       ];
 
