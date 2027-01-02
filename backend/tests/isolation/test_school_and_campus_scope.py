@@ -3,6 +3,7 @@
 import pytest
 
 from erp.modules.admissions.models import TABLES as ADMISSION_TABLES
+from erp.modules.hr.models import TABLES as HR_TABLES
 from tests.factories import (
     KEY,
     academic_bodies,
@@ -14,6 +15,9 @@ from tests.factories import (
     exam_bodies,
     exam_query,
     fee_bodies,
+    hr_bodies,
+    hr_files,
+    hr_ids,
     portal_bodies,
     student_bodies,
     student_files,
@@ -44,11 +48,11 @@ def test_every_operation_with_an_identifier(app, org):
     other = org.schools[1]
     setup = org.academics(1)
     record, own = (
-        org.admissions(org.portal(org.exams(org.fees(org.attendance(org.student(setup)))))),
+        org.hr(org.admissions(org.portal(org.exams(org.fees(org.attendance(org.student(setup))))))),
         org.academics(0),
     )
     mine = org.admissions(org.portal(org.exams(org.fees(org.student(own, "Own Child")))))
-    forms = student_files(mine) | admission_files()
+    forms = student_files(mine) | admission_files() | hr_files()
     ids = {
         **academic_ids(setup),
         **record.ids,
@@ -69,6 +73,7 @@ def test_every_operation_with_an_identifier(app, org):
         **exam_bodies(mine),
         **portal_bodies(mine),
         **admission_bodies(mine),
+        **hr_bodies(mine),
         "createCampus": {"name": "New"},
         "updateCampus": {"name": "New"},
         "updateSchool": {"name": "New"},
@@ -94,13 +99,16 @@ def test_every_operation_with_an_identifier(app, org):
                 ids["document_id"] = record.ids["applicant_document_id"]
             sent = forms.get(operation) or {"json": bodies.get(operation)}
             wanted = attendance_query(operation, setup) or exam_query(operation, record.ids)
-            answer = actor.browser.request(method, path.format(**ids) + wanted, headers=KEY, **sent)
+            answer = actor.browser.request(
+                method, path.format(**ids | hr_ids(path, record)) + wanted, headers=KEY, **sent
+            )
             assert answer.status_code in (403, 404), (operation, answer.status_code, answer.text)
             checked.append(operation)
     assert len(checked) >= 15
     kept = (
         *ACADEMIC_TABLES, *STUDENT_TABLES, *ATTENDANCE_TABLES, *FEE_TABLES, *EXAM_TABLES,
         *PORTAL_TABLES, *PAYMENT_TABLES, *ADMISSION_TABLES,
+        *HR_TABLES,
     )  # fmt: skip
     assert {t: state(org)[t] for t in kept} == {t: before[t] for t in kept}
     assert target.browser.get("/me").status_code == 200

@@ -20,6 +20,7 @@ from erp.modules.admissions import models as am
 from erp.modules.attendance import models as at
 from erp.modules.exams import models as ex
 from erp.modules.fees import models as fe
+from erp.modules.hr import models as hm
 from erp.modules.identity import accounts, cleanup, mail, mfa, passwords, sessions
 from erp.modules.identity.models import Session, TotpCredential, User
 from erp.modules.organizations import public as organizations
@@ -728,6 +729,89 @@ class Org:
         }
         return child
 
+    def hr(self, child: Records) -> Records:
+        """Staff turned on, with a person who has a correction waiting and a document."""
+        setup, by = child.setup, child.setup.teacher.id
+        inside = {"organization_id": self.id, "school_id": setup.school_id}
+        with tenant_transaction(self.id) as db:
+
+            def add(row: Any) -> UUID:
+                db.add(row)
+                db.flush()
+                return getattr(row, "id", None)  # type: ignore[return-value]
+
+            add(hm.StaffSettings(**inside, enabled=True))
+            staff = add(
+                hm.Staff(
+                    **inside, campus_id=setup.campus_id, user_id=by, employee_number="EMP-9001",
+                    full_name="Private Worker", search_name="private worker",
+                    born_on=date(1980, 1, 1), gender="female", phone="98400 00000", teaching=True,
+                    designation="Teacher", employment_type="permanent", joined_on=date(2020, 1, 1),
+                )
+            )  # fmt: skip
+            theirs = {"organization_id": self.id, "staff_id": staff}
+            correction = add(hm.StaffCorrection(**theirs, text="Private correction"))
+            kind = add(
+                hm.LeaveType(
+                    **inside, name="Private leave", days_per_year=12, carry_over=0, half_days=True,
+                    paid=True, active=True,
+                )
+            )  # fmt: skip
+            leave = add(
+                hm.StaffLeave(
+                    **inside, staff_id=staff, type_id=kind, first_day=setup.first,
+                    last_day=setup.first, half=False, days=100, asked_by=by,
+                )
+            )  # fmt: skip
+            letter = add(
+                hm.Letter(
+                    **inside, staff_id=staff, kind="experience", number="EMP-L0001",
+                    content={}, by=by,
+                )
+            )  # fmt: skip
+            document = add(
+                hm.StaffDocument(
+                    **theirs, kind="other", file_key=f"{self.id}/staff/none.pdf",
+                    media_type="application/pdf", size=1, added_by=by,
+                )
+            )  # fmt: skip
+        with tenant_transaction(self.id) as db:
+            change = hm.StaffDayChange(
+                **inside, id=uuid7(), staff_id=staff, on=setup.first, new="absent",
+                reason="Private reason", asked_by=by,
+            )  # fmt: skip
+            db.add(change)
+            db.flush()
+        with tenant_transaction(self.id) as db:
+            theirs = {"organization_id": self.id, "staff_id": staff}
+            advance = hm.Advance(
+                **theirs, id=uuid7(), amount=1000, monthly=100, given_on=setup.first,
+                reason="Private advance",
+            )  # fmt: skip
+            month = hm.PayrollMonth(
+                **inside, id=uuid7(), month=setup.first.replace(day=1), prepared_by=by
+            )
+            db.add_all([advance, month])
+            db.flush()
+            slip = hm.Slip(
+                **theirs, id=uuid7(), month_id=month.id, days_paid=100, days_unpaid=0,
+                lines=[], gross=100, deductions=0, net=100, employer=0,
+            )  # fmt: skip
+            db.add(slip)
+            db.flush()
+        child.ids |= {
+            "advance_id": advance.id,
+            "month_id": month.id,
+            "slip_id": slip.id,
+            "staff_id": staff,
+            "change_id": change.id,
+            "correction_id": correction,
+            "letter_id": letter,
+            "staff_leave_id": leave,
+            "staff_document_id": document,
+        }
+        return child
+
     def admissions(self, child: Records) -> Records:
         """A round with a young class and a senior class, and an application that used each part."""
         setup, by, now = child.setup, child.setup.teacher.id, clock.now()
@@ -1118,6 +1202,83 @@ def admission_bodies(own: Records) -> dict[str, Any]:
 def admission_files() -> dict[str, Any]:
     pdf = ("file.pdf", b"%PDF-1.4 invented", "application/pdf")
     return {"addApplicantDocument": {"data": {"kind": "photograph"}, "files": {"file": pdf}}}
+
+
+def hr_bodies(own: Records) -> dict[str, Any]:
+    """Valid bodies for every staff operation with an identifier."""
+    return {
+        "saveStaffSettings": {"version": 0, "enabled": True},
+        "addStaff": {
+            "campus_id": str(own.setup.campus_id),
+            "full_name": "Taken Over",
+            "born_on": "1980-01-01",
+            "gender": "male",
+            "phone": "98400 00000",
+            "teaching": False,
+            "designation": "Taken over",
+            "employment_type": "permanent",
+            "joined_on": "2020-01-01",
+        },
+        "updateStaff": {"version": 1, "designation": "Taken over"},
+        "answerCorrection": {"accept": True},
+        "saveLeaving": {"version": 1},
+        "makeLetter": {"kind": "experience"},
+        "saveLeaveType": {
+            "version": 0,
+            "name": "Taken over",
+            "days_per_year": 1,
+            "carry_over": 0,
+            "half_days": False,
+            "paid": True,
+            "active": True,
+        },
+        "adjustBalance": {"type_id": str(uuid7()), "days": 100, "reason": "taking over"},
+        "decideLeave": {"version": 1, "decision": "approve"},
+        "withdrawLeave": {"version": 1},
+        "saveStaffDay": {
+            "entries": [{"staff_id": str(uuid7()), "status": "present", "version": 0}]
+        },
+        "closeStaffMonth": {"confirm_missing": True},
+        "askDayChange": {"on": str(own.setup.first), "status": "absent", "reason": "taking over"},
+        "decideDayChange": {"approve": True},
+        "saveSalaryPart": {
+            "version": 0,
+            "name": "Taken over",
+            "kind": "earning",
+            "wage": True,
+            "active": True,
+        },
+        "addRates": {"kind": "professional_tax", "from_day": "2027-04-01", "values": {"slabs": []}},
+        "setSalary": {"from_day": "2027-01-01", "lines": [{"part_id": str(uuid7()), "amount": 1}]},
+        "saveStaffIdentity": {"version": 0, "pan": "TAKEN0000A"},
+        "addAdvance": {
+            "amount": 1000,
+            "monthly": 100,
+            "given_on": "2027-01-01",
+            "reason": "taking over",
+        },
+        "updateAdvance": {"version": 1, "closed": True, "reason": "taking over"},
+        "preparePayroll": {"month": "2027-01"},
+        "savePayrollInput": {"income_tax": 1},
+        "approvePayroll": {"version": 1},
+        "markPayrollPaid": {"version": 1, "paid_on": "2027-01-01", "method": "cash"},
+    }
+
+
+def hr_ids(path: str, record: Records) -> dict[str, UUID]:
+    """Names of identifiers that staff share with students, for staff operations."""
+    if "/hr/" not in path and "/me/staff" not in path:
+        return {}
+    return {
+        "month": "2027-01",
+        "document_id": record.ids["staff_document_id"],
+        "leave_id": record.ids["staff_leave_id"],
+    }
+
+
+def hr_files() -> dict[str, Any]:
+    pdf = ("file.pdf", b"%PDF-1.4 invented", "application/pdf")
+    return {"addStaffDocument": {"data": {"kind": "other"}, "files": {"file": pdf}}}
 
 
 def portal_bodies(child: Records) -> dict[str, Any]:

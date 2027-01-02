@@ -5,6 +5,7 @@ import { NavLink } from "react-router";
 import { api, send } from "../api/client";
 import { Button } from "../components";
 import { useFamily } from "../features/family/data";
+import { useMyStaffRecord } from "../features/hr/data";
 import { useAction } from "./actions";
 import { usePermissions } from "./permissions";
 import { useMe, useOrganizationContext, useRestartSession } from "./session";
@@ -14,6 +15,7 @@ const LINKS = [
   ["platform-activity", "platform.audit"],
   ["applications", "admission.view"],
   ["applicant-fees", "admission.fee"],
+  ["staff-records", "hr.view"],
   ["students", "student.view"],
   ["attendance", "attendance.view"],
   ["exams", "exam.view"],
@@ -36,9 +38,16 @@ export function Navigation({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const guardian = me.kind === "guardian";
   const kids = useFamily(guardian).data?.children ?? [];
+  const employed = useMyStaffRecord(!guardian).isSuccess;
   const links: [string, string][] = guardian
     ? kids.map((c) => [`/family/${c.student_id}`, c.full_name])
-    : LINKS.filter(([, code]) => canAnywhere(code)).map(([path]) => [`/${path}`, t(`nav.${path}`)]);
+    : [
+        ...(employed ? [["/my-record", t("nav.my-record")] as [string, string]] : []),
+        ...(canAnywhere("payroll.prepare") || canAnywhere("payroll.approve")
+          ? [["/payroll", t("nav.payroll")] as [string, string]]
+          : []),
+        ...LINKS.filter(([, code]) => canAnywhere(code)).map(([path]): [string, string] => [`/${path}`, t(`nav.${path}`)]),
+      ];
 
   return (
     <div className="shell">

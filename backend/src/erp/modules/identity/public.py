@@ -7,7 +7,7 @@ from uuid import UUID
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from erp.modules.identity import passwords, sessions
+from erp.modules.identity import passwords, sessions, user_tokens
 from erp.modules.identity.accounts import active_ids, request_invitation, search_active
 from erp.modules.identity.accounts import create as _create
 from erp.modules.identity.mfa import cipher
@@ -24,6 +24,7 @@ __all__ = [
     "active_ids",
     "cipher",
     "create_user",
+    "end_account",
     "end_sessions",
     "get_users",
     "load_session",
@@ -63,6 +64,28 @@ def get_users(db: Session, ids: Collection[UUID]) -> dict[UUID, UserInfo]:
         .where(User.id.in_(ids))
     )
     return {user.id: user_info(user, confirmed is not None) for user, confirmed in rows}
+
+
+def active_staff(db: Session, ids: Collection[UUID]) -> list[UserInfo]:
+    """The accounts among these that belong to working staff, by name."""
+    found = get_users(db, ids).values()
+    return sorted(
+        (u for u in found if u.kind == "staff" and u.status == "active"),
+        key=lambda u: u.full_name.casefold(),
+    )
+
+
+def end_account(db: Session, user_id: UUID) -> bool:
+    """Stop an account from signing in. False when it was stopped already."""
+    user = db.get_one(User, user_id)
+    if user.status == "inactive":
+        return False
+    user.status = "inactive"
+    db.flush()
+    sessions.end(db, "deactivated", user_id=user_id)
+    for purpose in ("password_reset", "email_verification", "invitation"):
+        user_tokens.revoke(db, user, purpose)
+    return True
 
 
 def end_sessions(db: Session, reason: str, user_id: UUID | None = None) -> int:

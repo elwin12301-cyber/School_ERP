@@ -69,6 +69,15 @@ CUSTOMER_PERMISSIONS = (
     "admission.admit",
     "admission.fee",
     "admission.export",
+    "hr.view",
+    "hr.setup",
+    "hr.manage",
+    "hr.document",
+    "hr.attendance",
+    "hr.leave",
+    "hr.export",
+    "payroll.prepare",
+    "payroll.approve",
 )
 
 STUDENT_PERMISSIONS = tuple(c for c in CUSTOMER_PERMISSIONS if c.startswith("student."))
@@ -79,6 +88,8 @@ EXAM_PERMISSIONS = tuple(
 )
 
 ADMISSION_PERMISSIONS = tuple(c for c in CUSTOMER_PERMISSIONS if c.startswith("admission."))
+
+HR_PERMISSIONS = tuple(c for c in CUSTOMER_PERMISSIONS if c.startswith("hr."))
 
 STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
     ORGANIZATION_ADMINISTRATOR: ("Organization administrator", CUSTOMER_PERMISSIONS),
@@ -107,6 +118,7 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "portal.manage",
             "payment.view",
             *(c for c in ADMISSION_PERMISSIONS if c not in ("admission.decide", "admission.fee")),
+            *HR_PERMISSIONS,
         ),
     ),
     "principal": (
@@ -135,6 +147,10 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "admission.view",
             "admission.result",
             "admission.decide",
+            "hr.view",
+            "hr.attendance",
+            "hr.leave",
+            "payroll.approve",
         ),
     ),
     "teacher": (
@@ -167,6 +183,7 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "fee.export",
             "payment.view",
             "admission.fee",
+            "payroll.prepare",
         ),
     ),
     "transport_staff": ("Transport staff", ("school.view", "academic.view")),

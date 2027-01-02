@@ -98,6 +98,15 @@ UNIQUE_CODES = {
     "uq_fee_entries_charge": "balance_changed",
     "uq_fee_entries_reverses": "already_decided",
     "uq_day_closings_day": "day_closed",
+    "uq_staff_number": "number_used",
+    "uq_staff_account": "already_assigned",
+    "uq_leave_types_name": "name_taken",
+    "uq_salary_parts_name": "name_taken",
+    "uq_letters_number": "number_used",
+    "uq_attendance_months": "month_closed",
+    "uq_payroll_months": "changed",
+    "uq_slips_person": "changed",
+    "uq_leave_entries_grant": "changed",
     "pk_cheque_results": "already_decided",
     **dict.fromkeys(
         (

@@ -12,6 +12,7 @@ A multi-tenant ERP for Indian schools. Eight features are in place:
 | 006 Exams and report cards | Exams and plans of each class, grades, marks, checking and publishing, report cards, corrections, remarks, timetable and result sheets | [Specification](specs/006-exams-report-cards/spec.md), [plan](specs/006-exams-report-cards/plan.md), [API](specs/006-exams-report-cards/contracts/openapi.yaml), [reviews](specs/006-exams-report-cards/reviews/) |
 | 007 Parent portal and online payment | Access for parents by a printed letter, attendance, results, exams, fees and leave on a phone, online payment with Razorpay, refunds and bank transfers | [Specification](specs/007-parent-portal/spec.md), [plan](specs/007-parent-portal/plan.md), [API](specs/007-parent-portal/contracts/openapi.yaml), [reviews](specs/007-parent-portal/reviews/) |
 | 008 Admissions | Enquiries, admission rounds with seats, applications from families without an account or at the office, documents, tests and interviews for higher classes, offers and waiting lists, fees, admission into student records, figures and downloads | [Specification](specs/008-admissions/spec.md), [plan](specs/008-admissions/plan.md), [API](specs/008-admissions/contracts/openapi.yaml), [reviews](specs/008-admissions/reviews/) |
+| 009 Staff and payroll | Staff records and documents, leave, staff attendance, salaries with salary slips and a bank file, the last working day and letters, reports | [Specification](specs/009-staff-hr/spec.md), [plan](specs/009-staff-hr/plan.md), [API](specs/009-staff-hr/contracts/openapi.yaml), [reviews](specs/009-staff-hr/reviews/) |
 
 Every change follows the [constitution](.specify/memory/constitution.md).
 
@@ -52,6 +53,7 @@ use "Onboard a customer". Invitation emails arrive at <http://localhost:8025>.
 | Time exams | `docker compose exec api python -m tests.load.exam_timing` |
 | Time the parent portal | `docker compose exec api python -m tests.load.portal_timing` |
 | Time admissions | `docker compose exec api python -m tests.load.admission_timing` |
+| Time staff and payroll | `docker compose exec api python -m tests.load.hr_timing` |
 | Create a demonstration school | `npm --prefix e2e run demo` (set `DEMO` for another address) |
 | Fill in the login of demonstration schools | set `ERP_DEMO_SLUGS`, `ERP_DEMO_USERNAME` and `ERP_DEMO_PASSWORD` in `.env`, then `docker compose up -d api` |
 | Create a migration | `docker compose exec api alembic revision -m "what changes"` |
@@ -199,6 +201,24 @@ notice and open the round. Families then apply at the school's address followed 
   school sets (12 months unless changed, at most 24). The number, class and dates stay.
 - Fees online use the school's payment account. See "Online payment": **do not take real money yet.**
 - The system sends no messages to families. They see the news when they open their application.
+
+### When updating a system that already has customers
+
+- `erp migrate` gives the new permissions to the standard roles. Custom roles do not change.
+
+## Staff and payroll
+
+Open "Staff records", then "Staff settings", and turn staff records on. Add each person, with their sign-in account if
+they have one. Set the kinds of leave, then record attendance and close each month.
+
+- A staff member sees "My record": their details, leave, attendance and salary slips.
+- Under "Payroll" the accountant sets the parts of a salary, the rates and each salary, and prepares a month. **Another
+  person approves it, and nobody approves a month in which they are paid.** An approved month cannot change.
+- **The system does not know the legal rates.** The school enters the provident fund, state insurance and professional
+  tax rates that its accountant has checked. Income tax is typed in. Compare a month with the present payroll before
+  relying on it.
+- A last working day ends sign-in and roles on the day after. The worker must be running.
+- Recruitment and performance reviews are not included.
 
 ### When updating a system that already has customers
 

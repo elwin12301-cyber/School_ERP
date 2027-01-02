@@ -6,6 +6,7 @@ import type { components as AttendanceComponents, paths as AttendancePaths } fro
 import type { components as ExamComponents, paths as ExamPaths } from "./exams";
 import type { components as FeeComponents, paths as FeePaths } from "./fees";
 import type { components as PortalComponents, paths as PortalPaths } from "./portal";
+import type { components as HrComponents, paths as HrPaths } from "./hr";
 import type { components, paths } from "./schema";
 import type { components as StudentComponents, paths as StudentPaths } from "./students";
 
@@ -22,6 +23,20 @@ export type PlatformOrganization = Schemas["PlatformOrganization"];
 export type AuditEvent = Schemas["AuditEvent"];
 export type SignInContext = Schemas["SignInContext"];
 export type SignInResult = Schemas["SignInResult"];
+type Hr = HrComponents["schemas"];
+export type StaffRecord = Hr["Staff"];
+export type StaffLeave = Hr["Leave"];
+export type StaffDayList = Hr["DayList"];
+export type StaffMonth = Hr["Month"];
+export type SalarySlip = Hr["Slip"];
+export type PayMonth = Hr["PayMonth"];
+export type SalaryPart = Hr["Part"];
+export type StaffNumbers = Hr["Private"];
+export type LeaveType = Hr["LeaveType"];
+export type LeaveBalance = Hr["Balance"];
+export type StaffSettings = Hr["Settings"];
+export type StaffDocument = Hr["Document"];
+export type StaffCorrection = Hr["Correction"];
 type Admissions = AdmissionComponents["schemas"];
 export type AdmissionSettings = Admissions["Settings"];
 export type AdmissionRound = Admissions["Round"];
@@ -152,7 +167,7 @@ export class ApiError extends Error {
   }
 }
 
-export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths & FeePaths & ExamPaths & PortalPaths & AdmissionPaths>({
+export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths & FeePaths & ExamPaths & PortalPaths & AdmissionPaths & HrPaths>({
   baseUrl: `${window.location.origin}/api/v1`,
   fetch: (request) => window.fetch(request),
 });

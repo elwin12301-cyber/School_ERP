@@ -12,6 +12,7 @@ from erp.modules.admissions.models import TABLES as ADMISSION_TABLES
 from erp.modules.attendance.models import TABLES as ATTENDANCE_TABLES
 from erp.modules.exams.models import TABLES as EXAM_TABLES
 from erp.modules.fees.models import TABLES as FEE_TABLES
+from erp.modules.hr.models import TABLES as HR_TABLES
 from erp.modules.payments.models import TABLES as PAYMENT_TABLES
 from erp.modules.portal.models import TABLES as PORTAL_TABLES
 from erp.modules.students.models import TABLES as STUDENT_TABLES
@@ -28,6 +29,9 @@ from tests.factories import (
     exam_bodies,
     exam_query,
     fee_bodies,
+    hr_bodies,
+    hr_files,
+    hr_ids,
     onboarding,
     portal_bodies,
     student_bodies,
@@ -58,6 +62,14 @@ LISTS = {
 # Changes to the caller's own account or organization, with no way to name another one. Tokens and
 # codes from another customer are covered by test_foreign_tokens.
 OWN_ONLY = {
+    "getMyStaffRecord",
+    "askStaffCorrection",
+    "getMyLeave",
+    "askLeave",
+    "getMyBalances",
+    "listMySlips",
+    "countMyLeave",
+    "listMyStaffDocuments",
     "signIn",
     "verifyMfa",
     "signOut",
@@ -146,7 +158,7 @@ def test_every_operation(app, world, pair):
     victim = b.person("teacher", 0, name="Private Victim")
     assignment = victim.browser.get("/me").json()["assignments"][0]["id"]
     theirs = b.academics()
-    record = b.admissions(b.portal(b.exams(b.fees(b.attendance(b.student(theirs))))))
+    record = b.hr(b.admissions(b.portal(b.exams(b.fees(b.attendance(b.student(theirs)))))))
     mine = a.academics()
     own = a.admissions(a.portal(a.exams(a.fees(a.student(mine, "Own Child")))))
     foreign = {
@@ -161,7 +173,7 @@ def test_every_operation(app, world, pair):
         "assignment_id": assignment,
         "session_id": uuid7(),
     }
-    missing = {name: uuid7() for name in foreign} | {"on": theirs.first}
+    missing = {name: uuid7() for name in foreign} | {"on": theirs.first, "month": "2027-01"}
     bodies = {
         **BODIES,
         **academic_bodies(mine, attacker),
@@ -171,9 +183,10 @@ def test_every_operation(app, world, pair):
         **exam_bodies(own),
         **portal_bodies(own),
         **admission_bodies(own),
+        **hr_bodies(own),
         "assignRole": {"role_id": str(a.role("teacher")), "scope_type": "organization"},
     }
-    forms = student_files(own) | admission_files()
+    forms = student_files(own) | admission_files() | hr_files()
     before = state(b)
     report = {}
     for operation, method, path in all_operations(app):
@@ -239,7 +252,7 @@ def test_every_operation(app, world, pair):
         sent = forms.get(operation) or {"json": json}
         wanted = attendance_query(operation, theirs) or exam_query(operation, record.ids)
         real = attacker.browser.request(
-            method, path.format(**foreign) + wanted, headers=KEY, **sent
+            method, path.format(**foreign | hr_ids(path, record)) + wanted, headers=KEY, **sent
         )
         invented = attacker.browser.request(
             method, path.format(**missing) + wanted, headers=KEY, **sent
@@ -282,6 +295,7 @@ def state(org):
                 *PORTAL_TABLES,
                 *PAYMENT_TABLES,
                 *ADMISSION_TABLES,
+                *HR_TABLES,
             )
         }
 
@@ -289,8 +303,10 @@ def state(org):
 def test_a_guardian_reaches_only_what_is_made_for_guardians(app, world):
     """Everything of staff refuses a guardian, also about the guardian's own child (FR-005)."""
     org = world.org()
-    child = org.admissions(
-        org.portal(org.exams(org.fees(org.attendance(org.student(org.academics())))))
+    child = org.hr(
+        org.admissions(
+            org.portal(org.exams(org.fees(org.attendance(org.student(org.academics())))))
+        )
     )
     family = org.guardian(child, link=True)
     ids = {
@@ -304,14 +320,14 @@ def test_a_guardian_reaches_only_what_is_made_for_guardians(app, world):
         "session_id": uuid7(),
     }
     bodies = {**BODIES, **student_bodies(child), **fee_bodies(child), **portal_bodies(child)}
-    bodies |= admission_bodies(child)
+    bodies |= admission_bodies(child) | hr_bodies(child)
     before, checked = state(org), 0
     for path, item in app.openapi()["paths"].items():
         for method, op in item.items():
             if op["x-permission"] in OPEN_ACCESS:
                 continue
-            url = path.removeprefix("/api/v1").format(**ids)
-            files = student_files(child) | admission_files()
+            url = path.removeprefix("/api/v1").format(**ids | hr_ids(path, child))
+            files = student_files(child) | admission_files() | hr_files()
             sent = files.get(op["operationId"]) or {"json": bodies.get(op["operationId"])}
             answer = family.browser.request(method.upper(), url, headers=KEY, **sent)
             assert answer.status_code in (403, 404), (op["operationId"], answer.text)

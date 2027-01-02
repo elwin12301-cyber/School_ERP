@@ -48,7 +48,7 @@ test("a custom role, and removing it, take effect at once", async ({ page, brows
   await page.getByRole("link", { name: "Create role" }).click();
   await page.getByLabel("Role name").fill("Front office");
   await page.getByText("See schools and campuses").click();
-  await page.getByText("See staff").click();
+  await page.getByText("See staff", { exact: true }).click();
   await page.getByRole("button", { name: "Create role" }).click();
   await expect(page.getByRole("link", { name: "Front office" })).toBeVisible();
 
