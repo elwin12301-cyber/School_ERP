@@ -21,7 +21,7 @@ paths:
       operationId: getAdmissionSettings
       summary: Settings of the school
       tags:
-      - Setup
+      - Admission setup
       x-permission: admission.view
       parameters:
       - name: school_id
@@ -43,7 +43,7 @@ paths:
       operationId: saveAdmissionSettings
       summary: Turn admissions on, and their settings
       tags:
-      - Setup
+      - Admission setup
       x-permission: admission.setup
       parameters:
       - name: school_id
@@ -72,7 +72,7 @@ paths:
       operationId: getAdmissionNotice
       summary: Privacy notice for applicants
       tags:
-      - Setup
+      - Admission setup
       x-permission: admission.view
       parameters:
       - name: school_id
@@ -94,7 +94,7 @@ paths:
       operationId: saveAdmissionNotice
       summary: Write a new version
       tags:
-      - Setup
+      - Admission setup
       x-permission: admission.setup
       parameters:
       - name: school_id
@@ -123,7 +123,7 @@ paths:
       operationId: listAdmissionRounds
       summary: Rounds with their classes
       tags:
-      - Setup
+      - Admission setup
       x-permission: admission.view
       parameters:
       - name: school_id
@@ -147,7 +147,7 @@ paths:
       operationId: createAdmissionRound
       summary: Make a round
       tags:
-      - Setup
+      - Admission setup
       x-permission: admission.setup
       parameters:
       - name: school_id
@@ -176,7 +176,7 @@ paths:
       operationId: updateAdmissionRound
       summary: Change, open or close
       tags:
-      - Setup
+      - Admission setup
       x-permission: admission.setup
       parameters:
       - name: round_id
@@ -204,7 +204,7 @@ paths:
       operationId: deleteAdmissionRound
       summary: Only without applications
       tags:
-      - Setup
+      - Admission setup
       x-permission: admission.setup
       parameters:
       - name: round_id
@@ -223,7 +223,7 @@ paths:
       operationId: saveRoundClass
       summary: Add or change a class of a round
       tags:
-      - Setup
+      - Admission setup
       x-permission: admission.setup
       parameters:
       - name: round_id
@@ -252,7 +252,7 @@ paths:
       operationId: removeRoundClass
       summary: Only without applications
       tags:
-      - Setup
+      - Admission setup
       x-permission: admission.setup
       parameters:
       - name: round_class_id

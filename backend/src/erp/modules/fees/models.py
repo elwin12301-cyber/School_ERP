@@ -352,6 +352,8 @@ class FeeEntry(Identified, Tenant, Caused, Base):
     collector_id: Mapped[UUID | None]
     request_id: Mapped[UUID | None]
     reason: Mapped[str | None]
+    # Money that was counted when the child was still an applicant. Not counted a second time.
+    carried: Mapped[bool] = mapped_column(default=False, server_default="false")
 
 
 class FeeAllocation(Identified, Tenant, Caused, Base):
@@ -468,7 +470,57 @@ class DayClosing(Identified, Tenant, Recorded, Base):
     note: Mapped[str | None]
 
 
+class ApplicantMoney(Identified, Tenant, Caused, Base):
+    """A fee that an applicant paid. It is not in any student's account."""
+
+    __tablename__ = "applicant_money"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id", name="uq_applicant_money_id"),
+        UniqueConstraint(
+            "organization_id", "school_id", "position", name="uq_applicant_money_position"
+        ),
+        # The reference to the application is made by the migration: fees do not know the table.
+        tenant_fk("collector_id", "users"),
+        tenant_fk("recorded_by", "users"),
+        Index("ix_applicant_money_application", "organization_id", "application_id"),
+        caused(),
+    )
+    school_id: Mapped[UUID]
+    campus_id: Mapped[UUID]
+    application_id: Mapped[UUID]
+    kind: Mapped[str]
+    amount: Mapped[int] = mapped_column(BigInteger)
+    method: Mapped[str]
+    reference: Mapped[str | None]
+    on: Mapped[date]
+    collector_id: Mapped[UUID | None]
+    position: Mapped[int]
+    number: Mapped[str]
+    content: Mapped[dict[str, Any]]
+
+
+class ApplicantRefund(Identified, Tenant, Versioned, Timestamps, Base):
+    __tablename__ = "applicant_refunds"
+    __table_args__ = (
+        CheckConstraint("decided_by <> asked_by", name="two"),
+        linked(["money_id"], "applicant_money", ["id"], "fk_applicant_refunds_money"),
+        tenant_fk("asked_by", "users"),
+        tenant_fk("decided_by", "users"),
+    )
+    school_id: Mapped[UUID]
+    money_id: Mapped[UUID]
+    amount: Mapped[int] = mapped_column(BigInteger)
+    method: Mapped[str]
+    reason: Mapped[str]
+    status: Mapped[str]
+    asked_by: Mapped[UUID]
+    decided_by: Mapped[UUID | None]
+    decided_on: Mapped[date | None]
+    note: Mapped[str | None]
+
+
 ADD_ONLY = (
+    "applicant_money",
     "fee_entries",
     "fee_allocations",
     "receipts",
@@ -478,6 +530,8 @@ ADD_ONLY = (
     "day_closings",
 )
 TABLES = (
+    "applicant_money",
+    "applicant_refunds",
     "fee_settings",
     "fee_heads",
     "fee_plans",

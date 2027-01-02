@@ -206,6 +206,11 @@ def test_every_operation(app, world, pair):
                 assert answer.status_code == 404, answer.text
             report[operation] = "404, same as missing"
             continue
+        if operation == "getMyReceipt":  # a family's session only, which staff do not have
+            answer = attacker.browser.get(path.format(**foreign))
+            assert answer.status_code == 401, answer.text
+            report[operation] = "refused"
+            continue
         if operation in OWN_ONLY or operation in FOREIGN_TOKENS:
             assert "{" not in path, f"{operation} takes an identifier and needs a real case"
             report[operation] = "no identifier"

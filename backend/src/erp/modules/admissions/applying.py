@@ -25,6 +25,7 @@ from erp.modules.admissions.models import (
     RoundClass,
 )
 from erp.modules.audit.public import Event
+from erp.modules.fees import public as fees
 from erp.modules.organizations import public as organizations
 from erp.modules.students import public as students
 
@@ -258,21 +259,35 @@ def _view(ctx: Context, row: Application) -> dict[str, Any]:
         DocumentRequest.application_id == row.id, DocumentRequest.done_at.is_(None)
     )
     requests = list(ctx.db.scalars(waiting.order_by(DocumentRequest.id)))
-    fees = [
-        {"kind": kind, "name": name, "amount": amount, "paid": 0, "receipt_number": None}
+    paid = {
+        m["kind"]: m
+        for m in fees.applicants.money_of(ctx, [row.id])[row.id]
+        if m["amount"] > m["refunded"]
+    }
+    asked_fees = [
+        {
+            "kind": kind,
+            "name": name,
+            "amount": amount,
+            "paid": paid[kind]["amount"] - paid[kind]["refunded"] if kind in paid else 0,
+            "receipt_number": paid[kind]["receipt_number"] if kind in paid else None,
+        }
         for kind, name, amount in (
             ("application", asked.application_fee_name, asked.application_fee),
             ("admission", asked.admission_fee_name, asked.admission_fee),
         )
-        # The admission fee is asked only of a child who has a place.
-        if amount and (kind == "application" or row.status in ("offered", "accepted"))
+        # The admission fee is asked only of a child who has a place. Nothing of a state's child.
+        if amount
+        and row.source != "state"
+        and (kind == "application" or row.status in ("offered", "accepted"))
     ]
+    unpaid = asked.application_fee_required and "application" not in paid
     return {
         "number": row.number,
         "full_name": row.full_name,
         "school_name": organizations.hierarchy(ctx.db).school_names[row.school_id],
         "class_name": academics.class_names(ctx, row.school_id).get(asked.class_id, ""),
-        "state": _family_state(ctx, row, bool(missing or requests)),
+        "state": _family_state(ctx, row, bool(missing or requests or unpaid)),
         "documents": [
             {"id": d.id, "kind": d.kind, "checked": d.checked_at is not None} for d in documents
         ],
@@ -280,7 +295,7 @@ def _view(ctx: Context, row: Application) -> dict[str, Any]:
         "requests": [{"kind": r.kind, "note": r.note} for r in requests],
         "steps": [],
         "offer_last_day": row.offer_last_day,
-        "fees": fees,
+        "fees": asked_fees,
         "online": False,
     }
 

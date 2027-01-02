@@ -27,6 +27,7 @@ from erp.modules.admissions.models import (
     RoundClass,
 )
 from erp.modules.audit.public import Event
+from erp.modules.fees import public as fees
 from erp.modules.identity import public as identity
 from erp.modules.students import public as students
 
@@ -178,7 +179,7 @@ def out(ctx: Context, row: Application) -> dict[str, Any]:
             }
             for d in decisions
         ],
-        "money": [],
+        "money": fees.applicants.money_of(ctx, [row.id])[row.id],
         "probable_duplicates": _duplicates(ctx, row),
         "student_id": row.student_id,
         "version": row.version,
@@ -239,6 +240,7 @@ def lines(ctx: Context, school_id: UUID, rows: Sequence[Application]) -> list[di
     }
     names = academics.class_names(ctx, school_id)
     kinds, overrides = _kinds(ctx, ids), _overrides(ctx, ids)
+    money = fees.applicants.money_of(ctx, ids)
     items = []
     for row in rows:
         wanted_by = asked[row.round_class_id]
@@ -258,7 +260,11 @@ def lines(ctx: Context, school_id: UUID, rows: Sequence[Application]) -> list[di
                     and not c["override_reason"]
                     for c in found
                 ),
-                "fee_due": wanted_by.application_fee_required,
+                "fee_due": wanted_by.application_fee_required
+                and not any(
+                    m["kind"] == "application" and m["amount"] > m["refunded"]
+                    for m in money[row.id]
+                ),
                 "result": None,
             }
         )

@@ -796,6 +796,20 @@ class Org:
                 )
             )  # fmt: skip
             add(am.ApplicantSession(**mine, token_hash=label.encode(), last_used_at=now))
+            money = add(
+                fe.ApplicantMoney(
+                    **inside, campus_id=setup.campus_id, application_id=application,
+                    kind="application", amount=100, method="cash", on=now.date(),
+                    collector_id=by, recorded_by=by, position=900, number=f"R-{label}",
+                    content={"full_name": "Private Applicant"},
+                )
+            )  # fmt: skip
+            refund = add(
+                fe.ApplicantRefund(
+                    **inside, money_id=money, amount=100, method="cash",
+                    reason="Private reason", status="waiting", asked_by=by,
+                )
+            )  # fmt: skip
             add(am.PublicRequest(**common, kind="application", ip="private", at=now))
         child.ids |= {
             "notice_id": notice,
@@ -809,6 +823,8 @@ class Org:
             "document_request_id": asked,
             "step_id": step,
             "enquiry_id": enquiry,
+            "money_id": money,
+            "refund_id": refund,
         }
         return child
 
@@ -1062,6 +1078,9 @@ def admission_bodies(own: Records) -> dict[str, Any]:
         },
         "holdDraw": {"reason": "taking over"},
         "admitApplicant": {"version": 1, "joined_on": str(setup.first)},
+        "takeApplicantFee": {"kind": "application", "expected": 100, "method": "cash"},
+        "askApplicantRefund": {"amount": 100, "method": "cash", "reason": "taking over"},
+        "decideApplicantRefund": {"version": 1, "approve": True},
         "updateApplication": {"version": 1, "checked": True},
         "overrideCheck": {"check": "age", "reason": "taking over"},
         "requestDocument": {"kind": "photograph"},

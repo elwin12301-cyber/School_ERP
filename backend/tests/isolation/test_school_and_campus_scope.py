@@ -80,7 +80,11 @@ def test_every_operation_with_an_identifier(app, org):
     checked = []
     before = state(org)
     provider = {"receiveProviderMessage", "returnFromProvider"}  # no person, so no place
-    public = {"sendApplication", "sendEnquiry"}  # anyone may, for any school of the customer
+    public = {
+        "sendApplication",
+        "sendEnquiry",
+        "getMyReceipt",
+    }  # not a matter of a staff member's place
     for operation, method, path in all_operations(app):
         if "{" in path and not path.startswith("/platform") and operation not in provider | public:
             if path.startswith("/teacher-assignments"):

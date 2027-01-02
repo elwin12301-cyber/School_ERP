@@ -473,3 +473,57 @@ class AdmitProposal(Output):
 
 class Admitted(Output):
     student_id: UUID
+
+
+class TakeFee(Input):
+    kind: FeeKind
+    expected: Annotated[int, Field(ge=1)]
+    method: Literal["cash", "cheque", "upi", "card_machine", "bank_transfer"]
+    reference: Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] | None = (
+        None
+    )
+
+
+class Receipt(Output):
+    id: UUID
+    number: str
+    content: dict[str, Any]
+
+
+class RefundAsk(Input):
+    amount: Annotated[int, Field(ge=1)]
+    method: Literal["cash", "cheque", "upi", "bank_transfer", "online"]
+    reason: Why
+
+
+class Refund(Output):
+    id: UUID
+    money_id: UUID
+    amount: int
+    status: Literal["waiting", "approved", "refused", "withdrawn"]
+    reason: str
+    asked_by: str
+    may_decide: bool
+    version: int
+
+
+class RefundDecision(Input):
+    version: Annotated[int, Field(ge=1)]
+    approve: bool
+    note: Why | None = None
+
+
+class FeeLine(Output):
+    application_id: UUID
+    number: str
+    full_name: str
+    class_name: str
+    state: State
+    money: list[Money]
+    application_fee: int | None
+    admission_fee: int | None
+
+
+class FeePage(Output):
+    items: list[FeeLine]
+    next_cursor: str | None

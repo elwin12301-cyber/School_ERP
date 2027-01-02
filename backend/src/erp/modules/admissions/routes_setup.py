@@ -6,7 +6,7 @@ from erp.core.request_context import Ctx, allow, secure_router
 from erp.modules.admissions import rounds
 from erp.modules.admissions import schemas as s
 
-router = secure_router("Setup")
+router = secure_router("Admission setup")
 SETTINGS = "/admissions/schools/{school_id}/settings"
 NOTICE = "/admissions/schools/{school_id}/notice"
 ROUNDS = "/admissions/schools/{school_id}/rounds"

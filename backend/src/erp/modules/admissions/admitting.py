@@ -12,6 +12,7 @@ from erp.core.request_context import Context
 from erp.modules.admissions import applications, files
 from erp.modules.admissions import schemas as s
 from erp.modules.admissions.models import ApplicantGuardian, Application
+from erp.modules.fees import public as fees
 from erp.modules.students import public as students
 
 # The names that the files carry in the student's record.
@@ -91,8 +92,10 @@ def admit(ctx: Context, application_id: UUID, body: s.Admit) -> dict[str, UUID]:
         student_id=body.student_id,
         confirm_duplicate=body.confirm_duplicate,
     )
+    # Together with the student, as the database asks, before anything else is read or written.
     row.status, row.closed_at = "admitted", clock.now()
     row.version += 1
     ctx.db.flush()
+    fees.applicants.carry_over(ctx, row.id, row.student_id, row.campus_id)
     applications.record(ctx, "application.admitted", row, status="admitted")
     return {"student_id": row.student_id}

@@ -12,7 +12,7 @@ from erp.core.errors import AppError, conflict, invalid
 from erp.core.request_context import Context
 from erp.modules.academics import public as academics
 from erp.modules.audit.public import Event
-from erp.modules.fees import accounts
+from erp.modules.fees import accounts, applicants
 from erp.modules.fees import schemas as s
 from erp.modules.fees.models import DayClosing, FeeEntry
 
@@ -32,6 +32,7 @@ def _totals(ctx: Context, school_id: UUID, on: date) -> dict[str, Any]:
             row.collector_id == ctx.user.id,
             row.on == on,
             row.kind.in_(("payment", "refund")),
+            row.carried.is_(False),
         )
     ).all()
     undone = set(
@@ -51,6 +52,15 @@ def _totals(ctx: Context, school_id: UUID, on: date) -> dict[str, Any]:
             refunds += r.amount
         if r.method == "cash":
             cash -= r.amount
+    for method, amount in applicants.taken(ctx, school_id, on, ctx.user.id):
+        receipts[method] += 1
+        money[method] += amount
+        if method == "cash":
+            cash += amount
+    for method, amount in applicants.given_back(ctx, school_id, on, ctx.user.id):
+        refunds += amount
+        if method == "cash":
+            cash -= amount
     return {
         "totals": [
             {"method": m, "receipts": receipts[m], "amount": money[m]}

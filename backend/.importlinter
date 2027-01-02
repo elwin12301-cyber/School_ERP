@@ -287,6 +287,7 @@ source_modules =
     erp.modules.admissions
 forbidden_modules =
     erp.modules.fees.accounts
+    erp.modules.fees.applicants
     erp.modules.fees.charging
     erp.modules.fees.closing
     erp.modules.fees.collecting
