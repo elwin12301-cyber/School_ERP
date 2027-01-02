@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 
@@ -178,6 +179,35 @@ export async function readySchool(page: Page) {
     class_id: item.id, campus_id: school.campuses[0].id, sections: [{ name: "A" }],
   });
   return { school, year, item, section, classPath: `/academics/years/${year.id}/classes/${item.id}` };
+}
+
+export async function checkScreen(page: Page, name: string) {
+  await expect(page.getByText("Loading", { exact: true })).toHaveCount(0);
+  await expect(page.locator("h1, [role=dialog]").first()).toBeVisible();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    // React Aria's hidden announcer refers to a finished button for 7 seconds, even one that is gone.
+    const { violations } = await new AxeBuilder({ page })
+      .exclude("[data-live-announcer]")
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    const found = violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => `${n.html} ${n.failureSummary}`).join("; ")}`);
+    expect.soft(found, `${name}, ${colorScheme}`).toEqual([]);
+  }
+  const wide = () =>
+    page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect.soft(await wide(), `${name} scrolls sideways`).toBeLessThanOrEqual(0);
+
+  // Other languages run right to left, or need much longer words. The page is thrown away after.
+  await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const text = walker.currentNode.textContent ?? "";
+      if (/\S/.test(text)) walker.currentNode.textContent = `${text} ${text}`;
+    }
+  });
+  expect.soft(await wide(), `${name} breaks with long right-to-left text`).toBeLessThanOrEqual(0);
 }
 
 export { expect };

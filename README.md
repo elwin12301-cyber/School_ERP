@@ -1,6 +1,6 @@
 # School ERP
 
-A multi-tenant ERP for Indian schools. Seven features are in place:
+A multi-tenant ERP for Indian schools. Eight features are in place:
 
 | Feature | What it offers | Documents |
 |---|---|---|
@@ -11,6 +11,7 @@ A multi-tenant ERP for Indian schools. Seven features are in place:
 | 005 Fees | Fee plans, charging, collecting with receipts, overdue fees, concessions, corrections, closing the day and reports | [Specification](specs/005-fees/spec.md), [plan](specs/005-fees/plan.md), [API](specs/005-fees/contracts/openapi.yaml), [reviews](specs/005-fees/reviews/) |
 | 006 Exams and report cards | Exams and plans of each class, grades, marks, checking and publishing, report cards, corrections, remarks, timetable and result sheets | [Specification](specs/006-exams-report-cards/spec.md), [plan](specs/006-exams-report-cards/plan.md), [API](specs/006-exams-report-cards/contracts/openapi.yaml), [reviews](specs/006-exams-report-cards/reviews/) |
 | 007 Parent portal and online payment | Access for parents by a printed letter, attendance, results, exams, fees and leave on a phone, online payment with Razorpay, refunds and bank transfers | [Specification](specs/007-parent-portal/spec.md), [plan](specs/007-parent-portal/plan.md), [API](specs/007-parent-portal/contracts/openapi.yaml), [reviews](specs/007-parent-portal/reviews/) |
+| 008 Admissions | Enquiries, admission rounds with seats, applications from families without an account or at the office, documents, tests and interviews for higher classes, offers and waiting lists, fees, admission into student records, figures and downloads | [Specification](specs/008-admissions/spec.md), [plan](specs/008-admissions/plan.md), [API](specs/008-admissions/contracts/openapi.yaml), [reviews](specs/008-admissions/reviews/) |
 
 Every change follows the [constitution](.specify/memory/constitution.md).
 
@@ -50,6 +51,7 @@ use "Onboard a customer". Invitation emails arrive at <http://localhost:8025>.
 | Time fees | `docker compose exec api python -m tests.load.fee_timing` |
 | Time exams | `docker compose exec api python -m tests.load.exam_timing` |
 | Time the parent portal | `docker compose exec api python -m tests.load.portal_timing` |
+| Time admissions | `docker compose exec api python -m tests.load.admission_timing` |
 | Create a demonstration school | `npm --prefix e2e run demo` (set `DEMO` for another address) |
 | Fill in the login of demonstration schools | set `ERP_DEMO_SLUGS`, `ERP_DEMO_USERNAME` and `ERP_DEMO_PASSWORD` in `.env`, then `docker compose up -d api` |
 | Create a migration | `docker compose exec api alembic revision -m "what changes"` |
@@ -176,6 +178,27 @@ on Razorpay's page. Then turn on "Families can pay online".
 - Money paid online goes back only through Razorpay, after a second person has approved it.
 - Every night the transfers to the bank are compared with the accounts. Look at "Differences" each morning.
 - On a development system, "Invented provider" plays through payments without any money. Production does not offer it.
+
+### When updating a system that already has customers
+
+- `erp migrate` gives the new permissions to the standard roles. Custom roles do not change.
+
+## Admissions
+
+Open "Admissions", then "Admission setup". Turn admissions on, add a round with its classes and seats, write the privacy
+notice and open the round. Families then apply at the school's address followed by `/admissions`.
+
+- A family needs no account. It gets an application number and a secret code. The office can give a new code.
+- **Classes 1 to 8 have no test or interview**, and no school can turn one on.
+- The system checks age, previous class and documents, and only shows the result. A person decides. Who may be offered
+  a place can be drawn by lot.
+- A person with the right to admit turns an accepted applicant into a student, without typing again.
+- "Admission figures" shows seats and applications by class, and where families came from. A download asks the person
+  to confirm who they are.
+- Details and files of applicants who were not admitted, and of closed enquiries, are deleted after the period the
+  school sets (12 months unless changed, at most 24). The number, class and dates stay.
+- Fees online use the school's payment account. See "Online payment": **do not take real money yet.**
+- The system sends no messages to families. They see the news when they open their application.
 
 ### When updating a system that already has customers
 

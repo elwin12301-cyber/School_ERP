@@ -98,7 +98,7 @@ function State({ payment, child }: { payment: FamilyPayment; child: FamilyChild 
 type LeaveProps = { checkout: NonNullable<FamilyPayment["checkout"]>; amount: string; back: ReactNode };
 
 /** Sends the browser to the provider's own page, at once if the guardian has just chosen to pay. */
-function Leave({ checkout, amount, back }: LeaveProps) {
+export function Leave({ checkout, amount, back }: LeaveProps) {
   const { t } = useTranslation();
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {

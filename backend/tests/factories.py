@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any
 from uuid import UUID, uuid7
+from zoneinfo import ZoneInfo
 
 import pyotp
 from fastapi.testclient import TestClient
@@ -15,6 +16,7 @@ from erp.core.tenancy import set_organization, tenant_transaction
 from erp.modules.academics import models as a
 from erp.modules.access import public as access
 from erp.modules.access.models import Role, RolePermission
+from erp.modules.admissions import models as am
 from erp.modules.attendance import models as at
 from erp.modules.exams import models as ex
 from erp.modules.fees import models as fe
@@ -27,6 +29,7 @@ from erp.modules.portal import models as po
 from erp.modules.students import import_jobs
 from erp.modules.students import models as st
 
+INDIA = ZoneInfo("Asia/Kolkata")  # the date of the invented schools
 PASSWORD = "Correct-Horse-7-Battery"
 NEW_PASSWORD = "Different-Horse-8-Battery"
 _hash = passwords.hasher.hash(PASSWORD)
@@ -725,6 +728,106 @@ class Org:
         }
         return child
 
+    def admissions(self, child: Records) -> Records:
+        """A round with a young class and a senior class, and an application that used each part."""
+        setup, by, now = child.setup, child.setup.teacher.id, clock.now()
+        common = {"organization_id": self.id}
+        inside = {**common, "school_id": setup.school_id}
+        label = secrets.token_hex(6)
+        with tenant_transaction(self.id) as db:
+
+            def add(row: Any) -> UUID:
+                db.add(row)
+                db.flush()
+                return getattr(row, "id", None)  # type: ignore[return-value]
+
+            add(am.AdmissionSettings(**inside, enabled=True, enquiry_form=True))
+            notice = add(
+                am.AdmissionNotice(**inside, number=1, text="Private notice", written_by=by)
+            )
+            round_ = add(
+                am.AdmissionRound(
+                    **inside, campus_id=setup.campus_id, year_id=setup.year_id,
+                    name=f"Round {label}", opens_on=setup.first, closes_on=setup.last,
+                    status="open",
+                )
+            )  # fmt: skip
+            board = setup.board_id
+            senior = add(a.SchoolClass(**inside, board_id=board, name=f"XI {label}", position=11))
+            classes = {**inside, "round_id": round_, "seats": 2, "young_confirmed_by": by}
+            young = add(am.RoundClass(**classes, class_id=setup.class_id, young=True))
+            old = add(am.RoundClass(**classes, class_id=senior, young=False, steps_on=True))
+            application = add(
+                am.Application(
+                    **inside, campus_id=setup.campus_id, round_class_id=old,
+                    number=f"ADM-{label}", full_name="Private Applicant",
+                    search_name="private applicant", born_on=setup.first, gender="female",
+                    notice_id=notice, consented_at=now, source="family",
+                )
+            )  # fmt: skip
+            mine = {**common, "application_id": application}
+            guardian = add(
+                am.ApplicantGuardian(
+                    **mine, position=0, full_name="Private Parent", relationship="mother",
+                    phone="+919876500000", is_main=True,
+                )
+            )  # fmt: skip
+            document = add(
+                am.ApplicantDocument(
+                    **mine, kind="birth_certificate", file_key="private", size=1,
+                    media_type="application/pdf",
+                )
+            )  # fmt: skip
+            asked = add(am.DocumentRequest(**mine, kind="address_proof", asked_by=by))
+            add(am.CheckOverride(**mine, check_name="age", reason="Private reason", by=by))
+            add(am.Decision(**mine, kind="waiting", position=1, by=by))
+            add(am.Draw(**common, round_class_id=young, participants=[f"ADM-{label}"], by=by))
+            step = add(
+                am.SelectionStep(
+                    **common, round_class_id=old, kind="interview", on=setup.first,
+                    starts_at="10:00", place="Office", places=5,
+                )
+            )  # fmt: skip
+            add(am.StepPlace(**mine, step_id=step))
+            enquiry = add(
+                am.Enquiry(
+                    **inside, contact_name="Private Caller", phone="+919876500001",
+                    source="phone",
+                )
+            )  # fmt: skip
+            add(am.ApplicantSession(**mine, token_hash=label.encode(), last_used_at=now))
+            money = add(
+                fe.ApplicantMoney(
+                    **inside, campus_id=setup.campus_id, application_id=application,
+                    kind="application", amount=100, method="cash", on=now.date(),
+                    collector_id=by, recorded_by=by, position=900, number=f"R-{label}",
+                    content={"full_name": "Private Applicant"},
+                )
+            )  # fmt: skip
+            refund = add(
+                fe.ApplicantRefund(
+                    **inside, money_id=money, amount=100, method="cash",
+                    reason="Private reason", status="waiting", asked_by=by,
+                )
+            )  # fmt: skip
+            add(am.PublicRequest(**common, kind="application", ip="private", at=now))
+        child.ids |= {
+            "notice_id": notice,
+            "round_id": round_,
+            "young_class_id": young,
+            "senior_class_id": old,
+            "round_class_id": old,
+            "application_id": application,
+            "applicant_guardian_id": guardian,
+            "applicant_document_id": document,
+            "document_request_id": asked,
+            "step_id": step,
+            "enquiry_id": enquiry,
+            "money_id": money,
+            "refund_id": refund,
+        }
+        return child
+
     def events(self, action: str | None = None) -> list[Any]:
         with tenant_transaction(self.id) as db:
             rows = db.execute(text("SELECT * FROM audit_events ORDER BY occurred_at, id")).all()
@@ -915,7 +1018,11 @@ def attendance_bodies(own: Records) -> dict[str, Any]:
 
 def fee_bodies(own: Records) -> dict[str, Any]:
     """A valid body for every fee operation that takes one, using the caller's own items."""
-    v, today, year = {"version": 1}, str(clock.now().date()), str(own.setup.year_id)
+    v, today, year = (
+        {"version": 1},
+        str(clock.now().astimezone(INDIA).date()),
+        str(own.setup.year_id),
+    )
     head = {"fee_head_id": str(own.fee_head)}
     single = {**head, "year_id": year, "amount": 100, "due_on": today, "reason": "taking over"}
     student = {"student_id": str(own.student), "amount": 100, "balance_seen": 73_400}
@@ -940,6 +1047,77 @@ def fee_bodies(own: Records) -> dict[str, Any]:
         "addFollowUp": {"result": "reached"},
         "closeOwnFeeDay": {"on": today, "counted_cash": 0, "expected_cash": 0},
     }
+
+
+def admission_bodies(own: Records) -> dict[str, Any]:
+    """Valid bodies for every admission operation with an identifier."""
+    setup = own.setup
+    dates = {"opens_on": str(setup.first), "closes_on": str(setup.last)}
+    application = {
+        "round_class_id": str(own.ids["senior_class_id"]),
+        "full_name": "Taken Over",
+        "born_on": str(setup.first - timedelta(days=5000)),
+        "gender": "female",
+        "guardians": [{"name": "X", "relationship": "father", "phone": "9876500000"}],
+        "notice_number": 1,
+    }
+    return {
+        "sendApplication": {**application, "is_parent": True},
+        "enterApplication": {**application, "source": "office"},
+        "decideApplications": {
+            "application_ids": [str(own.ids["application_id"])],
+            "kind": "offer",
+            "last_day": str(setup.last),
+            "reason": "taking over",
+        },
+        "recordOfferAnswer": {"accept": True},
+        "answerOffer": {"accept": True},
+        "orderWaitingList": {
+            "application_ids": [str(own.ids["application_id"])],
+            "reason": "taking over",
+        },
+        "holdDraw": {"reason": "taking over"},
+        "addEnquiry": {"contact_name": "X", "phone": "9876500000", "source": "phone"},
+        "sendEnquiry": {"contact_name": "X", "phone": "9876500000", "notice_number": 1},
+        "updateEnquiry": {"version": 1, "status": "closed", "reason": "taking over"},
+        "saveStep": {
+            "version": 0,
+            "kind": "test",
+            "on": str(setup.first),
+            "starts_at": "10:00",
+            "place": "Hall",
+            "places": 1,
+        },
+        "givePlaces": {"application_ids": [str(own.ids["application_id"])]},
+        "saveResult": {"version": 1, "absent": True},
+        "admitApplicant": {"version": 1, "joined_on": str(setup.first)},
+        "takeApplicantFee": {"kind": "application", "expected": 100, "method": "cash"},
+        "askApplicantRefund": {"amount": 100, "method": "cash", "reason": "taking over"},
+        "decideApplicantRefund": {"version": 1, "approve": True},
+        "updateApplication": {"version": 1, "checked": True},
+        "overrideCheck": {"check": "age", "reason": "taking over"},
+        "requestDocument": {"kind": "photograph"},
+        "saveAdmissionSettings": {"version": 1, "offer_days": 3},
+        "saveAdmissionNotice": {"number": 1, "text": "Taken over by somebody else."},
+        "createAdmissionRound": {
+            "campus_id": str(setup.campus_id),
+            "year_id": str(setup.year_id),
+            "name": "Taken over",
+            **dates,
+        },
+        "updateAdmissionRound": {"version": 1, "name": "Taken over"},
+        "saveRoundClass": {
+            "version": 0,
+            "class_id": str(setup.class_id),
+            "seats": 1,
+            "young": False,
+        },
+    }
+
+
+def admission_files() -> dict[str, Any]:
+    pdf = ("file.pdf", b"%PDF-1.4 invented", "application/pdf")
+    return {"addApplicantDocument": {"data": {"kind": "photograph"}, "files": {"file": pdf}}}
 
 
 def portal_bodies(child: Records) -> dict[str, Any]:
@@ -1074,6 +1252,8 @@ __all__ = [
     "World",
     "academic_bodies",
     "academic_ids",
+    "admission_bodies",
+    "admission_files",
     "attendance_bodies",
     "attendance_query",
     "code",

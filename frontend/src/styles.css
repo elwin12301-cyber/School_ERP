@@ -329,3 +329,9 @@ textarea { font: inherit; color: inherit; background: var(--sheet); border: 1px 
   .modal { animation: open 0.15s ease-out; }
   @keyframes open { from { transform: translateY(0.75rem); opacity: 0; } }
 }
+.prewrap { white-space: pre-wrap; }
+.round { display: grid; gap: 0.5rem; }
+.apply-board { background: var(--board); color: var(--chalk); padding: 1.25rem 1.5rem; }
+.apply-sheet { width: min(48rem, 100%); margin: 1.5rem auto; }
+.filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+@media print { .apply-board, .actions { display: none; } }

@@ -1,6 +1,7 @@
 """Collections of a period (Story 7). Every total comes from the entries themselves."""
 
 from collections import defaultdict
+from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
 from uuid import UUID
@@ -11,7 +12,7 @@ from erp.adapters import spreadsheet
 from erp.core.errors import invalid
 from erp.core.request_context import Context
 from erp.modules.audit.public import Event
-from erp.modules.fees import accounts
+from erp.modules.fees import accounts, applicants
 from erp.modules.fees.models import FeeEntry, Receipt
 from erp.modules.identity import public as identity
 
@@ -43,10 +44,63 @@ def _payments(
             row.kind == "payment",
             row.on.between(first, last),
             row.campus_id.in_(campuses),
+            row.carried.is_(False),
         )
         .order_by(Receipt.position)
     ).all()
     return [(entry, receipt) for entry, receipt in rows]
+
+
+@dataclass(frozen=True)
+class Paid:
+    """One receipt of the period, of a student or of an applicant."""
+
+    id: UUID
+    position: int
+    number: str
+    on: date
+    method: str
+    reference: str | None
+    amount: int
+    content: dict[str, Any]
+    recorded_by: UUID | None
+    late_left_out: int
+
+
+def _receipts(
+    ctx: Context, school_id: UUID, first: date, last: date, campuses: list[UUID]
+) -> list[Paid]:
+    found = [
+        Paid(
+            r.id,
+            r.position,
+            r.number,
+            e.on,
+            str(e.method),
+            e.reference,
+            -e.amount,
+            r.content,
+            r.recorded_by,
+            r.late_left_out,
+        )
+        for e, r in _payments(ctx, school_id, first, last, campuses)
+    ]
+    found += [
+        Paid(
+            m.id,
+            m.position,
+            m.number,
+            m.on,
+            m.method,
+            m.reference,
+            m.amount,
+            m.content,
+            m.recorded_by,
+            0,
+        )
+        for m in applicants.in_period(ctx, school_id, first, last, campuses)
+    ]
+    return sorted(found, key=lambda p: p.position)
 
 
 def _sum(ctx: Context, school_id: UUID, first: date, last: date, campuses: list[UUID], *conditions: Any) -> int:  # fmt: skip  # noqa: E501
@@ -64,14 +118,15 @@ def view(
     ctx: Context, school_id: UUID, from_: date, to: date, group: str, campus_id: UUID | None = None
 ) -> Any:
     campuses = _check(ctx, school_id, from_, to, campus_id, "fee.view")
-    rows = _payments(ctx, school_id, from_, to, campuses)
+    rows = _receipts(ctx, school_id, from_, to, campuses)
     period = (ctx, school_id, from_, to, campuses)
     paid = select(FeeEntry.id).where(FeeEntry.kind == "payment")
     conceded = select(FeeEntry.id).where(FeeEntry.kind == "concession")
     reversal = FeeEntry.kind == "reversal"
-    collected = -sum(e.amount for e, _ in rows)
+    collected = sum(p.amount for p in rows)
     returned = _sum(*period, FeeEntry.kind == "refund")
     returned += _sum(*period, reversal, FeeEntry.reverses_id.in_(paid))
+    returned += applicants.returned(ctx, school_id, from_, to, campuses)
     concessions = -_sum(*period, FeeEntry.kind == "concession")
     concessions -= _sum(*period, reversal, FeeEntry.reverses_id.in_(conceded))
     return {
@@ -82,41 +137,39 @@ def view(
         "collected": collected,
         "returned": returned,
         "concessions": concessions,
-        "late_fees_left_out": sum(r.late_left_out for _, r in rows),
+        "late_fees_left_out": sum(p.late_left_out for p in rows),
         "net": collected - returned,
     }
 
 
-def _grouped(
-    ctx: Context, group: str, rows: list[tuple[FeeEntry, Receipt]]
-) -> list[dict[str, Any]]:
+def _grouped(ctx: Context, group: str, rows: list[Paid]) -> list[dict[str, Any]]:
     """What was collected, with the number of receipts. The rows always add up to the total."""
     amounts: dict[str, int] = defaultdict(int)
     receipts: dict[str, set[UUID]] = defaultdict(set)
 
-    def add(label: str, receipt: Receipt, amount: int) -> None:
+    def add(label: str, paid: Paid, amount: int) -> None:
         amounts[label] += amount
-        receipts[label].add(receipt.id)
+        receipts[label].add(paid.id)
 
     names = {}
     if group == "collector":
-        found = identity.get_users(ctx.db, {r.recorded_by for _, r in rows if r.recorded_by})
+        found = identity.get_users(ctx.db, {p.recorded_by for p in rows if p.recorded_by})
         names = {i: u.full_name for i, u in found.items()}
-    for entry, receipt in rows:
-        content = receipt.content
+    for paid in rows:
+        content = paid.content
         if group == "fee_head":
             for line in content["lines"]:
-                add(line["fee_head"], receipt, line["amount"])
+                add(line["fee_head"], paid, line["amount"])
             if content["advance"]:
-                add("Advance", receipt, content["advance"])
+                add("Advance", paid, content["advance"])
             continue
         label = {
-            "day": str(entry.on),
-            "method": str(entry.method),
+            "day": str(paid.on),
+            "method": paid.method,
             "class": content["class_name"] or "-",
-            "collector": names.get(receipt.recorded_by, "") if receipt.recorded_by else "Online",
+            "collector": names.get(paid.recorded_by, "") if paid.recorded_by else "Online",
         }[group]
-        add(label, receipt, -entry.amount)
+        add(label, paid, paid.amount)
     return [
         {"label": label, "receipts": len(receipts[label]), "amount": amounts[label]}
         for label in sorted(amounts)
@@ -128,28 +181,30 @@ def download(
 ) -> bytes:
     campuses = _check(ctx, school_id, from_, to, campus_id, "fee.export")
     ctx.require_confirmation()
-    rows = _payments(ctx, school_id, from_, to, campuses)
-    undone = set(
+    rows = _receipts(ctx, school_id, from_, to, campuses)
+    entries = _payments(ctx, school_id, from_, to, campuses)
+    cancelled = set(
         ctx.db.scalars(
-            select(FeeEntry.reverses_id).where(FeeEntry.reverses_id.in_([e.id for e, _ in rows]))
+            select(FeeEntry.reverses_id).where(FeeEntry.reverses_id.in_([e.id for e, _ in entries]))
         )
     )
+    undone = {receipt.id for entry, receipt in entries if entry.id in cancelled}
     table = [
         [
-            r.number,
-            e.on,
-            r.content["full_name"],
-            r.content["admission_number"],
-            r.content["class_name"],
-            r.content["section_name"],
-            e.method,
-            e.reference,
-            -e.amount / 100,
-            ", ".join(line["fee_head"] for line in r.content["lines"]),
-            r.content["collected_by"],
-            "Cancelled" if e.id in undone else None,
+            p.number,
+            p.on,
+            p.content["full_name"],
+            p.content["admission_number"],
+            p.content["class_name"],
+            p.content["section_name"],
+            p.method,
+            p.reference,
+            p.amount / 100,
+            ", ".join(line["fee_head"] for line in p.content["lines"]),
+            p.content["collected_by"],
+            "Cancelled" if p.id in undone else None,
         ]
-        for e, r in rows
+        for p in rows
     ]
     headings = ["Receipt", "Date", "Name", "Admission number", "Class", "Section", "Method"]
     headings += ["Reference", "Amount", "For", "Collected by", "Status"]

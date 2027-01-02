@@ -65,7 +65,7 @@ def start(
         started_at=clock.now(),
         expires_at=clock.now() + ENDS,
     )
-    attempt.order_id = _order(ctx, account, attempt)
+    attempt.order_id = order(ctx, account, attempt)
     attempt.next_check_at = schedule.following(attempt.started_at)
     ctx.db.add(attempt)
     ctx.db.flush()
@@ -100,7 +100,7 @@ def _spread(dues: list[tuple[UUID, int]], amount: int) -> list[tuple[UUID, int]]
     return result
 
 
-def _order(ctx: Context, account: PaymentAccount, attempt: PaymentAttempt) -> str:
+def order(ctx: Context, account: PaymentAccount, attempt: PaymentAttempt) -> str:
     provider, keys = common.provider_of(account), common.keys_of(account)
     try:
         return provider.start_order(keys, attempt.amount, attempt.id.hex)
@@ -177,11 +177,11 @@ def _described(ctx: Context, attempt: PaymentAttempt, *, payable: bool) -> dict[
         "status": attempt.status,
         "started_at": attempt.started_at,
         "receipt_id": receipts[entry][0] if entry in receipts else None,
-        "checkout": _checkout(ctx, attempt) if payable else None,
+        "checkout": checkout(ctx, attempt) if payable else None,
     }
 
 
-def _checkout(ctx: Context, attempt: PaymentAttempt) -> dict[str, Any]:
+def checkout(ctx: Context, attempt: PaymentAttempt) -> dict[str, Any]:
     account = ctx.db.get_one(PaymentAccount, attempt.account_id)
     own = get_settings().organization_url(ctx.organization.slug)
     form = common.provider_of(account).checkout(
@@ -196,6 +196,8 @@ def _checkout(ctx: Context, attempt: PaymentAttempt) -> dict[str, Any]:
 
 
 def page_of(attempt: PaymentAttempt) -> str:
+    if attempt.application_id:
+        return f"/admissions/pay/{attempt.id}"
     return f"/family/pay/{attempt.student_id}/{attempt.id}"
 
 

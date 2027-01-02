@@ -7,6 +7,7 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import or_, select
+from sqlalchemy.orm import Session
 
 from erp.core.errors import conflict, not_found
 from erp.core.request_context import Context
@@ -41,6 +42,7 @@ __all__ = [
     "change_section",
     "change_year",
     "class_ids",
+    "class_names",
     "class_subjects",
     "class_teachers",
     "classes_of",
@@ -158,6 +160,14 @@ def find_year(ctx: Context, year_id: UUID) -> YearInfo:
 def years_of(ctx: Context, school_id: UUID) -> list[YearInfo]:
     query = select(AcademicYear).where(AcademicYear.school_id == school_id)
     return [_year(y) for y in ctx.db.scalars(query.order_by(AcademicYear.starts_on))]
+
+
+def years_ended(db: Session, school_id: UUID, before: date) -> set[UUID]:
+    """Academic years of a school that were over before a day."""
+    query = select(AcademicYear.id).where(
+        AcademicYear.school_id == school_id, AcademicYear.ends_on < before
+    )
+    return set(db.scalars(query))
 
 
 def _query() -> Any:
@@ -364,6 +374,13 @@ def classes_of(ctx: Context, year: YearInfo) -> list[tuple[UUID, str]]:
 
 def class_ids(ctx: Context, school_id: UUID) -> set[UUID]:
     return set(ctx.db.scalars(select(SchoolClass.id).where(SchoolClass.school_id == school_id)))
+
+
+def class_names(ctx: Context, school_id: UUID, *, active: bool = False) -> dict[UUID, str]:
+    query = select(SchoolClass.id, SchoolClass.name).where(SchoolClass.school_id == school_id)
+    if active:
+        query = query.where(SchoolClass.status == "active")
+    return {id_: name for id_, name in ctx.db.execute(query.order_by(SchoolClass.position))}
 
 
 def combinations_with(ctx: Context, class_subject_id: UUID) -> set[UUID]:

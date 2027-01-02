@@ -93,6 +93,8 @@ def begin(ctx: Context, user: User, method: str) -> None:
     if not ctx.steps:
         advance(ctx)
     jobs.enqueue(ctx.db, "cleanup", {}, key=f"cleanup:{clock.now().date()}")
+    # Nightly from then on; named here so that identity does not depend on admissions.
+    jobs.enqueue(ctx.db, "admission_cleanup", {}, key=f"admission_cleanup:{clock.now().date()}")
 
 
 def advance(ctx: Context, *, mfa_verified: bool = False) -> None:

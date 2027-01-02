@@ -180,21 +180,27 @@ def _late_fees(
     return result, left_out
 
 
-def _receipt(
-    ctx: Context, account: Account, money: FeeEntry, batch: UUID, content: dict[str, Any]
-) -> Receipt:
+def next_number(ctx: Context, school_id: UUID) -> tuple[int, str]:
     """The next number, taken with the payment so that the series has no gaps (R5)."""
     ctx.db.execute(
         text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
-        {"k": f"fee-receipts:{account.school_id}"},
+        {"k": f"fee-receipts:{school_id}"},
     )
-    row = accounts.settings(ctx, account.school_id)
+    row = accounts.settings(ctx, school_id)
     if row.version:
         ctx.db.refresh(row)
     else:
         ctx.db.add(row)
     position = row.next_receipt
     row.next_receipt += 1
+    return position, setup.number(row, position)
+
+
+def _receipt(
+    ctx: Context, account: Account, money: FeeEntry, batch: UUID, content: dict[str, Any]
+) -> Receipt:
+    """The receipt row of a payment in a student's account."""
+    position, number = next_number(ctx, account.school_id)
     receipt = Receipt(
         id=uuid7(),
         organization_id=ctx.organization.id,
@@ -203,7 +209,7 @@ def _receipt(
         payment_id=money.id,
         batch_id=batch,
         position=position,
-        number=setup.number(row, position),
+        number=number,
         content=content,
         late_left_out=0,
         recorded_by=money.recorded_by,

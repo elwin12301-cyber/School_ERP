@@ -9,6 +9,7 @@ from sqlalchemy.dialects.postgresql import insert
 from erp.core import clock, paging
 from erp.core.errors import conflict, not_found
 from erp.core.request_context import Context
+from erp.modules.admissions import public as admissions
 from erp.modules.identity import public as identity
 from erp.modules.payments import common
 from erp.modules.payments import schemas as s
@@ -62,13 +63,16 @@ def listing(ctx: Context, school_id: UUID, status: str | None, cursor: str | Non
 def _described(ctx: Context, school_id: UUID, rows: list[PaymentProblem]) -> list[dict[str, Any]]:
     wanted = {r.attempt_id for r in rows if r.attempt_id}
     attempt = PaymentAttempt
-    of = {
-        a: student
-        for a, student in ctx.db.execute(
-            select(attempt.id, attempt.student_id).where(attempt.id.in_(wanted))
-        )
-    }
+    of: dict[UUID, UUID] = {}
+    applied: dict[UUID, UUID] = {}
+    query = select(attempt.id, attempt.student_id, attempt.application_id)
+    for a, student, application in ctx.db.execute(query.where(attempt.id.in_(wanted))):
+        if student:
+            of[a] = student
+        elif application:
+            applied[a] = application
     names = students.at_school(ctx, set(of.values()), school_id)
+    applicants = admissions.names(ctx, school_id, set(applied.values()))
     people = identity.get_users(ctx.db, {r.done_by for r in rows if r.done_by})
     result = []
     for r in rows:
@@ -78,7 +82,9 @@ def _described(ctx: Context, school_id: UUID, rows: list[PaymentProblem]) -> lis
                 "id": r.id,
                 "kind": r.kind,
                 "student_id": student_id,
-                "full_name": names[student_id].name if student_id in names else None,
+                "full_name": names[student_id].name
+                if student_id in names
+                else applicants.get(applied.get(r.attempt_id), (None, ""))[0],  # type: ignore[arg-type]
                 "provider_number": r.provider_number,
                 "amount": r.amount,
                 "found_at": r.found_at,

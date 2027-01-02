@@ -30,10 +30,22 @@ from erp.modules.organizations import public as organizations
 
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 # The rules that are not permissions. Everything else names a permission of staff.
-OPEN_ACCESS = {"public", "partial", "session", "guardian", "provider"}
+OPEN_ACCESS = {"public", "partial", "session", "guardian", "provider", "applicant"}
 ORGANIZATION_FIELDS = {"organization_id", "organizationid", "tenant_id", "tenantid"}
 ORGANIZATION_HEADERS = {"x-organization-id", "x-tenant-id"}
 SLUG = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?")
+
+APPLICANT_COOKIE = "erp_applicant"
+
+# A family that gave an application number and its secret code has no account. The module that
+# owns applications says which one a token opens, so the core does not depend on it.
+ApplicantReader = Callable[[Session, str], UUID | None]
+_applicant_readers: list[ApplicantReader] = []
+
+
+def register_applicant_reader(reader: ApplicantReader) -> None:
+    _applicant_readers.append(reader)
+
 
 UNIQUE_CODES = {
     "uq_organizations_slug": "address_taken",
@@ -120,6 +132,7 @@ class Context:
     organization: organizations.OrganizationInfo
     label: str | None = None  # who acts when no person does, such as the payment provider
     session: identity.SessionInfo | None = None
+    applicant_id: UUID | None = None  # the one application an `applicant` session opens
     current_user: identity.UserInfo | None = None
     grants: access.Grants = field(default_factory=access.Grants)
     platform_db: Session | None = None
@@ -318,6 +331,16 @@ def open_context(request: Request, access_rule: str, operation: str, auth_host: 
         if ctx.organization.status == "suspended":
             raise AppError(403, "organization_suspended")
         if access_rule == "public":
+            return ctx
+        if access_rule == "applicant":
+            # A staff or guardian session opens nothing here.
+            token = request.cookies.get(APPLICANT_COOKIE)
+            if token and _applicant_readers:
+                ctx.applicant_id = _applicant_readers[0](db, token)
+            if ctx.applicant_id is None:
+                raise AppError(401, "not_signed_in")
+            # Names of schools, and no permission, whoever else is signed in on this browser.
+            ctx.grants = access.Grants(hierarchy=organizations.hierarchy(db))
             return ctx
         if ctx.session is None:
             raise AppError(401, "not_signed_in", clear_cookie=bool(cookie))

@@ -1053,7 +1053,7 @@ export interface components {
             /** Format: uuid */
             attempt_id: string;
             /** Format: uuid */
-            student_id: string;
+            student_id: string | null;
             full_name: string;
             class_name: string | null;
             /** @description Paise. 1250050 means ₹12,500.50 */

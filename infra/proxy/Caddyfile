@@ -11,7 +11,7 @@
 		respond "ok"
 	}
 	# Photographs, documents and import files. The API reads only a few of these at a time.
-	@files path_regexp ^/api/v1/(students/[^/]+/(photo|documents)|campuses/[^/]+/student-imports)$
+	@files path_regexp ^/api/v1/(students/[^/]+/(photo|documents)|campuses/[^/]+/student-imports|apply/application/documents|admission-applications/[^/]+/documents)$
 	handle @files {
 		request_body {
 			max_size 11MB
@@ -31,10 +31,10 @@
 			Referrer-Policy same-origin
 			-Server
 		}
-		# Only on the payment page may a form go to the payment provider's own page. No program of the
+		# Only on the payment pages may a form go to the payment provider's own page. No program of the
 		# provider runs in ours (feature 007, research R11). Exactly one of the two rules applies.
-		@pay path /family/pay/*
-		@rest not path /family/pay/*
+		@pay path /family/pay/* /admissions/pay/*
+		@rest not path /family/pay/* /admissions/pay/*
 		header @pay Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://api.razorpay.com"
 		header @rest Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 		@assets path /assets/*

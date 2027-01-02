@@ -2284,7 +2284,9 @@ components:
           type: string
           format: uuid
         student_id:
-          type: string
+          type:
+          - string
+          - 'null'
           format: uuid
         full_name:
           type: string

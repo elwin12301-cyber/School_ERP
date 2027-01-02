@@ -1,5 +1,6 @@
 import createClient from "openapi-fetch";
 
+import type { components as AdmissionComponents, paths as AdmissionPaths } from "./admissions";
 import type { components as AcademicComponents, paths as AcademicPaths } from "./academics";
 import type { components as AttendanceComponents, paths as AttendancePaths } from "./attendance";
 import type { components as ExamComponents, paths as ExamPaths } from "./exams";
@@ -21,6 +22,24 @@ export type PlatformOrganization = Schemas["PlatformOrganization"];
 export type AuditEvent = Schemas["AuditEvent"];
 export type SignInContext = Schemas["SignInContext"];
 export type SignInResult = Schemas["SignInResult"];
+type Admissions = AdmissionComponents["schemas"];
+export type AdmissionSettings = Admissions["Settings"];
+export type AdmissionRound = Admissions["Round"];
+export type RoundClass = Admissions["RoundClass"];
+export type PublicSchool = Admissions["PublicSchool"];
+export type MyApplication = Admissions["MyApplication"];
+export type ApplicantPayment = Admissions["Attempt"];
+export type AdmissionStep = Admissions["Step"];
+export type StepResult = Admissions["Result"];
+export type Enquiry = Admissions["EnquiryOut"];
+export type Applicant = Admissions["Application"];
+export type ApplicationLine = Admissions["ApplicationLine"];
+export type AdmissionCheck = Admissions["Check"];
+export type Seats = Admissions["Seats"];
+export type FeeLine = Admissions["FeeLine"];
+export type ApplicantReceipt = Admissions["Receipt"];
+export type ApplicationSend = Admissions["ApplicationSend"];
+export type AdmissionDocument = RoundClass["documents"] extends (infer K)[] | undefined ? K : never;
 type Academic = AcademicComponents["schemas"];
 export type AcademicYear = Academic["AcademicYear"];
 export type YearProgress = Academic["YearProgress"];
@@ -133,7 +152,7 @@ export class ApiError extends Error {
   }
 }
 
-export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths & FeePaths & ExamPaths & PortalPaths>({
+export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths & FeePaths & ExamPaths & PortalPaths & AdmissionPaths>({
   baseUrl: `${window.location.origin}/api/v1`,
   fetch: (request) => window.fetch(request),
 });

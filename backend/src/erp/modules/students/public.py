@@ -15,7 +15,9 @@ from erp.core.request_context import Context
 from erp.modules.academics import public as academics
 from erp.modules.academics.public import SectionInfo
 from erp.modules.access import public as access
-from erp.modules.students import describe, rules, visibility
+from erp.modules.students import describe, rules, settings, visibility
+from erp.modules.students.admitting import Child as NewChild
+from erp.modules.students.admitting import Paper, Parent, admit, proposal
 from erp.modules.students.families import (
     Child,
     GuardianInfo,
@@ -42,9 +44,13 @@ __all__ = [
     "SPREADSHEET",
     "Child",
     "GuardianInfo",
+    "NewChild",
+    "Paper",
+    "Parent",
     "Person",
     "Seen",
     "Stay",
+    "admit",
     "at_school",
     "change",
     "children_of",
@@ -66,6 +72,7 @@ __all__ = [
     "place_of",
     "places_of",
     "present_students",
+    "proposal",
     "record",
     "see",
     "stays",
@@ -234,6 +241,25 @@ def joined(ctx: Context, student_ids: Collection[UUID], school_id: UUID) -> dict
         )
     )
     return {student_id: on for student_id, on in rows}
+
+
+def search_form(text: str) -> str:
+    """The form in which names are compared."""
+    return rules.search_form(text)
+
+
+def phone(text: str) -> str | None:
+    """A phone number in international form. None if it cannot be one."""
+    return rules.phone(text)
+
+
+def check_birth(born_on: date, today: date) -> None:
+    rules.check_birth(born_on, today)
+
+
+def asks_social_category(ctx: Context, school_id: UUID) -> bool:
+    """Whether the school records this detail of its students."""
+    return settings.of(ctx, school_id).social_category
 
 
 def lock(ctx: Context, student_ids: Collection[UUID]) -> None:

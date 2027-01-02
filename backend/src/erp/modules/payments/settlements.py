@@ -12,6 +12,7 @@ from erp.core import clock, paging
 from erp.core.errors import not_found
 from erp.core.request_context import Context
 from erp.modules.academics import public as academics
+from erp.modules.admissions import public as admissions
 from erp.modules.fees import public as fees
 from erp.modules.payments import common, confirming, problems
 from erp.modules.payments.models import (
@@ -205,13 +206,28 @@ def view(ctx: Context, settlement_id: UUID) -> Any:
     wanted = [i for i in of.values() if i]
     found = select(OnlinePayment).where(OnlinePayment.id.in_(wanted))
     paid = {p.id: p for p in ctx.db.scalars(found)}
-    names = students.at_school(ctx, {p.student_id for p in paid.values()}, row.school_id)
-    receipts = fees.receipts_of(ctx, [p.entry_id for p in paid.values()])
+    of_students = {p.student_id for p in paid.values() if p.student_id}
+    names = students.at_school(ctx, of_students, row.school_id)
+    applied = admissions.names(
+        ctx, row.school_id, {p.application_id for p in paid.values() if p.application_id}
+    )
+    receipts = fees.receipts_of(ctx, [p.entry_id for p in paid.values() if p.entry_id])
+    numbers = fees.applicants.numbers(
+        ctx, [p.applicant_money_id for p in paid.values() if p.applicant_money_id]
+    )
     result = []
     for r in lines:
         payment = paid.get(of[r.id])  # type: ignore[arg-type]
-        student = names.get(payment.student_id) if payment else None
-        receipt = receipts.get(payment.entry_id) if payment else None
+        name = receipt = None
+        if payment:
+            if student := names.get(payment.student_id):  # type: ignore[arg-type]
+                name = student.name
+            elif payment.application_id in applied:
+                name = applied[payment.application_id][0]
+            if found_receipt := receipts.get(payment.entry_id):  # type: ignore[arg-type]
+                receipt = found_receipt[1]
+            elif payment.applicant_money_id:
+                receipt = numbers.get(payment.applicant_money_id)
         result.append(
             {
                 "kind": r.kind,
@@ -220,8 +236,8 @@ def view(ctx: Context, settlement_id: UUID) -> Any:
                 "charge": r.charge,
                 "tax": r.tax,
                 "student_id": payment.student_id if payment else None,
-                "full_name": student.name if student else None,
-                "receipt_number": receipt[1] if receipt else None,
+                "full_name": name,
+                "receipt_number": receipt,
                 "matched": payment is not None,
             }
         )

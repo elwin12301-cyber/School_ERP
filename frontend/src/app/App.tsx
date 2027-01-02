@@ -23,6 +23,16 @@ import { LeaveRequestsPage } from "../features/attendance/LeaveRequestsPage";
 import { AuditPage } from "../features/audit/AuditPage";
 import { NotFound } from "../features/errors/NotFound";
 import { Suspended } from "../features/errors/Suspended";
+import { AdmissionSetup } from "../features/admissions/AdmissionSetup";
+import { ApplicantFees } from "../features/admissions/ApplicantFees";
+import { ApplicationPage } from "../features/admissions/ApplicationPage";
+import { Applications } from "../features/admissions/Applications";
+import { ClassPlaces, Places } from "../features/admissions/Places";
+import { Enquiries } from "../features/admissions/Enquiries";
+import { Overview as AdmissionOverview } from "../features/admissions/Overview";
+import { EnterApplication } from "../features/admissions/EnterApplication";
+import { ApplicantPaymentPage } from "../features/apply/ApplicantPayment";
+import { ApplyPage } from "../features/apply/ApplyPage";
 import { AssessmentsPage } from "../features/exams/AssessmentsPage";
 import { CorrectionsPage } from "../features/exams/CorrectionsPage";
 import { ExamSetup } from "../features/exams/ExamSetup";
@@ -124,6 +134,9 @@ function Screens() {
         <Route path="google" element={<GoogleReturn />} />
         <Route path="forgot-password" element={<ForgotPassword />} />
       </Route>
+      {/* For families without an account: no session is read here. */}
+      <Route path="admissions" element={<ApplyPage />} />
+      <Route path="admissions/pay/:payment" element={<ApplicantPaymentPage />} />
       <Route path="*" element={<SignedIn />} />
     </Routes>
   );
@@ -215,6 +228,15 @@ function SignedIn() {
             element={<Allowed code="attendance.view" page={<MonthPage />} />}
           />
           <Route path="attendance/sections/:id/:on" element={<Allowed code="attendance.view" page={<RegisterPage />} />} />
+          <Route path="applications" element={<Allowed code="admission.view" page={<Applications />} />} />
+          <Route path="applicant-fees" element={<Allowed code="admission.fee" page={<ApplicantFees />} />} />
+          <Route path="applications/setup" element={<Allowed code="admission.view" page={<AdmissionSetup />} />} />
+          <Route path="applications/new" element={<Allowed code="admission.handle" page={<EnterApplication />} />} />
+          <Route path="applications/overview" element={<Allowed code="admission.view" page={<AdmissionOverview />} />} />
+          <Route path="applications/enquiries" element={<Allowed code="admission.view" page={<Enquiries />} />} />
+          <Route path="applications/places" element={<Allowed code="admission.view" page={<Places />} />} />
+          <Route path="applications/classes/:id" element={<Allowed code="admission.view" page={<ClassPlaces />} />} />
+          <Route path="applications/:id" element={<Allowed code="admission.view" page={<ApplicationPage />} />} />
           <Route path="exams" element={<Allowed code="exam.view" page={<ExamsPage />} />} />
           <Route path="exams/setup" element={<Allowed code="exam.view" page={<ExamSetup />} />} />
           <Route path="exams/plans/:id/:classId" element={<Allowed code="exam.view" page={<PlanPage />} />} />

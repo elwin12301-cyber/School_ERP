@@ -17,6 +17,7 @@ source_modules =
     erp.modules.exams
     erp.modules.portal
     erp.modules.payments
+    erp.modules.admissions
 forbidden_modules =
     erp.modules.access.models
     erp.modules.access.service
@@ -39,6 +40,7 @@ source_modules =
     erp.modules.exams
     erp.modules.portal
     erp.modules.payments
+    erp.modules.admissions
 forbidden_modules =
     erp.modules.identity.models
     erp.modules.identity.accounts
@@ -65,6 +67,7 @@ source_modules =
     erp.modules.exams
     erp.modules.portal
     erp.modules.payments
+    erp.modules.admissions
 forbidden_modules =
     erp.modules.organizations.models
     erp.modules.organizations.service
@@ -86,6 +89,7 @@ source_modules =
     erp.modules.exams
     erp.modules.portal
     erp.modules.payments
+    erp.modules.admissions
 forbidden_modules =
     erp.modules.audit.models
     erp.modules.audit.service
@@ -127,6 +131,7 @@ source_modules =
     erp.modules.exams
     erp.modules.portal
     erp.modules.payments
+    erp.modules.admissions
 forbidden_modules =
     erp.modules.academics.catalogue
     erp.modules.academics.class_setup
@@ -164,6 +169,7 @@ source_modules =
     erp.modules.exams
     erp.modules.portal
     erp.modules.payments
+    erp.modules.admissions
 forbidden_modules =
     erp.modules.students.admissions
     erp.modules.students.choices
@@ -205,7 +211,7 @@ forbidden_modules =
     erp.modules.attendance
 
 [importlinter:contract:fees]
-name = Only payments and the portal may use fees
+name = Only admissions, payments and the portal may use fees
 type = forbidden
 source_modules =
     erp.core.tenancy
@@ -237,6 +243,7 @@ source_modules =
     erp.modules.exams
     erp.modules.portal
     erp.modules.payments
+    erp.modules.admissions
 forbidden_modules =
     erp.modules.attendance.leaves
     erp.modules.attendance.models
@@ -277,8 +284,10 @@ allow_indirect_imports = True
 source_modules =
     erp.modules.portal
     erp.modules.payments
+    erp.modules.admissions
 forbidden_modules =
     erp.modules.fees.accounts
+    erp.modules.fees.applicants
     erp.modules.fees.charging
     erp.modules.fees.closing
     erp.modules.fees.collecting
@@ -302,6 +311,7 @@ allow_indirect_imports = True
 source_modules =
     erp.modules.portal
     erp.modules.payments
+    erp.modules.admissions
 forbidden_modules =
     erp.modules.exams.assessments
     erp.modules.exams.calculation
@@ -368,3 +378,32 @@ source_modules =
     erp.modules.payments
 forbidden_modules =
     erp.modules.portal
+
+[importlinter:contract:admissions]
+name = Earlier modules do not use admissions
+type = forbidden
+source_modules =
+    erp.core.tenancy
+    erp.modules.organizations
+    erp.modules.access
+    erp.modules.identity
+    erp.modules.audit
+    erp.modules.platform_admin
+    erp.modules.academics
+    erp.modules.students
+    erp.modules.attendance
+    erp.modules.fees
+    erp.modules.exams
+forbidden_modules =
+    erp.modules.admissions
+
+[importlinter:contract:admissions-uses]
+name = Admissions does not use exams, attendance, the portal or payments
+type = forbidden
+source_modules =
+    erp.modules.admissions
+forbidden_modules =
+    erp.modules.exams
+    erp.modules.attendance
+    erp.modules.portal
+    erp.modules.payments
