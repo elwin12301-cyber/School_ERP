@@ -1,0 +1,2952 @@
+openapi: 3.1.0
+info:
+  title: 'School ERP API: inventory and assets'
+  version: 1.0.0
+  description: The rules of the feature 001 contract apply. Permissions are in permissions.md. Money is in paise.
+servers:
+- url: https://{address}.platform.example.com/api/v1
+  variables:
+    address:
+      default: example-trust
+security:
+- session: []
+paths:
+  /inventory/schools/{school_id}/settings:
+    get:
+      operationId: getInventorySettings
+      summary: Settings
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventorySettings'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveInventorySettings
+      summary: Turn on and set the approval limit
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventorySettings'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventorySettings'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/schools/{school_id}/items:
+    get:
+      operationId: listInventoryItems
+      summary: Items
+      tags:
+      - Inventory
+      x-permission: inventory.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryItems'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addInventoryItem
+      summary: Add an item
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryItemSave'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryItem'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/items/{item_id}:
+    put:
+      operationId: saveInventoryItem
+      summary: Change an item
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryItemSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryItem'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/campuses/{campus_id}/stores:
+    get:
+      operationId: listInventoryStores
+      summary: Stores
+      tags:
+      - Inventory
+      x-permission: inventory.view
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryStores'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addInventoryStore
+      summary: Add a store
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryStoreSave'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryStore'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/stores/{store_id}:
+    put:
+      operationId: saveInventoryStore
+      summary: Rename or close
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: store_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryStoreSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryStore'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/stores/{store_id}/balances:
+    get:
+      operationId: listInventoryBalances
+      summary: What is in a store
+      tags:
+      - Inventory
+      x-permission: inventory.view
+      parameters:
+      - name: store_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: low
+        in: query
+        required: false
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryBalances'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/stores/{store_id}/openings:
+    post:
+      operationId: addInventoryOpening
+      summary: Opening quantity
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: store_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryOpening'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryBalances'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/stores/{store_id}/imports:
+    post:
+      operationId: importInventoryStock
+      summary: Check or save opening stock from a file
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      x-large: true
+      parameters:
+      - name: store_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryImport'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryImportResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/campuses/{campus_id}/people:
+    get:
+      operationId: findInventoryPeople
+      summary: Find a staff member
+      tags:
+      - Inventory
+      x-permission: inventory.view
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryPeople'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/stores/{store_id}/entries:
+    get:
+      operationId: listInventoryEntries
+      summary: Movements
+      tags:
+      - Inventory
+      x-permission: inventory.view
+      parameters:
+      - name: store_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: item_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryEntries'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/stores/{store_id}/issues:
+    post:
+      operationId: issueInventoryItems
+      summary: Issue to a person or department
+      tags:
+      - Inventory
+      x-permission: inventory.stock
+      parameters:
+      - name: store_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryIssue'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryBalances'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/stores/{store_id}/returns:
+    post:
+      operationId: returnInventoryItems
+      summary: Take back
+      tags:
+      - Inventory
+      x-permission: inventory.stock
+      parameters:
+      - name: store_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryReturn'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryBalances'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/stores/{store_id}/corrections:
+    post:
+      operationId: correctInventoryBalance
+      summary: Put a mistake right
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: store_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryCorrection'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryBalances'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/schools/{school_id}/suppliers:
+    get:
+      operationId: listInventorySuppliers
+      summary: Suppliers
+      tags:
+      - Inventory
+      x-permission: inventory.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventorySuppliers'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addInventorySupplier
+      summary: Add
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventorySupplierSave'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventorySupplier'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/suppliers/{supplier_id}:
+    put:
+      operationId: saveInventorySupplier
+      summary: Change
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: supplier_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventorySupplierSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventorySupplier'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/campuses/{campus_id}/requests:
+    get:
+      operationId: listInventoryRequests
+      summary: Purchase requests
+      tags:
+      - Inventory
+      x-permission: inventory.view
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryRequests'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addInventoryRequest
+      summary: Ask to buy
+      tags:
+      - Inventory
+      x-permission: inventory.request
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryRequestSave'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryRequest'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/requests/{request_id}:
+    put:
+      operationId: saveInventoryRequest
+      summary: Change own request
+      tags:
+      - Inventory
+      x-permission: inventory.request
+      parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryRequestSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryRequest'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/requests/{request_id}/decisions:
+    post:
+      operationId: decideInventoryRequest
+      summary: Approve or refuse
+      tags:
+      - Inventory
+      x-permission: inventory.approve
+      parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryDecision'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryRequest'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/campuses/{campus_id}/orders:
+    get:
+      operationId: listInventoryOrders
+      summary: Orders
+      tags:
+      - Inventory
+      x-permission: inventory.view
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryOrders'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addInventoryOrder
+      summary: Order from an approved request
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryOrderSave'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryOrder'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/orders/{order_id}/cancellation:
+    post:
+      operationId: cancelInventoryOrder
+      summary: Cancel what has not arrived
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryOrderCancel'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryOrder'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/orders/{order_id}/receipts:
+    post:
+      operationId: receiveInventoryOrder
+      summary: Check goods in
+      tags:
+      - Inventory
+      x-permission: inventory.stock
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryReceive'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryOrder'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/campuses/{campus_id}/receipts:
+    get:
+      operationId: listInventoryReceipts
+      summary: Receipts and their invoices
+      tags:
+      - Inventory
+      x-permission: inventory.view
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryReceipts'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/receipts/{receipt_id}/send-back:
+    post:
+      operationId: sendBackInventoryGoods
+      summary: Return damaged goods
+      tags:
+      - Inventory
+      x-permission: inventory.stock
+      parameters:
+      - name: receipt_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventorySendBack'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/receipts/{receipt_id}/invoice:
+    put:
+      operationId: saveInventoryInvoice
+      summary: Record the invoice
+      tags:
+      - Inventory
+      x-permission: inventory.pay
+      parameters:
+      - name: receipt_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryInvoice'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/receipts/{receipt_id}/payment:
+    post:
+      operationId: payInventoryInvoice
+      summary: Mark it paid
+      tags:
+      - Inventory
+      x-permission: inventory.pay
+      parameters:
+      - name: receipt_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryPayment'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/campuses/{campus_id}/assets:
+    get:
+      operationId: listInventoryAssets
+      summary: Assets
+      tags:
+      - Inventory
+      x-permission: inventory.view
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: show
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - all
+          - needs_work
+          - left
+          - disposal
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryAssets'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addInventoryAssets
+      summary: Register
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryAssetNew'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryAssetsAdded'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/assets/{asset_id}:
+    get:
+      operationId: getInventoryAsset
+      summary: An asset and its history
+      tags:
+      - Inventory
+      x-permission: inventory.view
+      parameters:
+      - name: asset_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryAssetDetail'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveInventoryAsset
+      summary: Change its details
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: asset_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryAssetSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryAssetDetail'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/assets/{asset_id}/moves:
+    post:
+      operationId: moveInventoryAsset
+      summary: Give to a person or place
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: asset_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryAssetMove'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryAssetDetail'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/assets/{asset_id}/faults:
+    post:
+      operationId: reportInventoryFault
+      summary: Report a fault or service due
+      tags:
+      - Inventory
+      x-permission: inventory.stock
+      parameters:
+      - name: asset_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryFaultReport'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryAssetDetail'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/work/{work_id}:
+    put:
+      operationId: finishInventoryWork
+      summary: Record the work
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: work_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryWorkDone'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryAssetDetail'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/assets/{asset_id}/disposals:
+    post:
+      operationId: askInventoryDisposal
+      summary: Ask to dispose
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: asset_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryDisposalAsk'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryAssetDetail'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/campuses/{campus_id}/disposals:
+    get:
+      operationId: listInventoryDisposals
+      summary: Waiting disposals
+      tags:
+      - Inventory
+      x-permission: inventory.view
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryDisposals'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/disposals/{disposal_id}/decision:
+    post:
+      operationId: decideInventoryDisposal
+      summary: Approve or refuse
+      tags:
+      - Inventory
+      x-permission: inventory.approve
+      parameters:
+      - name: disposal_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryDecision'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryDisposal'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/campuses/{campus_id}/labels:
+    post:
+      operationId: getInventoryLabels
+      summary: Labels to print
+      tags:
+      - Inventory
+      x-permission: inventory.manage
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryLabelAsk'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryLabels'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/campuses/{campus_id}/stock-counts:
+    get:
+      operationId: listInventoryStockCounts
+      summary: Stock verifications
+      tags:
+      - Inventory
+      x-permission: inventory.view
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryStockCounts'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/stores/{store_id}/stock-counts:
+    post:
+      operationId: startInventoryStockCount
+      summary: Start counting
+      tags:
+      - Inventory
+      x-permission: inventory.stock
+      parameters:
+      - name: store_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryStockCount'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/stock-counts/{count_id}:
+    put:
+      operationId: saveInventoryStockCount
+      summary: Enter counts
+      tags:
+      - Inventory
+      x-permission: inventory.stock
+      parameters:
+      - name: count_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryCountSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryStockCount'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/stock-counts/{count_id}/decision:
+    post:
+      operationId: decideInventoryStockCount
+      summary: Approve the differences
+      tags:
+      - Inventory
+      x-permission: inventory.approve
+      parameters:
+      - name: count_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryDecision'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryStockCount'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/campuses/{campus_id}/asset-checks:
+    get:
+      operationId: listInventoryAssetChecks
+      summary: Asset verifications
+      tags:
+      - Inventory
+      x-permission: inventory.view
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryAssetChecks'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: startInventoryAssetCheck
+      summary: Start
+      tags:
+      - Inventory
+      x-permission: inventory.stock
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryAssetCheck'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/asset-checks/{check_id}/scans:
+    post:
+      operationId: scanInventoryAsset
+      summary: Scan a tag
+      tags:
+      - Inventory
+      x-permission: inventory.stock
+      parameters:
+      - name: check_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryScan'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryScanned'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/asset-checks/{check_id}/closure:
+    post:
+      operationId: closeInventoryAssetCheck
+      summary: Close
+      tags:
+      - Inventory
+      x-permission: inventory.stock
+      parameters:
+      - name: check_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryClose'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryAssetCheck'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/campuses/{campus_id}/report:
+    get:
+      operationId: getInventoryReport
+      summary: Figures
+      tags:
+      - Inventory
+      x-permission: inventory.view
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryReport'
+        default:
+          $ref: '#/components/responses/Error'
+  /inventory/campuses/{campus_id}/report/file:
+    get:
+      operationId: getInventoryReportFile
+      summary: The same as a spreadsheet
+      tags:
+      - Inventory
+      x-permission: inventory.view
+      parameters:
+      - name: campus_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Success
+        default:
+          $ref: '#/components/responses/Error'
+  /me/inventory:
+    get:
+      operationId: getMyInventory
+      summary: What is issued to me
+      tags:
+      - My record
+      x-permission: session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryMine'
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: session
+  responses:
+    Error:
+      description: Refused
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    InventorySettings:
+      type: object
+      additionalProperties: false
+      properties:
+        enabled:
+          type: boolean
+        approval_limit:
+          type: integer
+        version:
+          type: integer
+      required:
+      - enabled
+      - approval_limit
+      - version
+    InventoryStore:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        campus_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        closed:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - id
+      - campus_id
+      - name
+      - closed
+      - version
+    InventoryStoreSave:
+      type: object
+      additionalProperties: false
+      properties:
+        campus_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        closed:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - campus_id
+      - name
+      - closed
+      - version
+    InventoryItem:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        category:
+          type: string
+        unit:
+          type: string
+        kind:
+          type: string
+          enum:
+          - consumable
+          - asset
+        reorder_level:
+          type: integer
+        active:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - id
+      - name
+      - category
+      - unit
+      - kind
+      - reorder_level
+      - active
+      - version
+    InventoryItemSave:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        unit:
+          type: string
+        kind:
+          type: string
+          enum:
+          - consumable
+          - asset
+        reorder_level:
+          type: integer
+        active:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - name
+      - category
+      - unit
+      - kind
+      - reorder_level
+      - active
+      - version
+    InventoryBalance:
+      type: object
+      additionalProperties: false
+      properties:
+        store_id:
+          type: string
+          format: uuid
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        unit:
+          type: string
+        quantity:
+          type: integer
+        value:
+          type: integer
+        reorder_level:
+          type: integer
+      required:
+      - store_id
+      - item_id
+      - name
+      - unit
+      - quantity
+      - value
+      - reorder_level
+    InventoryPerson:
+      type: object
+      additionalProperties: false
+      properties:
+        staff_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        detail:
+          type: string
+        department:
+          anyOf:
+          - type: string
+          - type: 'null'
+        left:
+          type: boolean
+      required:
+      - staff_id
+      - name
+      - detail
+      - left
+    InventoryEntry:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kind:
+          type: string
+        quantity:
+          type: integer
+        returned:
+          type: integer
+        staff:
+          anyOf:
+          - $ref: '#/components/schemas/InventoryPerson'
+          - type: 'null'
+        department:
+          anyOf:
+          - type: string
+          - type: 'null'
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+        'on':
+          type: string
+          format: date
+      required:
+      - id
+      - item_id
+      - name
+      - kind
+      - quantity
+      - returned
+      - 'on'
+    InventoryLine:
+      type: object
+      additionalProperties: false
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+      required:
+      - item_id
+      - quantity
+    InventoryOpening:
+      type: object
+      additionalProperties: false
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+        value:
+          type: integer
+      required:
+      - item_id
+      - quantity
+      - value
+    InventoryIssue:
+      type: object
+      additionalProperties: false
+      properties:
+        staff_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        department:
+          anyOf:
+          - type: string
+          - type: 'null'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryLine'
+      required:
+      - lines
+    InventoryReturn:
+      type: object
+      additionalProperties: false
+      properties:
+        entry_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+      required:
+      - entry_id
+      - quantity
+    InventoryCorrection:
+      type: object
+      additionalProperties: false
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+        reason:
+          type: string
+      required:
+      - item_id
+      - quantity
+      - reason
+    InventoryBalances:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryBalance'
+      required:
+      - items
+    InventoryImportFault:
+      type: object
+      additionalProperties: false
+      properties:
+        row:
+          type: integer
+        column:
+          type: string
+        code:
+          type: string
+      required:
+      - row
+      - column
+      - code
+    InventoryImportResult:
+      type: object
+      additionalProperties: false
+      properties:
+        saved:
+          type: boolean
+        rows:
+          type: integer
+        faults:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryImportFault'
+      required:
+      - saved
+      - rows
+      - faults
+    InventoryImport:
+      type: object
+      additionalProperties: false
+      properties:
+        file_name:
+          type: string
+        file_base64:
+          type: string
+        save:
+          type: boolean
+      required:
+      - file_name
+      - file_base64
+      - save
+    InventorySupplier:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        contact:
+          anyOf:
+          - type: string
+          - type: 'null'
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+        email:
+          anyOf:
+          - type: string
+          - type: 'null'
+        address:
+          anyOf:
+          - type: string
+          - type: 'null'
+        tax_number:
+          anyOf:
+          - type: string
+          - type: 'null'
+        active:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - id
+      - name
+      - active
+      - version
+    InventorySupplierSave:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        contact:
+          anyOf:
+          - type: string
+          - type: 'null'
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+        email:
+          anyOf:
+          - type: string
+          - type: 'null'
+        address:
+          anyOf:
+          - type: string
+          - type: 'null'
+        tax_number:
+          anyOf:
+          - type: string
+          - type: 'null'
+        active:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - name
+      - active
+      - version
+    InventoryRequestLineSave:
+      type: object
+      additionalProperties: false
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+        estimated_price:
+          type: integer
+      required:
+      - item_id
+      - quantity
+      - estimated_price
+    InventoryRequestLine:
+      type: object
+      additionalProperties: false
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        unit:
+          type: string
+        quantity:
+          type: integer
+        estimated_price:
+          type: integer
+      required:
+      - item_id
+      - name
+      - unit
+      - quantity
+      - estimated_price
+    InventoryRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        campus_id:
+          type: string
+          format: uuid
+        reason:
+          type: string
+        state:
+          type: string
+        total:
+          type: integer
+        needs_second:
+          type: boolean
+        asked_by:
+          type: string
+        asked_on:
+          type: string
+          format: date
+        first_by:
+          anyOf:
+          - type: string
+          - type: 'null'
+        second_by:
+          anyOf:
+          - type: string
+          - type: 'null'
+        decision_note:
+          anyOf:
+          - type: string
+          - type: 'null'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryRequestLine'
+        can_decide:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - id
+      - campus_id
+      - reason
+      - state
+      - total
+      - needs_second
+      - asked_by
+      - asked_on
+      - lines
+      - can_decide
+      - version
+    InventoryRequestSave:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryRequestLineSave'
+        version:
+          type: integer
+      required:
+      - reason
+      - lines
+      - version
+    InventoryDecision:
+      type: object
+      additionalProperties: false
+      properties:
+        approve:
+          type: boolean
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+        version:
+          type: integer
+      required:
+      - approve
+      - version
+    InventoryOrderLineSave:
+      type: object
+      additionalProperties: false
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+        price:
+          type: integer
+      required:
+      - item_id
+      - quantity
+      - price
+    InventoryOrderSave:
+      type: object
+      additionalProperties: false
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        supplier_id:
+          type: string
+          format: uuid
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryOrderLineSave'
+      required:
+      - request_id
+      - supplier_id
+      - lines
+    InventoryOrderLine:
+      type: object
+      additionalProperties: false
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        unit:
+          type: string
+        quantity:
+          type: integer
+        price:
+          type: integer
+        received:
+          type: integer
+      required:
+      - item_id
+      - name
+      - unit
+      - quantity
+      - price
+      - received
+    InventoryOrder:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        campus_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        request_id:
+          type: string
+          format: uuid
+        supplier_id:
+          type: string
+          format: uuid
+        supplier:
+          type: string
+        ordered_on:
+          type: string
+          format: date
+        state:
+          type: string
+        total:
+          type: integer
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryOrderLine'
+        version:
+          type: integer
+      required:
+      - id
+      - campus_id
+      - number
+      - request_id
+      - supplier_id
+      - supplier
+      - ordered_on
+      - state
+      - total
+      - lines
+      - version
+    InventoryOrderCancel:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+        version:
+          type: integer
+      required:
+      - reason
+      - version
+    InventoryReceive:
+      type: object
+      additionalProperties: false
+      properties:
+        store_id:
+          type: string
+          format: uuid
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryLine'
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+        version:
+          type: integer
+      required:
+      - store_id
+      - lines
+      - version
+    InventorySendBack:
+      type: object
+      additionalProperties: false
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+        reason:
+          type: string
+      required:
+      - item_id
+      - quantity
+      - reason
+    InventoryReceipt:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        order_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        supplier:
+          type: string
+        received_on:
+          type: string
+          format: date
+        amount:
+          type: integer
+        invoice_number:
+          anyOf:
+          - type: string
+          - type: 'null'
+        invoiced:
+          anyOf:
+          - type: integer
+          - type: 'null'
+        paid_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        method:
+          anyOf:
+          - type: string
+          - type: 'null'
+        reference:
+          anyOf:
+          - type: string
+          - type: 'null'
+        version:
+          type: integer
+      required:
+      - id
+      - order_id
+      - number
+      - supplier
+      - received_on
+      - amount
+      - version
+    InventoryInvoice:
+      type: object
+      additionalProperties: false
+      properties:
+        invoice_number:
+          type: string
+        amount:
+          type: integer
+        version:
+          type: integer
+      required:
+      - invoice_number
+      - amount
+      - version
+    InventoryPayment:
+      type: object
+      additionalProperties: false
+      properties:
+        paid_on:
+          type: string
+          format: date
+        method:
+          type: string
+          enum:
+          - cash
+          - cheque
+          - bank_transfer
+          - upi
+          - other
+        reference:
+          type: string
+        version:
+          type: integer
+      required:
+      - paid_on
+      - method
+      - reference
+      - version
+    InventoryAsset:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        campus_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        cost:
+          type: integer
+        bought_on:
+          type: string
+          format: date
+        warranty_until:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        condition:
+          type: string
+          enum:
+          - good
+          - fair
+          - poor
+        place:
+          anyOf:
+          - type: string
+          - type: 'null'
+        custodian:
+          anyOf:
+          - $ref: '#/components/schemas/InventoryPerson'
+          - type: 'null'
+        state:
+          type: string
+        version:
+          type: integer
+      required:
+      - id
+      - campus_id
+      - number
+      - name
+      - category
+      - cost
+      - bought_on
+      - condition
+      - state
+      - version
+    InventoryAssetSave:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        cost:
+          type: integer
+        bought_on:
+          type: string
+          format: date
+        warranty_until:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        condition:
+          type: string
+          enum:
+          - good
+          - fair
+          - poor
+        version:
+          type: integer
+      required:
+      - name
+      - category
+      - cost
+      - bought_on
+      - condition
+      - version
+    InventoryAssetNew:
+      type: object
+      additionalProperties: false
+      properties:
+        campus_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        category:
+          type: string
+        cost:
+          type: integer
+        bought_on:
+          type: string
+          format: date
+        warranty_until:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        condition:
+          type: string
+          enum:
+          - good
+          - fair
+          - poor
+        place:
+          anyOf:
+          - type: string
+          - type: 'null'
+        custodian_staff_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        count:
+          type: integer
+      required:
+      - campus_id
+      - name
+      - category
+      - cost
+      - bought_on
+      - condition
+      - count
+    InventoryAssetMove:
+      type: object
+      additionalProperties: false
+      properties:
+        campus_id:
+          type: string
+          format: uuid
+        place:
+          anyOf:
+          - type: string
+          - type: 'null'
+        custodian_staff_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+        version:
+          type: integer
+      required:
+      - campus_id
+      - version
+    InventoryAssetEvent:
+      type: object
+      additionalProperties: false
+      properties:
+        what:
+          type: string
+        detail:
+          type: string
+        by:
+          type: string
+        'on':
+          type: string
+          format: date
+      required:
+      - what
+      - detail
+      - by
+      - 'on'
+    InventoryWork:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        fault:
+          type: string
+        reported_on:
+          type: string
+          format: date
+        done_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        work:
+          anyOf:
+          - type: string
+          - type: 'null'
+        cost:
+          anyOf:
+          - type: integer
+          - type: 'null'
+        version:
+          type: integer
+      required:
+      - id
+      - fault
+      - reported_on
+      - version
+    InventoryFaultReport:
+      type: object
+      additionalProperties: false
+      properties:
+        fault:
+          type: string
+      required:
+      - fault
+    InventoryWorkDone:
+      type: object
+      additionalProperties: false
+      properties:
+        done_on:
+          type: string
+          format: date
+        work:
+          type: string
+        cost:
+          type: integer
+        version:
+          type: integer
+      required:
+      - done_on
+      - work
+      - cost
+      - version
+    InventoryDisposal:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        asset_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        name:
+          type: string
+        how:
+          type: string
+        reason:
+          type: string
+        proceeds:
+          anyOf:
+          - type: integer
+          - type: 'null'
+        state:
+          type: string
+        asked_by:
+          type: string
+        can_decide:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - id
+      - asset_id
+      - number
+      - name
+      - how
+      - reason
+      - state
+      - asked_by
+      - can_decide
+      - version
+    InventoryDisposalAsk:
+      type: object
+      additionalProperties: false
+      properties:
+        how:
+          type: string
+          enum:
+          - scrapped
+          - sold
+          - written_off
+          - donated
+        reason:
+          type: string
+        proceeds:
+          anyOf:
+          - type: integer
+          - type: 'null'
+        version:
+          type: integer
+      required:
+      - how
+      - reason
+      - version
+    InventoryAssetDetail:
+      type: object
+      additionalProperties: false
+      properties:
+        asset:
+          $ref: '#/components/schemas/InventoryAsset'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryAssetEvent'
+        work:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryWork'
+        disposal:
+          anyOf:
+          - $ref: '#/components/schemas/InventoryDisposal'
+          - type: 'null'
+      required:
+      - asset
+      - history
+      - work
+    InventoryLabel:
+      type: object
+      additionalProperties: false
+      properties:
+        number:
+          type: string
+        name:
+          type: string
+      required:
+      - number
+      - name
+    InventoryCountLine:
+      type: object
+      additionalProperties: false
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        expected:
+          type: integer
+        counted:
+          anyOf:
+          - type: integer
+          - type: 'null'
+      required:
+      - item_id
+      - name
+      - expected
+    InventoryStockCount:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        store_id:
+          type: string
+          format: uuid
+        started_on:
+          type: string
+          format: date
+        state:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryCountLine'
+        can_decide:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - id
+      - store_id
+      - started_on
+      - state
+      - lines
+      - can_decide
+      - version
+    InventoryCounted:
+      type: object
+      additionalProperties: false
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        counted:
+          type: integer
+      required:
+      - item_id
+      - counted
+    InventoryCountSave:
+      type: object
+      additionalProperties: false
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryCounted'
+        finish:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - lines
+      - finish
+      - version
+    InventoryAssetCheck:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        campus_id:
+          type: string
+          format: uuid
+        started_on:
+          type: string
+          format: date
+        closed:
+          type: boolean
+        expected:
+          type: integer
+        seen:
+          type: integer
+        missing:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryAsset'
+        version:
+          type: integer
+      required:
+      - id
+      - campus_id
+      - started_on
+      - closed
+      - expected
+      - seen
+      - missing
+      - version
+    InventoryScan:
+      type: object
+      additionalProperties: false
+      properties:
+        number:
+          type: string
+      required:
+      - number
+    InventoryScanned:
+      type: object
+      additionalProperties: false
+      properties:
+        number:
+          type: string
+        name:
+          type: string
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - number
+      - name
+    InventoryClose:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+      required:
+      - version
+    InventorySum:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
+        amount:
+          type: integer
+      required:
+      - name
+      - quantity
+      - amount
+    InventoryReport:
+      type: object
+      additionalProperties: false
+      properties:
+        stock_value:
+          type: integer
+        purchases:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventorySum'
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventorySum'
+        assets:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventorySum'
+      required:
+      - stock_value
+      - purchases
+      - issues
+      - assets
+    InventoryMine:
+      type: object
+      additionalProperties: false
+      properties:
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryEntry'
+        assets:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryAsset'
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryRequest'
+      required:
+      - issues
+      - assets
+      - requests
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - code
+      - message
+      - request_id
+      - fields
+    InventoryItems:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryItem'
+      required:
+      - items
+    InventoryStores:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryStore'
+      required:
+      - items
+    InventoryPeople:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryPerson'
+      required:
+      - items
+    InventoryEntries:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryEntry'
+      required:
+      - items
+    InventorySuppliers:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventorySupplier'
+      required:
+      - items
+    InventoryRequests:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryRequest'
+      required:
+      - items
+    InventoryOrders:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryOrder'
+      required:
+      - items
+    InventoryReceipts:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryReceipt'
+      required:
+      - items
+    InventoryAssets:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryAsset'
+      required:
+      - items
+    InventoryAssetsAdded:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryAsset'
+      required:
+      - items
+    InventoryDisposals:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryDisposal'
+      required:
+      - items
+    InventoryLabels:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryLabel'
+      required:
+      - items
+    InventoryLabelAsk:
+      type: object
+      additionalProperties: false
+      properties:
+        asset_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - asset_ids
+    InventoryStockCounts:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryStockCount'
+      required:
+      - items
+    InventoryAssetChecks:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryAssetCheck'
+      required:
+      - items

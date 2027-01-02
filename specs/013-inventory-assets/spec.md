@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-02
 
-**Status**: Waiting for approval by the project owner
+**Status**: Approved by the project owner on 2027-01-02
 
 **Input**: Section 5M of the project brief (roadmap phase 3): school assets, stationery, laboratory equipment, sports
 equipment, procurement, vendors, stock management, maintenance and asset allocation. It follows features 001 to 012.
