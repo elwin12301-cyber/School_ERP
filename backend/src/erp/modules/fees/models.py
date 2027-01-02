@@ -479,10 +479,17 @@ class ApplicantMoney(Identified, Tenant, Caused, Base):
         UniqueConstraint(
             "organization_id", "school_id", "position", name="uq_applicant_money_position"
         ),
-        # The reference to the application is made by the migration: fees do not know the table.
+        ForeignKeyConstraint(
+            ["organization_id"],
+            ["organizations.id"],
+            name="applicant_money_organization_id_fkey",
+        ),
+        # By name only: fees do not know the table of applications.
+        linked(["application_id"], "applications", ["id"], "fk_applicant_money_application"),
         tenant_fk("collector_id", "users"),
         tenant_fk("recorded_by", "users"),
         Index("ix_applicant_money_application", "organization_id", "application_id"),
+        Index("ix_applicant_money_day", "school_id", "on"),
         caused(),
     )
     school_id: Mapped[UUID]
@@ -504,6 +511,11 @@ class ApplicantRefund(Identified, Tenant, Versioned, Timestamps, Base):
     __table_args__ = (
         UniqueConstraint("organization_id", "id", name="uq_applicant_refunds_id"),
         CheckConstraint("decided_by <> asked_by", name="two"),
+        ForeignKeyConstraint(
+            ["organization_id"],
+            ["organizations.id"],
+            name="applicant_refunds_organization_id_fkey",
+        ),
         linked(["money_id"], "applicant_money", ["id"], "fk_applicant_refunds_money"),
         tenant_fk("asked_by", "users"),
         tenant_fk("decided_by", "users"),

@@ -11,7 +11,13 @@ depends_on = None
 # Copied, not imported: a migration must not change when the catalogue does.
 # code, description, administrative, highest scope, organization scope only
 PERMISSIONS = [
-    ("admission.view", "See admission rounds, enquiries and applications", False, "organization", False),
+    (
+        "admission.view",
+        "See admission rounds, enquiries and applications",
+        False,
+        "organization",
+        False,
+    ),
     ("admission.setup", "Set up admission rounds and classes", True, "organization", False),
     ("admission.handle", "Record enquiries and check applications", False, "organization", False),
     ("admission.result", "Record results of tests and interviews", False, "organization", False),

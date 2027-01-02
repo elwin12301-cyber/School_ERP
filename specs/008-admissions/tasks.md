@@ -85,9 +85,9 @@ suspended places where it changes something, and have a case in the two isolatio
 ## Phase 12: Polish
 
 - [X] T031 [P] Browser journeys with accessibility checks in e2e/tests/admissions.spec.ts [SC-001, SC-009]
-- [ ] T032 [P] Speed script in backend/tests/load/admission_timing.py [SC-010, R11]
-- [ ] T033 README, demonstration data, and reviews in specs/008-admissions/reviews/ [Principle III, V, IX]
-- [ ] T034 Run every check and the browser tests, and record the results in specs/008-admissions/reviews/validation.md
+- [X] T032 [P] Speed script in backend/tests/load/admission_timing.py [SC-010, R11]
+- [X] T033 README, demonstration data, and reviews in specs/008-admissions/reviews/ [Principle III, V, IX]
+- [X] T034 Run every check and the browser tests, and record the results in specs/008-admissions/reviews/validation.md
 
 ## Dependencies and order
 

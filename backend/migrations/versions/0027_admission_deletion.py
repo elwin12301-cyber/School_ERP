@@ -9,7 +9,10 @@ depends_on = None
 
 # The columns that may be emptied, and the value that empty means for each table.
 EMPTIED = {
-    "decisions": (("reason", "over_seats_reason"), "NEW.reason IS NULL AND NEW.over_seats_reason IS NULL"),
+    "decisions": (
+        ("reason", "over_seats_reason"),
+        "NEW.reason IS NULL AND NEW.over_seats_reason IS NULL",
+    ),
     "check_overrides": (("reason",), "NEW.reason = ''"),
 }
 

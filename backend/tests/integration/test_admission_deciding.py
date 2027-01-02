@@ -1,5 +1,6 @@
 """Story 4: offers, the waiting list, answers and draws."""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 
@@ -45,6 +46,16 @@ def test_seats_are_not_passed_without_a_reason(world):
     allowed = decide(staff, base, ids[2:], over_seats_reason="Twin of an offered child")
     assert allowed.status_code == 200, allowed.text
     assert allowed.json()[0]["state"] == "offered"
+
+
+def test_the_last_seat_is_not_given_twice_at_once(world):
+    _, staff, base, _, _, ids = applied(world)
+    assert decide(staff, base, ids[:1]).status_code == 200  # one of two seats is left
+    with ThreadPoolExecutor(2) as pool:
+        answers = list(pool.map(lambda one: decide(staff, base, [one]), ids[1:]))
+    assert sorted(a.status_code for a in answers) == [200, 409], [a.text for a in answers]
+    [refused] = [a for a in answers if a.status_code == 409]
+    assert refused.json()["code"] == "seats_full"
 
 
 def test_an_offer_needs_a_last_day_that_has_not_passed(world):

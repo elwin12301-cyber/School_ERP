@@ -17,7 +17,8 @@ CREATE TABLE applicant_money (
   application_id UUID NOT NULL,
   kind VARCHAR NOT NULL CHECK (kind IN ('application','admission')),
   amount BIGINT NOT NULL CHECK (amount > 0),
-  method VARCHAR NOT NULL CHECK (method IN ('cash','cheque','upi','card_machine','bank_transfer','online')),
+  method VARCHAR NOT NULL CHECK (method IN ('cash','cheque','upi','card_machine','bank_transfer',
+    'online')),
   reference VARCHAR,
   "on" DATE NOT NULL,
   collector_id UUID,
@@ -31,8 +32,10 @@ CREATE TABLE applicant_money (
   CONSTRAINT uq_applicant_money_id UNIQUE (organization_id, id),
   CONSTRAINT uq_applicant_money_position UNIQUE (organization_id, school_id, position),
   CONSTRAINT ck_applicant_money_recorded CHECK ((recorded_by IS NULL) = from_provider),
-  CONSTRAINT fk_applicant_money_application FOREIGN KEY (organization_id, application_id) REFERENCES applications (organization_id, id),
-  CONSTRAINT fk_applicant_money_collector FOREIGN KEY (organization_id, collector_id) REFERENCES users (organization_id, id)
+  CONSTRAINT fk_applicant_money_application FOREIGN KEY (organization_id, application_id)
+    REFERENCES applications (organization_id, id),
+  CONSTRAINT fk_applicant_money_collector FOREIGN KEY (organization_id, collector_id) REFERENCES
+    users (organization_id, id)
 );
 CREATE INDEX ix_applicant_money_application ON applicant_money (organization_id, application_id);
 CREATE INDEX ix_applicant_money_day ON applicant_money (school_id, "on");
@@ -54,9 +57,12 @@ CREATE TABLE applicant_refunds (
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
   PRIMARY KEY (id),
   CONSTRAINT ck_applicant_refunds_two CHECK (decided_by <> asked_by),
-  CONSTRAINT fk_applicant_refunds_money FOREIGN KEY (organization_id, money_id) REFERENCES applicant_money (organization_id, id),
-  CONSTRAINT fk_applicant_refunds_asked FOREIGN KEY (organization_id, asked_by) REFERENCES users (organization_id, id),
-  CONSTRAINT fk_applicant_refunds_decided FOREIGN KEY (organization_id, decided_by) REFERENCES users (organization_id, id)
+  CONSTRAINT fk_applicant_refunds_money FOREIGN KEY (organization_id, money_id) REFERENCES
+    applicant_money (organization_id, id),
+  CONSTRAINT fk_applicant_refunds_asked FOREIGN KEY (organization_id, asked_by) REFERENCES users
+    (organization_id, id),
+  CONSTRAINT fk_applicant_refunds_decided FOREIGN KEY (organization_id, decided_by) REFERENCES
+    users (organization_id, id)
 );
 ALTER TABLE fee_entries ADD COLUMN carried BOOLEAN DEFAULT false NOT NULL
 """
