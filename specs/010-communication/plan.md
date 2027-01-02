@@ -2,7 +2,7 @@
 
 **Branch**: `feature/communication` | **Date**: 2027-01-02 | **Spec**: [spec.md](spec.md)
 
-**Status**: Waiting for approval
+**Status**: Approved by the project owner on 2027-01-02
 
 **Input**: Feature specification from `/specs/010-communication/spec.md`
 
