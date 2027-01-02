@@ -86,4 +86,33 @@ test("turning admissions on and opening a round", async ({ page, customer }) => 
     await expect(page.getByRole("button", { name: "Mark as not checked" })).toBeVisible();
     await shot(page, "application");
   });
+  await test.step("a place is offered and the family accepts", async () => {
+    await press(page, "Decide");
+    await page.getByRole("dialog").getByLabel("Reason").fill("All checks met");
+    await finish(page, "Save");
+    await expect(page.getByRole("button", { name: "The family accepted" })).toBeVisible();
+    await press(page, "Give a new code");
+    await page.getByRole("dialog").getByRole("button", { name: "Give a new code" }).click();
+    const code = await page.getByRole("dialog").getByRole("status", { name: "Application code" }).innerText();
+    await finish(page, "Close");
+
+    await page.goto(new URL("/admissions", office).href);
+    await press(page, "I already applied");
+    await page.getByLabel("Application number").fill(number);
+    await page.getByLabel("Application code").fill(code);
+    await press(page, "Open my application");
+    await expect(page.getByText("A place is offered to your child.")).toBeVisible();
+    await shot(page, "apply-offer");
+    await press(page, "Accept the place");
+    await finish(page, "Accept the place");
+    await expect(page.getByText("You accepted the place.")).toBeVisible();
+
+    await page.goto(new URL("/applications", office).href);
+    await page.getByRole("link", { name: "Places and waiting lists" }).click();
+    await page.getByRole("link", { name: "Class 8" }).click();
+    await expect(page.getByRole("heading", { name: "Waiting list" })).toBeVisible();
+    await expect(page.getByRole("link", { name: number })).toBeVisible();
+    await expect(page.getByText("The waiting list is empty.")).toBeVisible();
+    await shot(page, "class-places");
+  });
 });

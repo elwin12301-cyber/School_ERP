@@ -31,6 +31,7 @@ export type MyApplication = Admissions["MyApplication"];
 export type Applicant = Admissions["Application"];
 export type ApplicationLine = Admissions["ApplicationLine"];
 export type AdmissionCheck = Admissions["Check"];
+export type Seats = Admissions["Seats"];
 export type ApplicationSend = Admissions["ApplicationSend"];
 export type AdmissionDocument = RoundClass["documents"] extends (infer K)[] | undefined ? K : never;
 type Academic = AcademicComponents["schemas"];

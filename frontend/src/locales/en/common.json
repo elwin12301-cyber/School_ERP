@@ -2943,6 +2943,50 @@
       "met": "met",
       "not_met": "not met",
       "not_known": "not known"
+    },
+    "decide": {
+      "button": "Decide",
+      "title_one": "Decide on {{count}} application",
+      "title_other": "Decide on {{count}} applications",
+      "what": "Decision",
+      "lastDay": "Last day to answer",
+      "reasonHint": "Staff can read it. Families cannot.",
+      "overSeats": "No seat is free. Why offer a place anyway?",
+      "accepted": "The family accepted",
+      "declined": "The family declined",
+      "history": "Decisions",
+      "until": "answer by {{date}}",
+      "byFamily": "The family",
+      "kinds": {
+        "offer": "Offer a place",
+        "waiting": "Waiting list",
+        "not_selected": "Not selected",
+        "accepted": "Accepted",
+        "declined": "Declined",
+        "withdrawn": "Withdrawn"
+      }
+    },
+    "places": {
+      "link": "Places and waiting lists",
+      "title": "Places",
+      "back": "Back to places",
+      "summary": "{{seats}} seats, {{applications}} applications, {{offered}} offered, {{accepted}} accepted, {{admitted}} admitted, {{waiting}} waiting",
+      "free_one": "{{count}} seat free",
+      "free_other": "{{count}} seats free",
+      "nobody": "Nobody has applied for this class.",
+      "decideChosen_one": "Decide on {{count}} chosen",
+      "decideChosen_other": "Decide on {{count}} chosen",
+      "waiting": "Waiting list",
+      "noWaiting": "The waiting list is empty.",
+      "up": "Move up",
+      "upNamed": "Move {{name}} up",
+      "change": "Change the order",
+      "changeHint": "Say why the order changes. The reason is kept.",
+      "draw": "Draw",
+      "drawHint": "A draw puts the undecided applications in a random order. It decides nothing by itself: you still offer the places.",
+      "drawn": "Draw {{number}}, held by {{name}} on {{date}}",
+      "hold": "Hold a draw",
+      "holdHint": "The result is kept and cannot be changed."
     }
   },
   "apply": {
@@ -3023,7 +3067,11 @@
       "fees": "Fees",
       "payAtOffice": "Pay at the school office.",
       "withdraw": "Withdraw application",
-      "withdrawHint": "The application is then no longer considered. This cannot be undone."
+      "withdrawHint": "The application is then no longer considered. This cannot be undone.",
+      "accept": "Accept the place",
+      "decline": "Decline the place",
+      "acceptHint": "The school keeps the place for your child.",
+      "declineHint": "The place goes to another child. This cannot be undone."
     },
     "files": {
       "title": "Documents",

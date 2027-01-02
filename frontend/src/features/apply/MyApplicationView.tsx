@@ -28,6 +28,13 @@ export function MyApplicationView({ now, onChange, onLeave }: Props) {
       onChange(answer);
     },
   });
+  const [answering, setAnswering] = useState<boolean | null>(null);
+  const answer = useAction((accept: boolean) => send(api.POST("/apply/application/offer", { body: { accept } })), {
+    onDone: (next) => {
+      setAnswering(null);
+      onChange(next);
+    },
+  });
   const leave = useAction(() => send(api.POST("/apply/close")), { onDone: onLeave });
   const ongoing = ONGOING.includes(now.state);
   return (
@@ -43,6 +50,27 @@ export function MyApplicationView({ now, onChange, onLeave }: Props) {
           ...(now.offer_last_day ? [[t("apply.mine.answerBy"), dates.date(now.offer_last_day)] as [string, string]] : []),
         ]}
       />
+      {now.state === "offer" && (
+        <div className="actions">
+          <Button kind="primary" onPress={() => setAnswering(true)}>
+            {t("apply.mine.accept")}
+          </Button>
+          <Button onPress={() => setAnswering(false)}>{t("apply.mine.decline")}</Button>
+        </div>
+      )}
+      {answering !== null && (
+        <ConfirmDialog
+          title={t(answering ? "apply.mine.accept" : "apply.mine.decline")}
+          action={t(answering ? "apply.mine.accept" : "apply.mine.decline")}
+          danger={!answering}
+          pending={answer.pending}
+          error={answer.error}
+          onConfirm={() => void answer.run(answering)}
+          onClose={() => setAnswering(null)}
+        >
+          <p>{t(answering ? "apply.mine.acceptHint" : "apply.mine.declineHint")}</p>
+        </ConfirmDialog>
+      )}
       {(now.missing.length > 0 || now.requests.length > 0) && ongoing && (
         <Section title={t("apply.mine.missing")}>
           <ul>

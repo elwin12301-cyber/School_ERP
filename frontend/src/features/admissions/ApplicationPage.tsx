@@ -13,6 +13,7 @@ import { fileBody, useAge } from "../apply/data";
 import { FileForm } from "../apply/FileForm";
 import { useSchools } from "../schools/useSchools";
 import { ADMISSIONS, DOCUMENTS, useAdmissionData } from "./data";
+import { DecideDialog } from "./DecideDialog";
 
 export function ApplicationPage() {
   const id = useParams().id ?? "";
@@ -23,6 +24,7 @@ export function ApplicationPage() {
 }
 
 const OVER = ["admitted", "not_selected", "withdrawn"];
+const OPEN_TO_DECISION = ["received", "waiting_list", "offered", "not_selected"];
 
 function One({ now }: { now: Applicant }) {
   const { t } = useTranslation();
@@ -31,8 +33,11 @@ function One({ now }: { now: Applicant }) {
   const schools = useSchools().data ?? [];
   const handles = schools.some((s) => can("admission.handle", s.id) || s.campuses.some((c) => can("admission.handle", s.id, c.id)));
   const changes = handles && now.state !== "admitted";
+  const decides = schools.some(
+    (s) => s.id === now.school_id && (can("admission.decide", s.id) || s.campuses.some((c) => can("admission.decide", s.id, c.id))),
+  );
   const ongoing = !OVER.includes(now.state);
-  const [dialog, setDialog] = useState<"edit" | "withdraw" | "code" | "request" | null>(null);
+  const [dialog, setDialog] = useState<"edit" | "withdraw" | "code" | "request" | "decide" | null>(null);
   const [code, setCode] = useState("");
   const params = { path: { application_id: now.id } };
   const close = () => setDialog(null);
@@ -46,6 +51,10 @@ function One({ now }: { now: Applicant }) {
     refresh,
     onDone: (answer) => setCode(answer.code),
   });
+  const answer = useAction(
+    (accept: boolean) => send(api.POST("/admission-applications/{application_id}/offer-answer", { params, body: { accept } })),
+    { refresh, success: t("admissions.saved") },
+  );
   return (
     <Page title={now.full_name} actions={<LinkButton to="/applications">{t("admissions.back")}</LinkButton>}>
       <p>
@@ -88,10 +97,30 @@ function One({ now }: { now: Applicant }) {
       </Section>
       {now.checks.length > 0 && <Checks now={now} changes={changes && ongoing} />}
       <Documents now={now} changes={changes && ongoing} />
+      {now.decisions.length > 0 && <History now={now} />}
+      {answer.error && <Notice kind="error">{answer.error.message}</Notice>}
+      {decides && OPEN_TO_DECISION.includes(now.state) && (
+        <div className="actions">
+          <Button kind="primary" onPress={() => setDialog("decide")}>
+            {t("admissions.decide.button")}
+          </Button>
+        </div>
+      )}
+      {changes && now.state === "offered" && (
+        <div className="actions">
+          <Button isPending={answer.pending} onPress={() => void answer.run(true)}>
+            {t("admissions.decide.accepted")}
+          </Button>
+          <Button isPending={answer.pending} onPress={() => void answer.run(false)}>
+            {t("admissions.decide.declined")}
+          </Button>
+        </div>
+      )}
+      {dialog === "decide" && <DecideDialog schoolId={now.school_id} ids={[now.id]} onClose={close} />}
       {changes && (
         <div className="actions">
           {ongoing && (
-            <Button kind="primary" isPending={update.pending} onPress={() => void update.run({ checked: !now.checked })}>
+            <Button isPending={update.pending} onPress={() => void update.run({ checked: !now.checked })}>
               {t(now.checked ? "admissions.one.uncheck" : "admissions.one.markChecked")}
             </Button>
           )}
@@ -150,6 +179,28 @@ function One({ now }: { now: Applicant }) {
         </Dialog>
       )}
     </Page>
+  );
+}
+
+function History({ now }: { now: Applicant }) {
+  const { t } = useTranslation();
+  const dates = useDates();
+  return (
+    <Section title={t("admissions.decide.history")}>
+      <ul className="plain">
+        {now.decisions.map((d, i) => (
+          <li key={i}>
+            <span>
+              {t(`admissions.decide.kinds.${d.kind}`)}
+              {d.last_day && d.kind === "offer" && `, ${t("admissions.decide.until", { date: dates.date(d.last_day) })}`}
+              <span className="hint">
+                {[d.by ?? t("admissions.decide.byFamily"), dates.date(d.at.slice(0, 10)), d.reason].filter(Boolean).join(", ")}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }
 

@@ -1076,6 +1076,8 @@ export interface components {
         };
         Application: {
             /** Format: uuid */
+            school_id: string;
+            /** Format: uuid */
             id: string;
             number: string;
             /** Format: uuid */

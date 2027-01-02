@@ -268,6 +268,7 @@ class Money(Output):
 
 class Application(Output):
     id: UUID
+    school_id: UUID
     number: str
     round_class_id: UUID
     class_name: str

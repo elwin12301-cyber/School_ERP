@@ -26,6 +26,7 @@ import { Suspended } from "../features/errors/Suspended";
 import { AdmissionSetup } from "../features/admissions/AdmissionSetup";
 import { ApplicationPage } from "../features/admissions/ApplicationPage";
 import { Applications } from "../features/admissions/Applications";
+import { ClassPlaces, Places } from "../features/admissions/Places";
 import { EnterApplication } from "../features/admissions/EnterApplication";
 import { ApplyPage } from "../features/apply/ApplyPage";
 import { AssessmentsPage } from "../features/exams/AssessmentsPage";
@@ -225,6 +226,8 @@ function SignedIn() {
           <Route path="applications" element={<Allowed code="admission.view" page={<Applications />} />} />
           <Route path="applications/setup" element={<Allowed code="admission.view" page={<AdmissionSetup />} />} />
           <Route path="applications/new" element={<Allowed code="admission.handle" page={<EnterApplication />} />} />
+          <Route path="applications/places" element={<Allowed code="admission.view" page={<Places />} />} />
+          <Route path="applications/classes/:id" element={<Allowed code="admission.view" page={<ClassPlaces />} />} />
           <Route path="applications/:id" element={<Allowed code="admission.view" page={<ApplicationPage />} />} />
           <Route path="exams" element={<Allowed code="exam.view" page={<ExamsPage />} />} />
           <Route path="exams/setup" element={<Allowed code="exam.view" page={<ExamSetup />} />} />

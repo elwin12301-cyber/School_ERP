@@ -2410,6 +2410,7 @@ components:
     Application:
       type: object
       properties:
+        school_id: {type: string, format: uuid}
         id:
           type: string
           format: uuid
@@ -2576,6 +2577,7 @@ components:
         version:
           type: integer
       required:
+      - school_id
       - id
       - number
       - round_class_id

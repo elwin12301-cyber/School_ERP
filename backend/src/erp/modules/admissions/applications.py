@@ -137,7 +137,7 @@ def out(ctx: Context, row: Application) -> dict[str, Any]:
     )
     people = identity.get_users(ctx.db, {d.by for d in decisions if d.by})
     kinds = {d.kind for d in documents}
-    fields = ("id", "number", "round_class_id", *EDITABLE, "source", "waiting_position")
+    fields = ("id", "school_id", "number", "round_class_id", *EDITABLE, "source", "waiting_position")
     return {
         **{f: getattr(row, f) for f in fields},
         "class_name": academics.class_names(ctx, row.school_id).get(asked.class_id, ""),
