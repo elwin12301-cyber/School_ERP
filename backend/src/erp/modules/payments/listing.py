@@ -11,6 +11,7 @@ from erp.adapters.payments.base import ProviderRefused, ProviderUnavailable
 from erp.core import paging
 from erp.core.errors import AppError, not_found
 from erp.core.request_context import Context
+from erp.modules.admissions import public as admissions
 from erp.modules.fees import public as fees
 from erp.modules.payments import common, confirming
 from erp.modules.payments.models import (
@@ -52,9 +53,12 @@ def _described(ctx: Context, school_id: UUID, rows: list[PaymentAttempt]) -> lis
         paid.setdefault(p.attempt_id, []).append(p)
     everything = [p for group in paid.values() for p in group]
     ids = [p.id for p in everything]
-    names = students.at_school(ctx, {a.student_id for a in rows}, school_id)
+    names = students.at_school(ctx, {a.student_id for a in rows if a.student_id}, school_id)
     places = students.place_of(ctx, list(names.values()))
-    receipts = fees.receipts_of(ctx, [p.entry_id for p in everything])
+    applied = admissions.names(ctx, school_id, {a.application_id for a in rows if a.application_id})
+    receipts = fees.receipts_of(ctx, [p.entry_id for p in everything if p.entry_id])
+    of_money = [p.applicant_money_id for p in everything if p.applicant_money_id]
+    numbers = fees.applicants.numbers(ctx, of_money)
     refund, line = OnlineRefund, SettlementLine
     gone = {
         i: int(amount)
@@ -74,16 +78,19 @@ def _described(ctx: Context, school_id: UUID, rows: list[PaymentAttempt]) -> lis
     }
     result = []
     for a in rows:
-        place = places.get(a.student_id)
+        place = places.get(a.student_id) if a.student_id else None
+        student = names.get(a.student_id) if a.student_id else None
+        name, class_name = applied.get(a.application_id, ("", "")) if a.application_id else ("", "")
         for p in paid.get(a.id) or [None]:  # type: ignore[list-item]
-            receipt = receipts.get(p.entry_id) if p else None
+            receipt = receipts.get(p.entry_id) if p and p.entry_id else None
+            number = numbers.get(p.applicant_money_id) if p and p.applicant_money_id else None
             result.append(
                 {
                     "id": p.id if p else a.id,
                     "attempt_id": a.id,
                     "student_id": a.student_id,
-                    "full_name": names[a.student_id].name if a.student_id in names else "",
-                    "class_name": place.label if place else None,
+                    "full_name": student.name if student else name,
+                    "class_name": place.label if place else class_name or None,
                     "amount": p.amount if p else a.amount,
                     "status": a.status,
                     "way": p.way if p else None,
@@ -92,7 +99,7 @@ def _described(ctx: Context, school_id: UUID, rows: list[PaymentAttempt]) -> lis
                     "confirmed_at": p.confirmed_at if p else None,
                     "provider_number": p.provider_payment_id if p else None,
                     "receipt_id": receipt[0] if receipt else None,
-                    "receipt_number": receipt[1] if receipt else None,
+                    "receipt_number": receipt[1] if receipt else number,
                     "refunded": gone.get(p.id, 0) if p else 0,
                     "settled_on": settled.get(p.id) if p else None,
                 }

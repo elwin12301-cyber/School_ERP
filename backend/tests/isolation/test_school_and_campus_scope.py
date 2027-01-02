@@ -84,6 +84,7 @@ def test_every_operation_with_an_identifier(app, org):
         "sendApplication",
         "sendEnquiry",
         "getMyReceipt",
+        "getApplicantPayment",
     }  # not a matter of a staff member's place
     for operation, method, path in all_operations(app):
         if "{" in path and not path.startswith("/platform") and operation not in provider | public:

@@ -8,10 +8,11 @@ from erp.adapters.payments.base import Keys, Provider
 from erp.core.errors import conflict, not_found
 from erp.core.request_context import Context, unattended_context
 from erp.modules.access import public as access
+from erp.modules.admissions import public as admissions
 from erp.modules.audit.public import Event
 from erp.modules.fees import public as fees
 from erp.modules.identity import public as identity
-from erp.modules.payments.models import PaymentAccount
+from erp.modules.payments.models import PaymentAccount, PaymentAttempt
 from erp.modules.students import public as students
 
 
@@ -54,3 +55,18 @@ def record(
         students.record(ctx, found[student_id], action, new=new)
     else:
         ctx.record(Event(action, school_id=school_id, new=new))
+
+
+def lock_payer(ctx: Context, student_id: UUID | None, application_id: UUID | None) -> None:
+    """Of the student, or of the application. A confirmation at the same moment comes first."""
+    if student_id:
+        students.lock(ctx, [student_id])
+    elif application_id:
+        admissions.lock(ctx, application_id)
+
+
+def record_attempt(ctx: Context, action: str, attempt: PaymentAttempt, **new: Any) -> None:
+    if attempt.application_id:
+        admissions.record(ctx, attempt.application_id, action, attempt.lines["kind"], **new)
+    else:
+        record(ctx, action, attempt.school_id, attempt.student_id, **new)

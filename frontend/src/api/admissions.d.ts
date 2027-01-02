@@ -1072,7 +1072,12 @@ export interface components {
             /** @enum {string} */
             status: "started" | "confirmed" | "failed" | "expired";
             receipt_number: string | null;
-            checkout: Record<string, never> | null;
+            checkout: {
+                address: string;
+                fields: {
+                    [key: string]: string;
+                };
+            } | null;
         };
         Application: {
             /** Format: uuid */
@@ -1303,6 +1308,11 @@ export interface components {
             version: number;
         };
         StepSave: {
+            /**
+             * Format: uuid
+             * @description None for a new time
+             */
+            id?: string | null;
             version: number;
             /** @enum {string} */
             kind: "test" | "interview";

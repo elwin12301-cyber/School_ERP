@@ -102,7 +102,7 @@ function Payments({ schoolId }: { schoolId: string }) {
             title: t("fees.student"),
             cell: (p) => (
               <>
-                <Link to={`/fees/students/${p.student_id}`}>{p.full_name}</Link>
+                {p.student_id ? <Link to={`/fees/students/${p.student_id}`}>{p.full_name}</Link> : p.full_name}
                 {p.class_name && <span className="hint">{p.class_name}</span>}
               </>
             ),

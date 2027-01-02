@@ -12,10 +12,10 @@ from sqlalchemy import select
 from erp.adapters.payments.base import Found
 from erp.core import clock
 from erp.core.request_context import Context
+from erp.modules.admissions import public as admissions
 from erp.modules.fees import public as fees
 from erp.modules.payments import common, problems
 from erp.modules.payments.models import OnlinePayment, PaymentAccount, PaymentAttempt
-from erp.modules.students import public as students
 
 Progress = Literal["untried", "trying", "finished"]
 
@@ -36,7 +36,7 @@ def check(ctx: Context, attempt: PaymentAttempt) -> Progress:
         else:
             _enter(work, attempt, p)
     if not paid and attempt.status == "started":
-        students.lock(ctx, [attempt.student_id])  # a confirmation at the same moment comes first
+        common.lock_payer(ctx, attempt.student_id, attempt.application_id)
         if attempt.status == "started":
             attempt.tried = any(p.status == "pending" for p in found)
             if found and not attempt.tried:
@@ -50,22 +50,25 @@ def check(ctx: Context, attempt: PaymentAttempt) -> Progress:
 def fail(ctx: Context, attempt: PaymentAttempt) -> None:
     """Not final: if the provider says later that it was paid, it is entered."""
     attempt.status = "failed"
-    common.record(
-        ctx, "payment.failed", attempt.school_id, attempt.student_id, amount=attempt.amount
-    )
+    common.record_attempt(ctx, "payment.failed", attempt, amount=attempt.amount)
 
 
 def _enter(ctx: Context, attempt: PaymentAttempt, paid: Found) -> None:
     """The entry, its receipt and the payment are saved together, and only once."""
-    students.lock(ctx, [attempt.student_id])
+    common.lock_payer(ctx, attempt.student_id, attempt.application_id)
     known = select(OnlinePayment.id).where(OnlinePayment.provider_payment_id == paid.number)
     if ctx.db.scalar(known):
         return
+    if attempt.application_id:
+        _enter_applicant(ctx, attempt, attempt.application_id, paid)
+        return
+    student_id = attempt.student_id
+    assert student_id  # noqa: S101  an attempt is of a student or of an application
     wanted = [(UUID(i), amount) for i, amount in attempt.lines["dues"]]
     if attempt.status == "confirmed":
         wanted = []  # a second payment for one order. All of it is an advance
     entered = fees.enter(
-        ctx, attempt.student_id, attempt.school_id, paid.amount, wanted, paid.paid_at, paid.number
+        ctx, student_id, attempt.school_id, paid.amount, wanted, paid.paid_at, paid.number
     )
     ctx.db.add(
         OnlinePayment(
@@ -73,7 +76,7 @@ def _enter(ctx: Context, attempt: PaymentAttempt, paid: Found) -> None:
             attempt_id=attempt.id,
             account_id=attempt.account_id,
             school_id=attempt.school_id,
-            student_id=attempt.student_id,
+            student_id=student_id,
             provider_payment_id=paid.number,
             entry_id=entered.entry_id,
             amount=paid.amount,
@@ -82,10 +85,42 @@ def _enter(ctx: Context, attempt: PaymentAttempt, paid: Found) -> None:
             confirmed_at=clock.now(),
         )
     )
+    _confirmed(ctx, attempt)
+    common.record(
+        ctx, "payment.confirmed", attempt.school_id, student_id, amount=paid.amount,
+        receipt=entered.number, balance=entered.balance, way=paid.way, provider_number=paid.number,
+    )  # fmt: skip
+
+
+def _confirmed(ctx: Context, attempt: PaymentAttempt) -> None:
     if attempt.status != "confirmed":
         attempt.status, attempt.next_check_at, attempt.tried = "confirmed", None, False
     ctx.db.flush()
-    common.record(
-        ctx, "payment.confirmed", attempt.school_id, attempt.student_id, amount=paid.amount,
-        receipt=entered.number, balance=entered.balance, way=paid.way, provider_number=paid.number,
+
+
+def _enter_applicant(
+    ctx: Context, attempt: PaymentAttempt, application_id: UUID, paid: Found
+) -> None:
+    kind = attempt.lines["kind"]
+    money_id = admissions.enter(ctx, application_id, kind, paid.amount, paid.number, paid.paid_at)
+    ctx.db.add(
+        OnlinePayment(
+            organization_id=ctx.organization.id,
+            attempt_id=attempt.id,
+            account_id=attempt.account_id,
+            school_id=attempt.school_id,
+            application_id=application_id,
+            applicant_money_id=money_id,
+            provider_payment_id=paid.number,
+            amount=paid.amount,
+            way=paid.way,
+            paid_at=paid.paid_at,
+            confirmed_at=clock.now(),
+        )
+    )
+    _confirmed(ctx, attempt)
+    admissions.settle_late(ctx, application_id, money_id)
+    common.record_attempt(
+        ctx, "payment.confirmed", attempt, amount=paid.amount, way=paid.way,
+        provider_number=paid.number,
     )  # fmt: skip

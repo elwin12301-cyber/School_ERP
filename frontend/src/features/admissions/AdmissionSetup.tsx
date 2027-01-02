@@ -402,6 +402,7 @@ function ClassForm({ round, now, onClose }: { round: AdmissionRound; now: RoundC
   const [young, setYoung] = useState(now ? (now.young ? "yes" : "no") : "");
   const [documents, setDocuments] = useState<string[]>(now?.documents ?? []);
   const [required, setRequired] = useState(now?.application_fee_required ?? false);
+  const [steps, setSteps] = useState(now?.steps_on ?? false);
   const save = useAction(
     async (v: Record<string, string>) => {
       const params = { path: { round_id: round.id } };
@@ -411,7 +412,7 @@ function ClassForm({ round, now, onClose }: { round: AdmissionRound; now: RoundC
         class_id: now?.class_id ?? v.class_id ?? "",
         seats: Number(v.seats),
         young: young === "yes",
-        steps_on: young === "no" && (now?.steps_on ?? false),
+        steps_on: young === "no" && steps,
         reference_date: v.reference_date || null,
         min_age_months: months(v.min_years, v.min_months),
         max_age_months: months(v.max_years, v.max_months),
@@ -466,6 +467,9 @@ function ClassForm({ round, now, onClose }: { round: AdmissionRound; now: RoundC
             { value: "no", label: t("admissions.classes.no") },
           ]}
         />
+        {young === "no" && (
+          <CheckField label={t("admissions.classes.stepsOn")} hint={t("admissions.classes.stepsNote")} isSelected={steps} onChange={setSteps} />
+        )}
         {age("min", now?.min_age_months)}
         {age("max", now?.max_age_months)}
         <TextField name="reference_date" type="date" label={t("admissions.classes.referenceDate")} hint={t("admissions.classes.referenceDateHint")} defaultValue={now?.reference_date ?? ""} />

@@ -62,15 +62,15 @@ suspended places where it changes something, and have a case in the two isolatio
 
 ## Phase 8: User Story 6 - Fees (P2)
 
-- [ ] T021 [P] [US6] Tests for office and online fees, refunds, carrying over and totals in backend/tests/integration/test_admission_fees.py [6.1-6.5, SC-005]
+- [x] T021 [P] [US6] Tests for office and online fees, refunds, carrying over and totals in backend/tests/integration/test_admission_fees.py [6.1-6.5, SC-005]
 - [x] T022 [US6] Applicant money in fees/applicants.py, 0025_applicant_money.py, day totals and reports [FR-025 to FR-027, R4]
-- [ ] T023 [US6] Attempts for applications in payments/, returns, messages and refunds [FR-026, FR-028, R5]
-- [ ] T024 [US6] Build fee screens for office and family, receipts, refunds, and the payment page rule in infra/proxy/Caddyfile [6.1-6.5]
+- [x] T023 [US6] Attempts for applications in payments/, returns, messages and refunds [FR-026, FR-028, R5]
+- [x] T024 [US6] Build fee screens for office and family, receipts, refunds, and the payment page rule in infra/proxy/Caddyfile [6.1-6.5]
 
 ## Phase 9: User Story 7 - Tests and interviews (P2)
 
-- [ ] T025 [P] [US7] Tests for steps, places, results and young classes in backend/tests/integration/test_admission_steps.py [7.1-7.5]
-- [ ] T026 [US7] Implement admissions/steps.py and its screens [FR-021 to FR-024]
+- [x] T025 [P] [US7] Tests for steps, places, results and young classes in backend/tests/integration/test_admission_steps.py [7.1-7.5]
+- [x] T026 [US7] Implement admissions/steps.py and its screens [FR-021 to FR-024]
 
 ## Phase 10: User Story 8 - Enquiries (P2)
 

@@ -12,6 +12,7 @@ import { NotFound } from "../errors/NotFound";
 import { SchoolChoice, useStudentSchools } from "../students/data";
 import { ADMISSIONS, useAdmissionData, useRounds } from "./data";
 import { DecideDialog } from "./DecideDialog";
+import { Steps } from "./Steps";
 
 /** Seats of each class, and where they went. */
 export function Places() {
@@ -90,6 +91,7 @@ export function ClassPlaces() {
             actions={<LinkButton to={`/applications/places?school=${schoolId}`}>{t("admissions.places.back")}</LinkButton>}
           >
             <Applicants schoolId={schoolId} classId={id} decides={decides} />
+            {chosen.steps_on && <Steps schoolId={schoolId} campusId={round.campus_id} classId={id} />}
             <WaitingList classId={id} decides={decides} />
             <Draws classId={id} decides={decides} />
           </Page>
@@ -103,6 +105,7 @@ function Applicants({ schoolId, classId, decides }: { schoolId: string; classId:
   const { t } = useTranslation();
   const [picked, setPicked] = useState<string[]>([]);
   const [deciding, setDeciding] = useState(false);
+  const [byResult, setByResult] = useState(false);
   const pages = usePages<ApplicationLine>([ADMISSIONS, "class", classId], (cursor) =>
     send(
       api.GET("/admissions/schools/{school_id}/applications", {
@@ -111,11 +114,20 @@ function Applicants({ schoolId, classId, decides }: { schoolId: string; classId:
     ),
   );
   const open = (r: ApplicationLine) => ["received", "waiting_list", "offered", "not_selected"].includes(r.state);
+  const everyone = pages.data?.pages.flatMap((p) => p.items) ?? [];
+  const results = everyone.some((r) => r.result !== null);
+  // Highest marks first. Words and absences follow. A person still decides (Story 7).
+  const marks = (r: ApplicationLine) => Number.parseFloat(r.result ?? "") || -1;
+  const sorted =
+    byResult && pages.data
+      ? { ...pages, data: { ...pages.data, pages: [{ items: [...everyone].sort((a, b) => marks(b) - marks(a)), next_cursor: null }] } }
+      : pages;
   return (
     <Section title={t("admissions.list.title")}>
+      {results && <CheckField label={t("admissions.steps.sort")} isSelected={byResult} onChange={setByResult} />}
       <Table
         label={t("admissions.list.title")}
-        pages={pages}
+        pages={sorted}
         rowKey={(r) => r.id}
         empty={t("admissions.places.nobody")}
         columns={[
@@ -137,6 +149,7 @@ function Applicants({ schoolId, classId, decides }: { schoolId: string; classId:
               ),
           },
           { title: t("admissions.list.state"), cell: (r) => <Status value={r.state} /> },
+          ...(results ? [{ title: t("admissions.steps.result"), cell: (r: ApplicationLine) => r.result }] : []),
         ]}
       />
       {decides && (

@@ -45,6 +45,7 @@
     "too_large": "The picture is larger than 1 MB.",
     "unsafe": "The safety check refused this file.",
     "before_start": "The end must be after the start.",
+    "not_with_absent": "Leave the marks empty for an absent child.",
     "too_long": "A year can last at most 18 months.",
     "outside_year": "A term must stay inside the year.",
     "same_name": "Use each name only once.",
@@ -1019,6 +1020,9 @@
       "enquiry_created": "Recorded an enquiry",
       "enquiry_updated": "Changed an enquiry",
       "applicant_fee_collected": "Took a fee from an applicant",
+      "selection_step_saved": "Planned a test or interview",
+      "selection_step_given": "Gave applicants a time",
+      "selection_result_recorded": "Recorded a result of a test or interview",
       "applicant_fee_refund_asked": "Asked to refund an applicant",
       "applicant_fee_refunded": "Refunded an applicant",
       "applicant_fee_refund_refused": "Refused an applicant refund",
@@ -2862,7 +2866,9 @@
       "admissionFeeHint": "Charge only what your state allows. Capitation fees are forbidden.",
       "admissionFeeOf": "admission fee {{amount}}",
       "removeNamed": "Remove {{name}}",
-      "removeHint": "A class that someone applied to cannot be removed."
+      "removeHint": "A class that someone applied to cannot be removed.",
+      "stepsOn": "Hold a test or interview",
+      "stepsNote": "The law forbids any test or interview of a child or parent for admission to classes 1 to 8. Turn this on only for a higher class."
     },
     "documents": {
       "birth_certificate": "Birth certificate",
@@ -3037,6 +3043,35 @@
       "waiting": "Refunds waiting for a decision",
       "approve": "Approve",
       "refuse": "Refuse"
+    },
+    "steps": {
+      "title": "Tests and interviews",
+      "none": "No test or interview is planned.",
+      "add": "Plan a test or interview",
+      "change": "Change the time",
+      "kind": "Kind",
+      "kinds": {
+        "test": "Test",
+        "interview": "Interview"
+      },
+      "on": "Date",
+      "startsAt": "Starts at",
+      "place": "Place",
+      "bring": "What to bring",
+      "toBring": "Bring: {{what}}",
+      "places": "Places",
+      "given": "{{given}} of {{places}} places given",
+      "give": "Give this time",
+      "giveNamed": "Give this time: {{name}}",
+      "results": "Results",
+      "resultsNamed": "Results: {{name}}",
+      "absent": "Absent",
+      "marks": "Marks",
+      "remark": "Remark",
+      "saveNamed": "Save the result of {{name}}",
+      "result": "Result",
+      "sort": "Sort by result",
+      "edit": "Change"
     }
   },
   "apply": {
@@ -3123,7 +3158,9 @@
       "acceptHint": "The school keeps the place for your child.",
       "declineHint": "The place goes to another child. This cannot be undone.",
       "paid": "Paid",
-      "receipt": "Receipt {{number}}"
+      "receipt": "Receipt {{number}}",
+      "pay": "Pay {{amount}} online",
+      "back": "Back to my application"
     },
     "files": {
       "title": "Documents",

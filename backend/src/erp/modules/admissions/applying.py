@@ -12,7 +12,7 @@ from erp.core import clock, idempotency
 from erp.core.errors import AppError, conflict, invalid, not_found
 from erp.core.request_context import APPLICANT_COOKIE, Context
 from erp.modules.academics import public as academics
-from erp.modules.admissions import checks, deciding, files, forms, reach, rounds
+from erp.modules.admissions import checks, deciding, files, forms, reach, rounds, steps
 from erp.modules.admissions import schemas as s
 from erp.modules.admissions.models import (
     AdmissionRound,
@@ -24,6 +24,7 @@ from erp.modules.admissions.models import (
     PublicRequest,
     RoundClass,
 )
+from erp.modules.admissions.online import online_open
 from erp.modules.audit.public import Event
 from erp.modules.fees import public as fees
 from erp.modules.organizations import public as organizations
@@ -293,10 +294,10 @@ def _view(ctx: Context, row: Application) -> dict[str, Any]:
         ],
         "missing": missing,
         "requests": [{"kind": r.kind, "note": r.note} for r in requests],
-        "steps": [],
+        "steps": steps.of_family(ctx, row.id),
         "offer_last_day": row.offer_last_day,
         "fees": asked_fees,
-        "online": False,
+        "online": online_open(ctx, row.school_id),
     }
 
 

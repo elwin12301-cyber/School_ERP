@@ -339,6 +339,8 @@ def open_context(request: Request, access_rule: str, operation: str, auth_host: 
                 ctx.applicant_id = _applicant_readers[0](db, token)
             if ctx.applicant_id is None:
                 raise AppError(401, "not_signed_in")
+            # Names of schools, and no permission, whoever else is signed in on this browser.
+            ctx.grants = access.Grants(hierarchy=organizations.hierarchy(db))
             return ctx
         if ctx.session is None:
             raise AppError(401, "not_signed_in", clear_cookie=bool(cookie))

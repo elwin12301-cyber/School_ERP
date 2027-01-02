@@ -24,7 +24,7 @@ TAKEN_IN = {
 }
 
 
-def _record(ctx: Context, action: str, row: Application, kind: str, **new: Any) -> None:
+def record(ctx: Context, action: str, row: Application, kind: str, **new: Any) -> None:
     ctx.record(
         Event(
             action, "success", "application", row.id, row.school_id, row.campus_id,
@@ -72,7 +72,7 @@ def take(ctx: Context, application_id: UUID, key: str | None, body: s.TakeFee) -
         ctx, applicant(ctx, row), body.kind, name, amount, body.method, body.reference
     )
     idempotency.remember(ctx.db, "takeApplicantFee", key, sent, money.id)
-    _record(ctx, "applicant_fee.collected", row, body.kind)
+    record(ctx, "applicant_fee.collected", row, body.kind)
     return fees.applicants.receipt(money)
 
 
@@ -104,7 +104,7 @@ def ask_refund(ctx: Context, money_id: UUID, body: s.RefundAsk) -> dict[str, Any
         # The money is now in the student's account, and is returned there.
         raise conflict("already_admitted")
     refund = fees.applicants.ask_refund(ctx, money, body.amount, body.method, body.reason)
-    _record(ctx, "applicant_fee.refund_asked", row, money.kind, reason=body.reason)
+    record(ctx, "applicant_fee.refund_asked", row, money.kind, reason=body.reason)
     [result] = fees.applicants.described(ctx, [refund])
     return result
 
@@ -114,7 +114,7 @@ def decide_refund(ctx: Context, refund_id: UUID, body: s.RefundDecision) -> dict
     _, row = _money(ctx, money.id, "fee.approve")
     fees.applicants.decide_refund(ctx, refund, body.approve, body.version, body.note)
     action = "applicant_fee.refunded" if body.approve else "applicant_fee.refund_refused"
-    _record(ctx, action, row, money.kind, reason=body.note)
+    record(ctx, action, row, money.kind, reason=body.note)
     [result] = fees.applicants.described(ctx, [refund])
     return result
 

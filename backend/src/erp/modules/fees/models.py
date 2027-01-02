@@ -502,6 +502,7 @@ class ApplicantMoney(Identified, Tenant, Caused, Base):
 class ApplicantRefund(Identified, Tenant, Versioned, Timestamps, Base):
     __tablename__ = "applicant_refunds"
     __table_args__ = (
+        UniqueConstraint("organization_id", "id", name="uq_applicant_refunds_id"),
         CheckConstraint("decided_by <> asked_by", name="two"),
         linked(["money_id"], "applicant_money", ["id"], "fk_applicant_refunds_money"),
         tenant_fk("asked_by", "users"),

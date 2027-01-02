@@ -30,6 +30,12 @@ class Online(Protocol):
     ) -> None:
         """Send approved money back. Saved together with the entry, so that none is forgotten."""
 
+    def refund_applicant(self, ctx: Context, money_id: UUID, refund_id: UUID, amount: int) -> None:
+        """The same for money of a child who is not a student."""
+
+    def carried(self, ctx: Context, money_id: UUID, student_id: UUID, entry_id: UUID) -> None:
+        """The money of an applicant is now an entry in a student's account."""
+
 
 _online: list[Online] = []
 
@@ -41,6 +47,16 @@ def register(online: Online) -> None:
 def send_back(ctx: Context, request_id: UUID, payment: FeeEntry, refund: FeeEntry) -> None:
     ctx.db.flush()
     _online[0].refund(ctx, request_id, payment.id, refund.id, refund.amount)
+
+
+def send_back_applicant(ctx: Context, money_id: UUID, refund_id: UUID, amount: int) -> None:
+    ctx.db.flush()
+    _online[0].refund_applicant(ctx, money_id, refund_id, amount)
+
+
+def note_carried(ctx: Context, money_id: UUID, student_id: UUID, entry_id: UUID) -> None:
+    ctx.db.flush()
+    _online[0].carried(ctx, money_id, student_id, entry_id)
 
 
 @dataclass(frozen=True)

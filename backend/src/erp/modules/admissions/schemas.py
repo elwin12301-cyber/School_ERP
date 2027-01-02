@@ -527,3 +527,52 @@ class FeeLine(Output):
 class FeePage(Output):
     items: list[FeeLine]
     next_cursor: str | None
+
+
+Time = Annotated[str, StringConstraints(pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$")]
+Where = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+
+class StepSave(Input):
+    id: UUID | None = None  # none for a new time
+    version: Annotated[int, Field(ge=0)]
+    kind: Literal["test", "interview"]
+    on: date
+    starts_at: Time
+    place: Where
+    bring: Where | None = None
+    places: Annotated[int, Field(ge=1)]
+
+
+class Step(Output):
+    id: UUID
+    kind: Literal["test", "interview"]
+    on: date
+    starts_at: str
+    place: str
+    bring: str | None
+    places: int
+    given: int
+    version: int
+
+
+class StepPlaces(Input):
+    application_ids: list[UUID] = Field(min_length=1, max_length=200)
+
+
+class Result(Output):
+    application_id: UUID
+    number: str
+    full_name: str
+    marks: int | None
+    remark: str | None
+    absent: bool
+    version: int
+
+
+class ResultSave(Input):
+    version: Annotated[int, Field(ge=0)]
+    marks: Annotated[int, Field(ge=0, le=100000)] | None = None  # hundredths: 4550 means 45.50
+    remark: Why | None = None
+    absent: bool
+    reason: Why | None = None

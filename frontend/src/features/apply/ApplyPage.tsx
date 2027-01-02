@@ -5,11 +5,11 @@ import { useTranslation } from "react-i18next";
 import { api, type MyApplication, type PublicSchool, send } from "../../api/client";
 import { useAction } from "../../app/actions";
 import { useDates } from "../../app/dates";
-import { useOrganizationContext } from "../../app/session";
 import { Button, CheckField, Copyable, EmptyState, Form, Notice, Page, Section, SelectField, TextField } from "../../components";
 import { Loaded } from "../academics/data";
 import { useMoney } from "../fees/data";
 import { ChildFields, childValues } from "./ChildFields";
+import { ApplyShell } from "./ApplyShell";
 import { useAge } from "./data";
 import { MyApplicationView } from "./MyApplicationView";
 
@@ -18,7 +18,6 @@ type View = { kind: "home" } | { kind: "sent"; number: string; code: string } | 
 /** The school's public admission page. A family needs no account (research R1). */
 export function ApplyPage() {
   const { t } = useTranslation();
-  const organization = useOrganizationContext().data;
   const [view, setView] = useState<View>({ kind: "home" });
   const schools = useQuery({ queryKey: ["apply", "schools"], queryFn: () => send(api.GET("/apply/schools")) });
   // After a reload, a family that is still signed in sees its application again.
@@ -26,39 +25,31 @@ export function ApplyPage() {
   const [left, setLeft] = useState(false);
   const signedIn = view.kind === "mine" ? view.now : view.kind === "home" && !left ? mine.data : undefined;
   return (
-    <div className="apply">
-      <a className="skip" href="#content">
-        {t("nav.skip")}
-      </a>
-      <header className="apply-board">
-        <p className="entry-name">{organization?.name}</p>
-      </header>
-      <main id="content" className="sheet apply-sheet">
-        {signedIn ? (
-          <MyApplicationView
-            now={signedIn}
-            onChange={(now) => setView({ kind: "mine", now })}
-            onLeave={() => {
-              setLeft(true);
-              setView({ kind: "home" });
-            }}
-          />
-        ) : view.kind === "sent" ? (
-          <Sent number={view.number} code={view.code} onOpen={(now) => setView({ kind: "mine", now })} />
-        ) : (
-          <Page title={t("apply.title")}>
-            <Loaded query={schools}>
-              {(list) => (
-                <>
-                  <ComeBack onOpen={(now) => setView({ kind: "mine", now })} />
-                  <Apply schools={list} onSent={(number, code) => setView({ kind: "sent", number, code })} />
-                </>
-              )}
-            </Loaded>
-          </Page>
-        )}
-      </main>
-    </div>
+    <ApplyShell>
+      {signedIn ? (
+        <MyApplicationView
+          now={signedIn}
+          onChange={(now) => setView({ kind: "mine", now })}
+          onLeave={() => {
+            setLeft(true);
+            setView({ kind: "home" });
+          }}
+        />
+      ) : view.kind === "sent" ? (
+        <Sent number={view.number} code={view.code} onOpen={(now) => setView({ kind: "mine", now })} />
+      ) : (
+        <Page title={t("apply.title")}>
+          <Loaded query={schools}>
+            {(list) => (
+              <>
+                <ComeBack onOpen={(now) => setView({ kind: "mine", now })} />
+                <Apply schools={list} onSent={(number, code) => setView({ kind: "sent", number, code })} />
+              </>
+            )}
+          </Loaded>
+        </Page>
+      )}
+    </ApplyShell>
   );
 }
 

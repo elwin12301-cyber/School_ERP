@@ -94,6 +94,13 @@ class PaymentAttempt(Identified, Tenant, Base):
         ),
         Index("ix_payment_attempts_student", "organization_id", "student_id"),
         Index("ix_payment_attempts_school", "organization_id", "school_id", "started_at"),
+        Index("ix_payment_attempts_application", "organization_id", "application_id"),
+        tenant_fk("application_id", "applications"),
+        CheckConstraint(
+            "(student_id IS NULL) <> (application_id IS NULL)"
+            " AND (user_id IS NULL) = (student_id IS NULL)",
+            name="payer",
+        ),
         account_of_school("fk_payment_attempts_account"),
         tenant_fk("student_id", "students"),
         tenant_fk("user_id", "users"),
@@ -102,8 +109,9 @@ class PaymentAttempt(Identified, Tenant, Base):
     )
     account_id: Mapped[UUID]
     school_id: Mapped[UUID]
-    student_id: Mapped[UUID]
-    user_id: Mapped[UUID]
+    student_id: Mapped[UUID | None]  # a student pays dues, an applicant a fee of admission
+    user_id: Mapped[UUID | None]
+    application_id: Mapped[UUID | None]
     amount: Mapped[int] = mapped_column(BigInteger)
     lines: Mapped[dict[str, Any]]  # {"dues": [[charge, amount], ...]}
     status: Mapped[str] = mapped_column(default="started")
@@ -146,6 +154,17 @@ class OnlinePayment(Identified, Tenant, Base):
         ),
         UniqueConstraint("organization_id", "entry_id", name="uq_online_payments_entry"),
         Index("ix_online_payments_attempt", "organization_id", "attempt_id"),
+        UniqueConstraint("organization_id", "applicant_money_id", name="uq_online_payments_money"),
+        tenant_fk("application_id", "applications"),
+        tenant_fk("applicant_money_id", "applicant_money"),
+        CheckConstraint(
+            "(application_id IS NULL) = (applicant_money_id IS NULL)", name="applicant"
+        ),
+        CheckConstraint(
+            "(student_id IS NULL) = (entry_id IS NULL)"
+            " AND (application_id IS NOT NULL OR entry_id IS NOT NULL)",
+            name="entry",
+        ),
         linked(
             ["account_id", "attempt_id"],
             "payment_attempts",
@@ -164,9 +183,11 @@ class OnlinePayment(Identified, Tenant, Base):
     attempt_id: Mapped[UUID]
     account_id: Mapped[UUID]
     school_id: Mapped[UUID]
-    student_id: Mapped[UUID]
+    student_id: Mapped[UUID | None]  # these two are set once, at admission, for an applicant
     provider_payment_id: Mapped[str]
-    entry_id: Mapped[UUID]
+    entry_id: Mapped[UUID | None]
+    application_id: Mapped[UUID | None]
+    applicant_money_id: Mapped[UUID | None]
     amount: Mapped[int] = mapped_column(BigInteger)
     way: Mapped[str]
     paid_at: Mapped[datetime]
@@ -188,12 +209,21 @@ class OnlineRefund(Identified, Tenant, Versioned, Timestamps, Base):
         CheckConstraint("amount > 0", name="amount"),
         CheckConstraint("kind IN ('refund','chargeback')", name="kind"),
         CheckConstraint("status IN ('sending','sent','done','refused')", name="status"),
-        CheckConstraint("kind = 'chargeback' OR request_id IS NOT NULL", name="request"),
+        UniqueConstraint(
+            "organization_id", "applicant_refund_id", name="uq_online_refunds_applicant"
+        ),
+        tenant_fk("applicant_refund_id", "applicant_refunds"),
+        CheckConstraint(
+            "kind = 'chargeback' OR request_id IS NOT NULL OR applicant_refund_id IS NOT NULL",
+            name="request",
+        ),
+        CheckConstraint("(entry_id IS NULL) = (applicant_refund_id IS NOT NULL)", name="entry"),
     )
     online_payment_id: Mapped[UUID]
     request_id: Mapped[UUID | None]
     kind: Mapped[str]
-    entry_id: Mapped[UUID]
+    entry_id: Mapped[UUID | None]
+    applicant_refund_id: Mapped[UUID | None]
     amount: Mapped[int] = mapped_column(BigInteger)
     status: Mapped[str]
     provider_refund_id: Mapped[str | None]  # or the number of the dispute

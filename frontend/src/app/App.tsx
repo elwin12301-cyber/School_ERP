@@ -29,6 +29,7 @@ import { ApplicationPage } from "../features/admissions/ApplicationPage";
 import { Applications } from "../features/admissions/Applications";
 import { ClassPlaces, Places } from "../features/admissions/Places";
 import { EnterApplication } from "../features/admissions/EnterApplication";
+import { ApplicantPaymentPage } from "../features/apply/ApplicantPayment";
 import { ApplyPage } from "../features/apply/ApplyPage";
 import { AssessmentsPage } from "../features/exams/AssessmentsPage";
 import { CorrectionsPage } from "../features/exams/CorrectionsPage";
@@ -133,6 +134,7 @@ function Screens() {
       </Route>
       {/* For families without an account: no session is read here. */}
       <Route path="admissions" element={<ApplyPage />} />
+      <Route path="admissions/pay/:payment" element={<ApplicantPaymentPage />} />
       <Route path="*" element={<SignedIn />} />
     </Routes>
   );

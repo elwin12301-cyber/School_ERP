@@ -22,6 +22,7 @@ from erp.modules.admissions import routes_deciding as admission_deciding
 from erp.modules.admissions import routes_fees as admission_fees
 from erp.modules.admissions import routes_public as admission_public
 from erp.modules.admissions import routes_setup as admission_setup
+from erp.modules.admissions import routes_steps as admission_steps
 from erp.modules.attendance import registration as attendance_registration  # noqa: F401
 from erp.modules.attendance import routes_overview, routes_registers, routes_school_days
 from erp.modules.audit import routes as audit_routes
@@ -42,6 +43,7 @@ from erp.modules.identity import (
 )
 from erp.modules.organizations import routes as organization_routes
 from erp.modules.payments import jobs as payment_jobs  # noqa: F401  sends refunds for fees
+from erp.modules.payments import routes_applicant as payments_applicant
 from erp.modules.payments import routes_provider as payments_provider
 from erp.modules.payments import routes_staff as payments_staff
 from erp.modules.platform_admin import routes as platform_routes
@@ -96,6 +98,8 @@ ROUTERS = (
     admission_fees.router,
     payments_staff.router,
     payments_provider.router,
+    payments_applicant.router,
+    admission_steps.router,
     portal_access.router,
     portal_family.router,
 )

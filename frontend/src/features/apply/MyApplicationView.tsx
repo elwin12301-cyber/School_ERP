@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { api, type AdmissionDocument, type MyApplication, send } from "../../api/client";
@@ -35,6 +35,17 @@ export function MyApplicationView({ now, onChange, onLeave }: Props) {
       onChange(next);
     },
   });
+  // A lost answer finds the same payment again.
+  const keys = useRef(new Map<string, string>());
+  const pay = useAction(
+    (kind: "application" | "admission", expected: number) => {
+      const key = keys.current.get(kind) ?? crypto.randomUUID();
+      keys.current.set(kind, key);
+      return send(api.POST("/apply/application/payments", { params: { header: { "Idempotency-Key": key } }, body: { kind, expected } }));
+    },
+    // The page is opened again from the server, because only there may the browser go to the provider.
+    { refresh: [], onDone: (payment) => window.location.assign(`/admissions/pay/${payment.id}?go`) },
+  );
   const leave = useAction(() => send(api.POST("/apply/close")), { onDone: onLeave });
   const ongoing = ONGOING.includes(now.state);
   return (
@@ -83,6 +94,24 @@ export function MyApplicationView({ now, onChange, onLeave }: Props) {
           </ul>
         </Section>
       )}
+      {now.steps.length > 0 && ongoing && (
+        <Section title={t("admissions.steps.title")}>
+          <ul className="plain">
+            {now.steps.map((s) => (
+              <li key={`${s.kind}-${s.on}-${s.starts_at}`}>
+                <span>
+                  {t(`admissions.steps.kinds.${s.kind}`)}, {dates.date(s.on)}, {s.starts_at}
+                  <span className="hint">{s.place}</span>
+                  {s.bring && <span className="hint">{t("admissions.steps.toBring", { what: s.bring })}</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div>
+            <Button onPress={() => window.print()}>{t("apply.sent.print")}</Button>
+          </div>
+        </Section>
+      )}
       <Section title={t("apply.files.title")}>
         {now.documents.length > 0 && (
           <ul className="plain">
@@ -105,11 +134,20 @@ export function MyApplicationView({ now, onChange, onLeave }: Props) {
                   {f.name}
                   {f.receipt_number && <span className="hint">{t("apply.mine.receipt", { number: f.receipt_number })}</span>}
                 </span>
-                <span>{f.paid >= f.amount ? t("apply.mine.paid") : money(f.amount - f.paid)}</span>
+                {f.paid >= f.amount ? (
+                  <span>{t("apply.mine.paid")}</span>
+                ) : now.online ? (
+                  <Button kind="primary" isPending={pay.pending} onPress={() => void pay.run(f.kind, f.amount)}>
+                    {t("apply.mine.pay", { amount: money(f.amount) })}
+                  </Button>
+                ) : (
+                  <span>{money(f.amount - f.paid)}</span>
+                )}
               </li>
             ))}
           </ul>
-          {now.fees.some((f) => f.paid < f.amount) && <p className="hint">{t("apply.mine.payAtOffice")}</p>}
+          {pay.error && <Notice kind="error">{pay.error.message}</Notice>}
+          {!now.online && now.fees.some((f) => f.paid < f.amount) && <p className="hint">{t("apply.mine.payAtOffice")}</p>}
         </Section>
       )}
       {ongoing && (

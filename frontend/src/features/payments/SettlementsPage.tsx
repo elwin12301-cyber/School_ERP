@@ -96,7 +96,7 @@ function Detail({ found }: { found: SettlementDetail }) {
           {lines.map((n) => (
             <li key={`${n.kind}-${n.provider_number}`}>
               <span>
-                {n.student_id ? <Link to={`/fees/students/${n.student_id}`}>{n.full_name}</Link> : t(n.matched ? "onlinePay.problems.unknown" : "onlinePay.settlements.unmatched")}
+                {n.student_id ? <Link to={`/fees/students/${n.student_id}`}>{n.full_name}</Link> : n.full_name ?? t(n.matched ? "onlinePay.problems.unknown" : "onlinePay.settlements.unmatched")}
                 <span className="hint">
                   {[t(`onlinePay.settlements.kinds.${n.kind}`), n.receipt_number && t("fees.receiptNumber", { number: n.receipt_number }), n.provider_number]
                     .filter(Boolean)

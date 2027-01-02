@@ -55,7 +55,7 @@ class PaymentSettingsSave(Input):
 class OnlinePayment(Output):
     id: UUID
     attempt_id: UUID
-    student_id: UUID
+    student_id: UUID | None  # none for the fee of an applicant
     full_name: str
     class_name: str | None
     amount: int  # paise. 1250050 means ₹12,500.50
@@ -139,3 +139,21 @@ class ProblemPage(Output):
 class ProblemClose(Input):
     version: Version
     note: Reason
+
+
+class PayStart(Input):
+    kind: Literal["application", "admission"]
+    expected: Annotated[int, Field(ge=1)]  # the fee that was shown
+
+
+class AttemptCheckout(Output):
+    address: str
+    fields: dict[str, str]
+
+
+class Attempt(Output):
+    id: UUID
+    amount: int  # paise
+    status: Literal["started", "confirmed", "failed", "expired"]
+    receipt_number: str | None
+    checkout: AttemptCheckout | None

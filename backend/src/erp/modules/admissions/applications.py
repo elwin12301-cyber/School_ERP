@@ -13,7 +13,7 @@ from erp.core.errors import conflict, invalid, not_found
 from erp.core.request_context import Context
 from erp.modules.academics import public as academics
 from erp.modules.access import public as access
-from erp.modules.admissions import applying, checks, files, forms, reach
+from erp.modules.admissions import applying, checks, files, forms, reach, steps
 from erp.modules.admissions import schemas as s
 from erp.modules.admissions.models import (
     ApplicantDocument,
@@ -241,6 +241,7 @@ def lines(ctx: Context, school_id: UUID, rows: Sequence[Application]) -> list[di
     names = academics.class_names(ctx, school_id)
     kinds, overrides = _kinds(ctx, ids), _overrides(ctx, ids)
     money = fees.applicants.money_of(ctx, ids)
+    results = steps.summary(ctx, ids)
     items = []
     for row in rows:
         wanted_by = asked[row.round_class_id]
@@ -265,7 +266,9 @@ def lines(ctx: Context, school_id: UUID, rows: Sequence[Application]) -> list[di
                     m["kind"] == "application" and m["amount"] > m["refunded"]
                     for m in money[row.id]
                 ),
-                "result": None,
+                "result": results.get(row.id)
+                if reach.sees_campus(ctx, "admission.result", row.school_id, row.campus_id)
+                else None,
             }
         )
     return items

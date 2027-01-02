@@ -19,15 +19,8 @@ UNBUILT: set[str] = {
     "addEnquiry",
     "downloadApplications",
     "getAdmissionReport",
-    "getApplicantPayment",
-    "givePlaces",
     "listEnquiries",
-    "listResults",
-    "listSteps",
-    "saveResult",
-    "saveStep",
     "sendEnquiry",
-    "startApplicantPayment",
     "updateEnquiry",
 }
 

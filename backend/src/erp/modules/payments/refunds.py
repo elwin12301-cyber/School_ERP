@@ -40,9 +40,36 @@ class Refunds:
             status="sending",
             created_at=clock.now(),
         )
-        ctx.db.add(row)
+        _send(ctx, row)
+
+    def refund_applicant(self, ctx: Context, money_id: UUID, refund_id: UUID, amount: int) -> None:
+        payment = ctx.db.scalars(
+            select(OnlinePayment).where(OnlinePayment.applicant_money_id == money_id)
+        ).one()
+        row = OnlineRefund(
+            id=uuid7(),
+            organization_id=ctx.organization.id,
+            online_payment_id=payment.id,
+            applicant_refund_id=refund_id,
+            kind="refund",
+            amount=amount,
+            status="sending",
+            created_at=clock.now(),
+        )
+        _send(ctx, row)
+
+    def carried(self, ctx: Context, money_id: UUID, student_id: UUID, entry_id: UUID) -> None:
+        payment = ctx.db.scalars(
+            select(OnlinePayment).where(OnlinePayment.applicant_money_id == money_id)
+        ).one()
+        payment.student_id, payment.entry_id = student_id, entry_id
         ctx.db.flush()
-        schedule.refund(ctx.db, row.id, clock.now())
+
+
+def _send(ctx: Context, row: OnlineRefund) -> None:
+    ctx.db.add(row)
+    ctx.db.flush()
+    schedule.refund(ctx.db, row.id, clock.now())
 
 
 def ask(ctx: Context, row: OnlineRefund) -> None:
@@ -59,7 +86,7 @@ def ask(ctx: Context, row: OnlineRefund) -> None:
 
 def _locked(ctx: Context, row: OnlineRefund, payment: OnlinePayment) -> bool:
     """Whether the refund is still under way, once nobody else changes it."""
-    students.lock(ctx, [payment.student_id])
+    common.lock_payer(ctx, payment.student_id, payment.application_id)
     return row.status in ("sending", "sent")
 
 
@@ -85,8 +112,13 @@ def refuse(ctx: Context, row: OnlineRefund) -> None:
     payment = ctx.db.get_one(OnlinePayment, row.online_payment_id)
     if not _locked(ctx, row, payment):
         return
-    reason = "The payment provider refused the refund"
-    fees.undo_refund(ctx, payment.student_id, payment.school_id, row.entry_id, reason)
+    if row.applicant_refund_id:
+        # Once the child is a student, staff set the account right. The list of problems tells them.
+        if payment.student_id is None:
+            fees.applicants.provider_refused(ctx, row.applicant_refund_id)
+    elif payment.student_id and row.entry_id:
+        reason = "The payment provider refused the refund"
+        fees.undo_refund(ctx, payment.student_id, payment.school_id, row.entry_id, reason)
     row.status, row.done_at = "refused", clock.now()
     row.version += 1
     ctx.db.flush()
@@ -105,12 +137,16 @@ def dispute(ctx: Context, account: PaymentAccount, number: str) -> None:
     if payment is None:
         problems.add(ctx, account, "chargeback", number, state.amount)
         return
-    students.lock(ctx, [payment.student_id])
+    student = payment.student_id
+    if student is None or payment.entry_id is None:
+        _problem(ctx, "chargeback", payment, number, state.amount)  # nothing of an account to undo
+        return
+    students.lock(ctx, [student])
     row = ctx.db.scalars(
         select(OnlineRefund).where(OnlineRefund.provider_refund_id == number)
     ).one_or_none()
-    student, school = payment.student_id, payment.school_id
-    if state.status == "won" and row is not None and row.status == "done":
+    school = payment.school_id
+    if state.status == "won" and row is not None and row.status == "done" and row.entry_id:
         fees.undo_refund(ctx, student, school, row.entry_id, "The school won the dispute")
         row.status = "refused"
         row.version += 1
