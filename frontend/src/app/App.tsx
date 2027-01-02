@@ -31,6 +31,7 @@ import { ClassPlaces, Places } from "../features/admissions/Places";
 import { Enquiries } from "../features/admissions/Enquiries";
 import { Overview as AdmissionOverview } from "../features/admissions/Overview";
 import { EnterApplication } from "../features/admissions/EnterApplication";
+import { AttendancePage as StaffAttendancePage } from "../features/hr/AttendancePage";
 import { LeavePage as StaffLeavePage } from "../features/hr/LeavePage";
 import { MyRecord } from "../features/hr/MyRecord";
 import { StaffList } from "../features/hr/StaffList";
@@ -243,6 +244,7 @@ function SignedIn() {
           <Route path="applications/:id" element={<Allowed code="admission.view" page={<ApplicationPage />} />} />
           <Route path="staff-records" element={<Allowed code="hr.view" page={<StaffList />} />} />
           <Route path="staff-records/leave" element={<Allowed code="hr.view" page={<StaffLeavePage />} />} />
+          <Route path="staff-records/attendance" element={<Allowed code="hr.attendance" page={<StaffAttendancePage />} />} />
           <Route path="staff-records/:id" element={<Allowed code="hr.view" page={<StaffRecordPage />} />} />
           <Route path="my-record" element={<MyRecord />} />
           <Route path="exams" element={<Allowed code="exam.view" page={<ExamsPage />} />} />

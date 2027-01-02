@@ -16,13 +16,6 @@ METHODS = {"get", "post", "put", "patch", "delete"}
 DETAIL_PERMISSIONS = {"student.view_all", "student.view_contacts", "attendance.correct"}
 # Operations in a contract that are not built yet. This list may only shrink.
 UNBUILT: set[str] = {
-    "getStaffDay",
-    "saveStaffDay",
-    "getStaffMonth",
-    "closeStaffMonth",
-    "listDayChanges",
-    "askDayChange",
-    "decideDayChange",
     "listSalaryParts",
     "saveSalaryPart",
     "listRates",
@@ -48,7 +41,6 @@ UNBUILT: set[str] = {
     "downloadLetter",
     "getStaffReport",
     "downloadStaffList",
-    "getMyMonth",
     "listMySlips",
     "getMySlip",
     "downloadMySlip",

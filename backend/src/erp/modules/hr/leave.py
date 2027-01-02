@@ -463,3 +463,27 @@ def withdraw(ctx: Context, leave_id: UUID, body: s.VersionOnly) -> s.Leave:
     ctx.db.flush()
     _log(ctx, staff, row, "hr_leave.decided")
     return _out(ctx, [(row, staff)])[0]
+
+
+def days_of_leave(
+    ctx: Context, staff: Staff, first: date, last: date
+) -> dict[date, tuple[int, int]]:
+    """For each day of approved leave: how much is leave, and how much of that is without pay.
+
+    The paid days of a request are the earlier ones.
+    """
+    query = select(StaffLeave).where(
+        StaffLeave.staff_id == staff.id,
+        StaffLeave.status == "approved",
+        StaffLeave.first_day <= last,
+        StaffLeave.last_day >= first,
+    )
+    result: dict[date, tuple[int, int]] = {}
+    for row in ctx.db.scalars(query):
+        each, unpaid = 50 if row.half else 100, row.unpaid_days
+        for day in reversed(working_days(ctx, staff, row.first_day, row.last_day)):
+            part = min(each, unpaid)
+            unpaid -= part
+            if first <= day <= last:
+                result[day] = (each, part)
+    return result

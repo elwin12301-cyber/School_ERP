@@ -295,3 +295,83 @@ class LeaveDecide(Input):
 
 class VersionOnly(Input):
     version: Version
+
+
+DayState = Literal["present", "absent", "half", "late"]
+
+
+class DayLine(Output):
+    staff_id: UUID
+    full_name: str
+    designation: str
+    status: DayState | None
+    on_leave: bool
+    day_off: bool
+    version: int
+
+
+class DayList(Output):
+    on: date
+    closed: bool
+    items: list[DayLine]
+
+
+class DayEntry(Input):
+    staff_id: UUID
+    status: DayState
+    version: Version
+
+
+class DaySave(Input):
+    entries: Annotated[list[DayEntry], Field(min_length=1, max_length=500)]
+    reason: Note | None = None
+
+
+class MonthLine(Output):
+    """Leave and unpaid days are in hundredths, the others are counts of days."""
+
+    staff_id: UUID
+    full_name: str
+    present: int
+    absent: int
+    half: int
+    late: int
+    leave: int
+    unpaid: int
+    missing: int
+
+
+class Month(Output):
+    month: str
+    closed: bool
+    items: list[MonthLine]
+
+
+class MonthClose(Input):
+    confirm_missing: bool = False
+
+
+class DayChange(Output):
+    id: UUID
+    staff_id: UUID
+    full_name: str
+    on: date
+    old: DayState | None
+    new: DayState
+    reason: str
+    approved: bool | None
+
+
+class DayChanges(Output):
+    items: list[DayChange]
+
+
+class DayChangeAsk(Input):
+    on: date
+    status: DayState
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+
+
+class Approval(Input):
+    approve: bool
+    note: Note | None = None

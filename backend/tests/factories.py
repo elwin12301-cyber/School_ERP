@@ -769,8 +769,16 @@ class Org:
                     media_type="application/pdf", size=1, added_by=by,
                 )
             )  # fmt: skip
+        with tenant_transaction(self.id) as db:
+            change = hm.StaffDayChange(
+                **inside, id=uuid7(), staff_id=staff, on=setup.first, new="absent",
+                reason="Private reason", asked_by=by,
+            )  # fmt: skip
+            db.add(change)
+            db.flush()
         child.ids |= {
             "staff_id": staff,
+            "change_id": change.id,
             "correction_id": correction,
             "staff_leave_id": leave,
             "staff_document_id": document,
@@ -1198,6 +1206,12 @@ def hr_bodies(own: Records) -> dict[str, Any]:
         "adjustBalance": {"type_id": str(uuid7()), "days": 100, "reason": "taking over"},
         "decideLeave": {"version": 1, "decision": "approve"},
         "withdrawLeave": {"version": 1},
+        "saveStaffDay": {
+            "entries": [{"staff_id": str(uuid7()), "status": "present", "version": 0}]
+        },
+        "closeStaffMonth": {"confirm_missing": True},
+        "askDayChange": {"on": str(own.setup.first), "status": "absent", "reason": "taking over"},
+        "decideDayChange": {"approve": True},
     }
 
 
@@ -1206,6 +1220,7 @@ def hr_ids(path: str, record: Records) -> dict[str, UUID]:
     if "/hr/" not in path and "/me/staff" not in path:
         return {}
     return {
+        "month": "2027-01",
         "document_id": record.ids["staff_document_id"],
         "leave_id": record.ids["staff_leave_id"],
     }

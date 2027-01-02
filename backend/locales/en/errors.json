@@ -97,5 +97,8 @@
   "year_closed": "This academic year is closed and cannot be changed.",
   "month_closed": "This month is closed. Ask for the day to be changed instead.",
   "month_locked": "Salaries of this month are approved and cannot be changed.",
-  "rates_missing": "Confirm this year's rates before preparing salaries."
+  "rates_missing": "Confirm this year's rates before preparing salaries.",
+  "days_missing": "Some working days have no record. Check them, or close the month anyway.",
+  "month_not_over": "This month is not over yet.",
+  "month_open": "The month is not closed. Record the day directly."
 }

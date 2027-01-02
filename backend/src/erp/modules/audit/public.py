@@ -378,7 +378,7 @@ FIELDS: dict[str, set[str]] = {
     "hr_leave.asked": {"number", "first_day", "last_day", "status"},
     "hr_leave.decided": {"number", "first_day", "last_day", "status"},
     "hr_balance.adjusted": {"number", "days", "reason"},
-    "hr_day.recorded": {"on", "people", "reason"},
+    "hr_day.recorded": {"on", "people", "reason", "changes"},
     "hr_month.closed": {"month"},
     "hr_day_change.asked": {"number", "on", "status", "reason"},
     "hr_day_change.decided": {"number", "on", "status", "approved"},

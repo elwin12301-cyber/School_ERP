@@ -3469,6 +3469,42 @@
       "perYear": "{{days}} days a year",
       "withoutPay": "without pay",
       "notUsed": "not in use"
+    },
+    "attendance": {
+      "title": "Staff attendance",
+      "day": "One day",
+      "month": "Month",
+      "mine": "My attendance",
+      "saved": "Attendance saved",
+      "closed": "This month is closed. A change needs a second person.",
+      "onLeave": "On leave",
+      "dayOff": "Day off",
+      "notRecorded": "Not recorded",
+      "statusOf": "Attendance of {{name}}",
+      "states": {
+        "present": "Present",
+        "absent": "Absent",
+        "half": "Half day",
+        "late": "Late"
+      },
+      "figures": {
+        "present": "Present",
+        "late": "Late",
+        "half": "Half days",
+        "absent": "Absent",
+        "leave": "Leave",
+        "unpaid": "Without pay",
+        "missing": "Not recorded"
+      },
+      "close": "Close the month",
+      "closeAnyway": "Close even so. Days without a record count as worked.",
+      "monthClosed": "Month closed",
+      "ask": "Ask for a change",
+      "askOf": "Ask for a change for {{name}}",
+      "shouldBe": "It should be",
+      "changes": "Changes to approve",
+      "approveOf": "Approve the change for {{name}}",
+      "refuseOf": "Refuse the change for {{name}}"
     }
   }
 }

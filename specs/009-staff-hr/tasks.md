@@ -26,9 +26,9 @@ Paths are under `backend/src/erp`, `backend/tests` and `frontend/src`. **[P]**: 
 
 ## Phase 4: Story 3, attendance (P1)
 
-- [ ] T010 [US3] Tests in backend/tests/integration/test_hr_attendance.py [3.1-3.3]
-- [ ] T011 [US3] modules/hr/attendance.py and routes_attendance.py [FR-008, FR-009]
-- [ ] T012 [US3] Screens: day, month, changes, my attendance
+- [x] T010 [US3] Tests in backend/tests/integration/test_hr_attendance.py [3.1-3.3]
+- [x] T011 [US3] modules/hr/attendance.py and routes_attendance.py [FR-008, FR-009]
+- [x] T012 [US3] Screens: day, month, changes, my attendance
 
 ## Phase 5: Story 4, salaries (P2)
 

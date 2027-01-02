@@ -172,7 +172,7 @@ def test_every_operation(app, world, pair):
         "assignment_id": assignment,
         "session_id": uuid7(),
     }
-    missing = {name: uuid7() for name in foreign} | {"on": theirs.first}
+    missing = {name: uuid7() for name in foreign} | {"on": theirs.first, "month": "2027-01"}
     bodies = {
         **BODIES,
         **academic_bodies(mine, attacker),

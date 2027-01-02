@@ -62,6 +62,9 @@ function School({ schoolId, campuses }: { schoolId: string; campuses: { id: stri
           {now.enabled && (
             <div className="actions">
               <LinkButton to={`/staff-records/leave?school=${schoolId}`}>{t("staffing.leave.title")}</LinkButton>
+              {can("hr.attendance", schoolId) || campuses.some((c) => can("hr.attendance", schoolId, c.id)) ? (
+                <LinkButton to={`/staff-records/attendance?school=${schoolId}`}>{t("staffing.attendance.title")}</LinkButton>
+              ) : null}
             </div>
           )}
           {now.enabled && <People schoolId={schoolId} campuses={campuses} />}

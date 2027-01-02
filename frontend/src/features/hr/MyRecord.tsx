@@ -9,6 +9,7 @@ import { NotFound } from "../errors/NotFound";
 import { HR, useMyStaffRecord } from "./data";
 import { Documents } from "./Documents";
 import { Facts } from "./Facts";
+import { MyAttendance } from "./MyAttendance";
 import { MyLeave } from "./MyLeave";
 
 /** A staff member's own record, and the corrections they asked for. */
@@ -30,6 +31,7 @@ export function MyRecord() {
     <Page title={t("staffing.mine.title")}>
       <Facts record={mine.data.staff} />
       <MyLeave />
+      <MyAttendance />
       <Documents />
       <Section title={t("staffing.corrections.title")}>
         {mine.data.corrections.length > 0 && (
