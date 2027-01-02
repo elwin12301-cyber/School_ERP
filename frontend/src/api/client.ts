@@ -3,6 +3,7 @@ import createClient from "openapi-fetch";
 import type { components as AdmissionComponents, paths as AdmissionPaths } from "./admissions";
 import type { components as AcademicComponents, paths as AcademicPaths } from "./academics";
 import type { components as AttendanceComponents, paths as AttendancePaths } from "./attendance";
+import type { components as CommComponents, paths as CommPaths } from "./communication";
 import type { components as ExamComponents, paths as ExamPaths } from "./exams";
 import type { components as FeeComponents, paths as FeePaths } from "./fees";
 import type { components as PortalComponents, paths as PortalPaths } from "./portal";
@@ -23,6 +24,18 @@ export type PlatformOrganization = Schemas["PlatformOrganization"];
 export type AuditEvent = Schemas["AuditEvent"];
 export type SignInContext = Schemas["SignInContext"];
 export type SignInResult = Schemas["SignInResult"];
+type Comm = CommComponents["schemas"];
+export type Circular = Comm["Circular"];
+export type CircularAudience = Comm["Audience"];
+export type Reached = Comm["Reached"];
+export type News = Comm["News"];
+export type Conversation = Comm["Conversation"];
+export type MessageThread = Comm["Thread"];
+export type Overseen = Comm["Overseen"];
+export type MessagingSettings = Comm["MessagingSettings"];
+export type PhoneAccount = Comm["Way"];
+export type NoticeRule = Comm["Rule"];
+export type Preference = Comm["Preference"];
 type Hr = HrComponents["schemas"];
 export type StaffRecord = Hr["Staff"];
 export type StaffLeave = Hr["Leave"];
@@ -167,7 +180,7 @@ export class ApiError extends Error {
   }
 }
 
-export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths & FeePaths & ExamPaths & PortalPaths & AdmissionPaths & HrPaths>({
+export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths & FeePaths & ExamPaths & PortalPaths & AdmissionPaths & HrPaths & CommPaths>({
   baseUrl: `${window.location.origin}/api/v1`,
   fetch: (request) => window.fetch(request),
 });

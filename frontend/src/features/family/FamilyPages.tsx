@@ -6,6 +6,7 @@ import { useAction } from "../../app/actions";
 import { Button, EmptyState, Form, Page } from "../../components";
 import { Loaded } from "../academics/data";
 import { AccountPage } from "../account/AccountPage";
+import { FamilyMessagesPage, FamilyNewsPage } from "../communication/FamilyNews";
 import { NotFound } from "../errors/NotFound";
 import { useSectionName } from "../students/data";
 import { AttendancePage } from "./AttendancePage";
@@ -49,6 +50,8 @@ function AfterNotice() {
             <Route path="family/pay/:child" element={<PayPage />} />
             <Route path="family/pay/:child/:payment" element={<PaymentPage />} />
             <Route path="family/:child/leave" element={<LeavePage />} />
+            <Route path="family/:child/messages" element={<FamilyMessagesPage />} />
+            <Route path="news" element={<FamilyNewsPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         );

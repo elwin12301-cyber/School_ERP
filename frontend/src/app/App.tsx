@@ -21,6 +21,10 @@ import { SchoolDaysPage } from "../features/attendance/SchoolDays";
 import { TodayPage } from "../features/attendance/TodayPage";
 import { LeaveRequestsPage } from "../features/attendance/LeaveRequestsPage";
 import { AuditPage } from "../features/audit/AuditPage";
+import { CircularsPage } from "../features/communication/CircularsPage";
+import { MessagesPage } from "../features/communication/MessagesPage";
+import { MyNotices } from "../features/communication/MyNotices";
+import { CommSetupPage } from "../features/communication/SetupPage";
 import { NotFound } from "../features/errors/NotFound";
 import { Suspended } from "../features/errors/Suspended";
 import { AdmissionSetup } from "../features/admissions/AdmissionSetup";
@@ -248,6 +252,10 @@ function SignedIn() {
           <Route path="staff-records/leave" element={<Allowed code="hr.view" page={<StaffLeavePage />} />} />
           <Route path="staff-records/attendance" element={<Allowed code="hr.attendance" page={<StaffAttendancePage />} />} />
           <Route path="staff-records/:id" element={<Allowed code="hr.view" page={<StaffRecordPage />} />} />
+          <Route path="notices" element={<MyNotices />} />
+          <Route path="circulars" element={<Allowed code={["circular.send", "circular.section"]} page={<CircularsPage />} />} />
+          <Route path="circulars/setup" element={<Allowed code="message.setup" page={<CommSetupPage />} />} />
+          <Route path="messages" element={<Allowed code={["message.converse", "message.oversee"]} page={<MessagesPage />} />} />
           <Route path="payroll" element={<PayrollPage />} />
           <Route path="payroll/staff/:id" element={<Allowed code="payroll.prepare" page={<PersonPay />} />} />
           <Route path="my-record" element={<MyRecord />} />
@@ -320,6 +328,7 @@ function SignedIn() {
 }
 
 /** A page someone may not use looks the same as one that does not exist. */
-function Allowed({ code, page }: { code: string; page: ReactNode }) {
-  return canAnywhere(useMe(), code) ? page : <NotFound />;
+function Allowed({ code, page }: { code: string | string[]; page: ReactNode }) {
+  const me = useMe();
+  return [code].flat().some((c) => canAnywhere(me, c)) ? page : <NotFound />;
 }
