@@ -22,7 +22,7 @@ Adds to the permission contracts of features 001 to 009, whose rules and refusal
 ## Own things
 
 Operations under `/me/circulars`, `/me/preferences` use the access rule `session`: a signed-in staff account.
-Operations under `/family` are for a signed-in guardian, as in feature 007, and answer only about their own children.
+Operations under `/family` use the rule `guardian` of feature 007, and answer only about their own children.
 
 ## Rules
 

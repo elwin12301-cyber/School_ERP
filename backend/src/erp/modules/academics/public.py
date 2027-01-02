@@ -20,6 +20,7 @@ from erp.modules.academics.models import (
     CombinationSubject,
     SchoolClass,
     Section,
+    Subject,
     TeacherAssignment,
     Term,
     YearClass,
@@ -57,6 +58,7 @@ __all__ = [
     "sections",
     "subject_teachers",
     "subjects",
+    "teachers_of",
     "terms_of",
     "today",
     "year_classes",
@@ -327,6 +329,26 @@ def subject_teachers(
             continue
         found.setdefault((section, subject), []).append(people[user].full_name)
     return {key: ", ".join(sorted(names)) for key, names in found.items()}
+
+
+def teachers_of(ctx: Context, section: SectionInfo, on: date) -> dict[UUID, list[str]]:
+    """Who teaches in a section on a day, and what: "Class teacher" or names of subjects."""
+    row = TeacherAssignment
+    rows = ctx.db.execute(
+        select(row.user_id, Subject.name)
+        .outerjoin(ClassSubject, ClassSubject.id == row.class_subject_id)
+        .outerjoin(Subject, Subject.id == ClassSubject.subject_id)
+        .where(
+            row.section_id == section.id,
+            row.starts_on <= on,
+            or_(row.ends_on.is_(None), row.ends_on >= on),
+        )
+        .order_by(Subject.name.nulls_first())
+    )
+    found: dict[UUID, list[str]] = {}
+    for user, subject in rows:
+        found.setdefault(user, []).append(subject or "Class teacher")
+    return found
 
 
 def terms_of(ctx: Context, year_id: UUID) -> list[TermInfo]:

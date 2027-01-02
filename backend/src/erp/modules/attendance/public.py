@@ -11,7 +11,7 @@ from erp.core.request_context import Context
 from erp.modules.academics import public as academics
 from erp.modules.academics.public import YearInfo
 from erp.modules.attendance import rules
-from erp.modules.attendance.models import Mark, Register
+from erp.modules.attendance.models import LeaveRequest, Mark, Register
 from erp.modules.attendance.reach import day_kind, school_days
 from erp.modules.attendance.reports import totals
 from erp.modules.attendance.requests import ask, of_child, waiting, withdraw
@@ -19,6 +19,8 @@ from erp.modules.students import public as students
 from erp.modules.students.public import Child
 
 __all__ = [
+    "absent",
+    "answered",
     "ask",
     "days_off",
     "of_child",
@@ -127,3 +129,24 @@ def on_day(ctx: Context, child: Child, on: date) -> str | None:
     """Nothing if it was not recorded, or if it is a day off."""
     found = [d["status"] for d in _days(ctx, child, on, on)]
     return found[0] if found and found[0] not in ("not_recorded", "day_off") else None
+
+
+# For notices to families (feature 010). Asked again at the time of sending.
+
+
+def absent(ctx: Context, student_id: UUID, on: date) -> bool:
+    """Whether the student is marked absent on that day now."""
+    query = (
+        select(Mark.student_id)
+        .join(Register, Register.id == Mark.register_id)
+        .where(Mark.student_id == student_id, Register.on == on, Mark.status == "absent")
+    )
+    return ctx.db.scalars(query).first() is not None
+
+
+def answered(ctx: Context, leave_request_id: UUID) -> tuple[UUID, UUID, date] | None:
+    """School, student and first day of a request that was accepted or refused."""
+    row = ctx.db.get(LeaveRequest, leave_request_id)
+    if row is None or row.status not in ("accepted", "refused"):
+        return None
+    return row.school_id, row.student_id, row.first_day

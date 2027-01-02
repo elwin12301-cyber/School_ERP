@@ -115,6 +115,78 @@ def at_school(ctx: Context, student_ids: Collection[UUID], school_id: UUID) -> d
     return {student.id: Seen(student, admission, **HIDDEN) for student, admission in rows}
 
 
+@dataclass(frozen=True)
+class FamilyContact:
+    """One guardian of one student who has a place in a section."""
+
+    guardian_id: UUID
+    student_id: UUID
+    section_id: UUID
+    campus_id: UUID
+    name: str
+    student_name: str
+    relationship: str
+    phone: str | None
+    email: str | None
+    language: str | None
+    is_main: bool
+
+
+def family_contacts(
+    ctx: Context,
+    school_id: UUID,
+    on: date,
+    *,
+    campus_ids: Collection[UUID] | None = None,
+    section_ids: Collection[UUID] | None = None,
+    student_ids: Collection[UUID] | None = None,
+    guardian_ids: Collection[UUID] | None = None,
+) -> list[FamilyContact]:
+    """For messages to families. The caller has checked who may write to these places."""
+    query = (
+        select(Student, Enrolment.section_id, Admission.campus_id, GuardianLink, Guardian)
+        .join(Admission, Admission.student_id == Student.id)
+        .join(Enrolment, Enrolment.admission_id == Admission.id)
+        .join(GuardianLink, GuardianLink.student_id == Student.id)
+        .join(Guardian, Guardian.id == GuardianLink.guardian_id)
+        .where(Admission.school_id == school_id, Enrolment.starts_on <= on, Enrolment.ends_on >= on)
+        .order_by(GuardianLink.is_main.desc(), Student.id)
+    )
+    for column, wanted in (
+        (Admission.campus_id, campus_ids),
+        (Enrolment.section_id, section_ids),
+        (Student.id, student_ids),
+        (Guardian.id, guardian_ids),
+    ):
+        if wanted is not None:
+            query = query.where(column.in_(wanted))
+    return [
+        FamilyContact(
+            guardian.id,
+            student.id,
+            section_id,
+            campus_id,
+            guardian.full_name,
+            student.full_name,
+            link.relationship,
+            guardian.phone,
+            guardian.email,
+            guardian.language,
+            link.is_main,
+        )
+        for student, section_id, campus_id, link, guardian in ctx.db.execute(query)
+    ]
+
+
+def guardian_names(
+    ctx: Context, guardian_ids: Collection[UUID]
+) -> dict[UUID, tuple[str, str | None]]:
+    """Name and phone, for the record of who was told."""
+    query = select(Guardian.id, Guardian.full_name, Guardian.phone)
+    rows = ctx.db.execute(query.where(Guardian.id.in_(guardian_ids)))
+    return {i: (name, phone) for i, name, phone in rows}
+
+
 def photograph(ctx: Context, child: Child) -> bytes:
     if not child.photo:
         raise not_found()

@@ -665,7 +665,7 @@ paths:
       summary: News for me
       tags:
       - Family
-      x-permission: session
+      x-permission: guardian
       parameters:
       - name: cursor
         in: query
@@ -687,7 +687,7 @@ paths:
       summary: Mark as seen
       tags:
       - Family
-      x-permission: session
+      x-permission: guardian
       parameters:
       - name: circular_id
         in: path
@@ -710,7 +710,7 @@ paths:
       summary: Answer yes or no
       tags:
       - Family
-      x-permission: session
+      x-permission: guardian
       parameters:
       - name: circular_id
         in: path
@@ -739,7 +739,7 @@ paths:
       summary: The file
       tags:
       - Family
-      x-permission: session
+      x-permission: guardian
       parameters:
       - name: circular_id
         in: path
@@ -763,7 +763,7 @@ paths:
       summary: What I receive
       tags:
       - Family
-      x-permission: session
+      x-permission: guardian
       responses:
         '200':
           description: Success
@@ -778,7 +778,7 @@ paths:
       summary: Change it
       tags:
       - Family
-      x-permission: session
+      x-permission: guardian
       requestBody:
         required: true
         content:
@@ -829,7 +829,7 @@ paths:
       summary: Teachers of my child
       tags:
       - Family
-      x-permission: session
+      x-permission: guardian
       parameters:
       - name: student_id
         in: path
@@ -852,7 +852,7 @@ paths:
       summary: My conversations
       tags:
       - Family
-      x-permission: session
+      x-permission: guardian
       parameters:
       - name: student_id
         in: path
@@ -874,7 +874,7 @@ paths:
       summary: Write to a teacher
       tags:
       - Family
-      x-permission: session
+      x-permission: guardian
       parameters:
       - name: student_id
         in: path
@@ -903,7 +903,7 @@ paths:
       summary: One conversation
       tags:
       - Family
-      x-permission: session
+      x-permission: guardian
       parameters:
       - name: thread_id
         in: path
@@ -926,7 +926,7 @@ paths:
       summary: Reply
       tags:
       - Family
-      x-permission: session
+      x-permission: guardian
       parameters:
       - name: thread_id
         in: path

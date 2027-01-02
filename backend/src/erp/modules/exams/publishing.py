@@ -9,7 +9,7 @@ from uuid import UUID, uuid7
 
 from sqlalchemy import func, select
 
-from erp.core import idempotency
+from erp.core import events, idempotency
 from erp.core.errors import AppError, conflict, invalid, not_found
 from erp.core.request_context import Context
 from erp.modules.academics import public as academics
@@ -152,6 +152,7 @@ def publish(ctx: Context, section_id: UUID, key: str, body: s.Publish) -> Any:
         releases.add(ctx, row, body.release_at)
         new["release_at"] = body.release_at.isoformat()
     record(ctx, "result.published", section, **new)
+    events.report(ctx.db, "result", publication_id=row.id)
     return _described(ctx, [row])[0]
 
 

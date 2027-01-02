@@ -20,10 +20,13 @@ from erp.modules.students.admitting import Child as NewChild
 from erp.modules.students.admitting import Paper, Parent, admit, proposal
 from erp.modules.students.families import (
     Child,
+    FamilyContact,
     GuardianInfo,
     at_school,
     children_of,
     contact_notes,
+    family_contacts,
+    guardian_names,
     guardians_of,
     in_section,
     phone_ends,
@@ -43,6 +46,7 @@ from erp.modules.students.visibility import Seen, change, many, record, see
 __all__ = [
     "SPREADSHEET",
     "Child",
+    "FamilyContact",
     "GuardianInfo",
     "NewChild",
     "Paper",
@@ -58,6 +62,8 @@ __all__ = [
     "contact_notes",
     "contacts_of",
     "download",
+    "family_contacts",
+    "guardian_names",
     "guardians_of",
     "had_place",
     "in_section",

@@ -28,6 +28,12 @@ from erp.modules.admissions import routes_steps as admission_steps
 from erp.modules.attendance import registration as attendance_registration  # noqa: F401
 from erp.modules.attendance import routes_overview, routes_registers, routes_school_days
 from erp.modules.audit import routes as audit_routes
+from erp.modules.communication import (
+    routes_circulars as comm_circulars,
+)
+from erp.modules.communication import routes_news as comm_news
+from erp.modules.communication import routes_setup as comm_setup
+from erp.modules.communication import routes_threads as comm_threads
 from erp.modules.exams import registration as exam_registration  # noqa: F401
 from erp.modules.exams import routes_marks as exam_marks
 from erp.modules.exams import routes_results as exam_results
@@ -71,6 +77,12 @@ from erp.modules.students import (
 log = std_logging.getLogger("erp.api")
 
 ROUTERS = (
+    comm_setup.router,
+    comm_circulars.router,
+    comm_news.staff_router,
+    comm_news.family_router,
+    comm_threads.router,
+    comm_threads.family_router,
     routes_login.router,
     routes_google.router,
     routes_account.router,
