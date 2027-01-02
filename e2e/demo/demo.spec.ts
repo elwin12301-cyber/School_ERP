@@ -192,6 +192,43 @@ test("create a demonstration school", async ({ platform, page }) => {
       version: 0, papers: taught.map((s, i) => ({ class_subject_id: s.id, on: day(60 + i * 2), starts_at: "09:30", ends_at: "12:30", room: null, title: null })),
     });
   }
+  // Staff and salaries. The principal has no record, so that they can approve the month.
+  const hr = `/hr/schools/${school.id}`;
+  await must(page, "PATCH", `${hr}/settings`, { version: 0, enabled: true, day_basis: "thirty" });
+  const person = (born_on: string, designation: string, more: object) => must(page, "POST", `${hr}/staff`, {
+    campus_id, born_on, gender: "not_stated", phone: "9000000000", teaching: false, designation,
+    employment_type: "permanent", joined_on: "2022-06-01", ...more,
+  });
+  const onPayroll: [{ id: string }, number][] = [
+    [await person("1988-02-11", "Teacher", { user_id: teacher.id, teaching: true }), 32_000],
+    [await person("1982-09-30", "Accountant", { user_id: desk.id }), 28_000],
+    [await person("1979-05-04", "Driver", { full_name: "Ramu Kumar" }), 18_000],
+    [await person("1991-12-19", "Office helper", { full_name: "Selvi Anand" }), 14_000],
+  ];
+  await must(page, "PUT", `${hr}/leave-types`, {
+    version: 0, name: "Casual leave", days_per_year: 12, carry_over: 0, half_days: true, paid: true, active: true,
+  });
+  const [casual] = (await must(page, "GET", `${hr}/leave-types`)).items;
+  await must(teacher.page, "POST", "/me/staff/leave", {
+    type_id: casual.id, first_day: day(5), last_day: day(6), half: false, reason: "A family function",
+  });
+  await must(page, "PUT", `${hr}/salary-parts`, { version: 0, name: "Basic pay", kind: "earning", wage: true, active: true });
+  const [basic] = (await must(page, "GET", `${hr}/salary-parts`)).items;
+  const salaryFrom = `${new Date().getFullYear() - 1}-01-01`;
+  // Invented figures for showing the screens, not the legal rates.
+  for (const [kind, values] of [
+    ["fund", { employee_rate: 1200, employer_rate: 1200, limit: 1_500_000 }],
+    ["insurance", { employee_rate: 75, employer_rate: 325, limit: 2_100_000 }],
+    ["professional_tax", { slabs: [{ from_amount: 2_000_000, amount: 20_000 }] }],
+  ] as const) await must(page, "POST", `${hr}/rates`, { kind, from_day: salaryFrom, values });
+  for (const [staff, rupees] of onPayroll) {
+    await must(page, "POST", `/hr/staff/${staff.id}/salaries`, { from_day: salaryFrom, lines: [{ part_id: basic.id, amount: rupees * 100 }] });
+  }
+  const ended = new Date();
+  ended.setDate(0);
+  const lastMonth = ended.toLocaleDateString("sv-SE").slice(0, 7);
+  await must(page, "POST", `${hr}/months/${lastMonth}`, { confirm_missing: true });
+  await must(desk.page, "POST", `${hr}/payroll`, { month: lastMonth });
   // A parent with access: one result, dues to pay online with the invented provider, and a request for leave.
   await writeNotice(page, school.id);
   await readyPayments(page, school.id, slug);
