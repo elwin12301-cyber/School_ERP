@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-02
 
-**Status**: Draft. The three decisions were made on 2027-01-02; the specification waits for approval
+**Status**: Approved by the project owner on 2027-01-02
 
 **Input**: User description: "start the communication specification". Section 5J of the project brief (roadmap phase 3):
 announcements, circulars, emergency alerts, automated notices, parent-teacher communication, and delivery by email,
@@ -104,8 +104,8 @@ The school sets up how messages go out, and people choose what they receive.
 
 **Acceptance Scenarios**:
 
-1. **Given** the school's settings, **When** a way of sending is turned on, **Then** it needs the school's own account
-   with a provider, kept secret, and a test message.
+1. **Given** the school's settings, **When** SMS or WhatsApp is turned on, **Then** it needs the school's own account
+   with a provider, kept secret, and a test message. Email uses the platform's mail server and needs no account.
 2. **Given** a guardian or staff member, **When** they change preferences, **Then** ordinary messages by email or phone
    stop or start, and the portal still shows them.
 3. **Given** a way that costs money for each message, **When** a month passes, **Then** the school sees how many were
