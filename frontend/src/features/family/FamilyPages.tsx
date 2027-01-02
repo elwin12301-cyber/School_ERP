@@ -18,6 +18,7 @@ import { LeavePage } from "./LeavePage";
 import { PaymentPage } from "./PaymentPage";
 import { PayPage } from "./PayPage";
 import { ReceiptPage } from "./ReceiptPage";
+import { FamilyLibraryPage } from "./LibraryPage";
 import { TransportPage } from "./TransportPage";
 import { CardPage, ResultsPage } from "./ResultsPages";
 
@@ -53,6 +54,7 @@ function AfterNotice() {
             <Route path="family/:child/leave" element={<LeavePage />} />
             <Route path="family/:child/messages" element={<FamilyMessagesPage />} />
             <Route path="family/:child/transport" element={<TransportPage />} />
+            <Route path="family/:child/library" element={<FamilyLibraryPage />} />
             <Route path="news" element={<FamilyNewsPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -38,8 +38,8 @@ Input: [plan.md](plan.md), [spec.md](spec.md), [data-model.md](data-model.md), [
 
 ## Phase 7: Screens
 
-- [ ] T017 Desk, catalogue and setup screens in frontend/src/features/library/
-- [ ] T018 Staff and family screens
+- [X] T017 Desk, catalogue and setup screens in frontend/src/features/library/
+- [X] T018 Staff and family screens
 
 ## Phase 8: Finish
 

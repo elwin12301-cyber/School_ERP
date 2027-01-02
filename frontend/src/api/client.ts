@@ -8,6 +8,7 @@ import type { components as ExamComponents, paths as ExamPaths } from "./exams";
 import type { components as FeeComponents, paths as FeePaths } from "./fees";
 import type { components as PortalComponents, paths as PortalPaths } from "./portal";
 import type { components as HrComponents, paths as HrPaths } from "./hr";
+import type { components as LibraryComponents, paths as LibraryPaths } from "./library";
 import type { components, paths } from "./schema";
 import type { components as TransportComponents, paths as TransportPaths } from "./transport";
 import type { components as StudentComponents, paths as StudentPaths } from "./students";
@@ -52,6 +53,24 @@ export type VehiclePosition = Transport["Position"];
 export type FamilyTransport = Transport["FamilyTransport"];
 export type TransportCharged = Transport["ChargeResult"];
 export type StopAmounts = Transport["Amounts"];
+type Library = LibraryComponents["schemas"];
+export type LibrarySettings = Library["LibrarySettings"];
+export type LibraryTitle = Library["LibraryTitle"];
+export type LibraryTitleDetail = Library["LibraryTitleDetail"];
+export type LibraryCopy = Library["LibraryCopy"];
+export type LibraryBorrower = Library["LibraryBorrower"];
+export type LibraryLoan = Library["LibraryLoan"];
+export type LibraryCharge = Library["LibraryCharge"];
+export type LibraryReservation = Library["LibraryReservation"];
+export type LibraryCard = Library["LibraryCard"];
+export type LibraryReturned = Library["LibraryReturned"];
+export type LibraryStockCheck = Library["LibraryStockCheck"];
+export type LibraryScanned = Library["LibraryScanned"];
+export type LibraryReport = Library["LibraryReport"];
+export type LibraryDigital = Library["LibraryDigital"];
+export type LibraryMine = Library["LibraryMine"];
+export type LibraryImportResult = Library["LibraryImportResult"];
+export type FamilyLibrary = Library["FamilyLibrary"];
 type Hr = HrComponents["schemas"];
 export type StaffRecord = Hr["Staff"];
 export type StaffLeave = Hr["Leave"];
@@ -196,7 +215,7 @@ export class ApiError extends Error {
   }
 }
 
-export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths & FeePaths & ExamPaths & PortalPaths & AdmissionPaths & HrPaths & CommPaths & TransportPaths>({
+export const api = createClient<paths & AcademicPaths & StudentPaths & AttendancePaths & FeePaths & ExamPaths & PortalPaths & AdmissionPaths & HrPaths & CommPaths & TransportPaths & LibraryPaths>({
   baseUrl: `${window.location.origin}/api/v1`,
   fetch: (request) => window.fetch(request),
 });

@@ -1599,6 +1599,7 @@ components:
         action:
           type: string
           enum:
+          - charge
           - paid
           - waive
         reason:
