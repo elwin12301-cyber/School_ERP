@@ -36,7 +36,10 @@ def riding(ctx: Context, route_ids: list[UUID], on: date) -> list[Allocation]:
         Allocation.starts_on <= on,
         or_(Allocation.ends_on.is_(None), Allocation.ends_on >= on),
     )
-    return list(ctx.db.scalars(query))
+    rows = list(ctx.db.scalars(query))
+    # Whoever has left the school is no longer expected, even if nobody ended the allocation.
+    placed = students.riders(ctx, {r.student_id for r in rows}, on)
+    return [r for r in rows if r.student_id in placed]
 
 
 def _my_crew(ctx: Context) -> set[UUID]:

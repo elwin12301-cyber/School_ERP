@@ -1,6 +1,6 @@
 """Story 3: charges follow the allocation; taking one back needs a second person."""
 
-from tests.transport_api import turned_on
+from tests.transport_api import day, turned_on
 
 
 def decide(org, admin, count):
@@ -78,3 +78,16 @@ def test_only_those_who_set_fees_see_amounts(world):
     assert [i["amount"] for i in admin.get(url)["items"]] == [50_000, 80_000]
     admin.as_person(org.person("principal", 0)).get(url, 403)
     assert admin.as_person(org.person("accountant", 0)).get(url)["items"]
+
+
+def test_a_student_who_left_is_neither_listed_nor_charged_again(world):
+    _org, admin = turned_on(world)
+    admin.allocate("Kavya Kumar", start=-1)
+    stay = admin.student(admin.kids["Kavya Kumar"])["admissions"][0]
+    body = {"version": stay["version"], "last_day": day(-1), "reason": "moved_away"}
+    admin.call("POST", f"/admissions/{stay['id']}/leaving", body)
+    # The office has not ended the allocation.
+    assert admin.get(f"{admin.base}/trips")["items"] == []
+    assert {m["expected"] for m in admin.mismatches()} == {None}
+    send = {"student_ids": [admin.id("Kavya Kumar")]}
+    assert admin.call("POST", f"{admin.base}/mismatches/charge", send)["charged"] == 0

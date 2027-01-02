@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 
+from tests.comm_api import due
 from tests.transport_api import Transport, day, turned_on
 
 
@@ -96,3 +97,27 @@ def test_who_may_see_and_change(world):
     elsewhere = admin.as_person(org.person("school_administrator", 1))
     elsewhere.get(f"{admin.base}/vehicles", 404)
     assert elsewhere.call("GET", f"/transport/vehicles/{admin.bus['id']}/maintenance", status=404)
+
+
+def test_a_copy_of_a_paper_is_kept_and_read_back(world):
+    _org, admin = turned_on(world)
+    paper = admin.paper(30, vehicle_id=admin.bus["id"])
+    assert paper["has_file"] is False
+    url = f"/transport/papers/{paper['id']}/file"
+    sent = {"file": ("a.pdf", b"%PDF-1.4 invented")}
+    answer = admin.browser.put(url, files=sent)
+    assert answer.status_code == 200 and answer.json()["has_file"]
+    found = admin.browser.get(url)
+    assert found.content == b"%PDF-1.4 invented"
+    assert found.headers["content-type"] == "application/pdf"
+    assert admin.browser.put(url, files={"file": ("a.txt", b"words")}).status_code == 422
+
+
+def test_those_who_manage_transport_are_emailed_once(world, mailbox):
+    org, admin = turned_on(world)
+    admin.paper(5, vehicle_id=admin.bus["id"])
+    due(org, "transport_papers")
+    assert mailbox.count("transport_papers") == 1
+    assert mailbox.last("transport_papers").values["count"] == "1"
+    due(org, "transport_papers")
+    assert mailbox.count("transport_papers") == 1

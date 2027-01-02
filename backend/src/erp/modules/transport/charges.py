@@ -109,7 +109,15 @@ def apply(
         campus_id = ctx.db.scalar(query)
     if campus_id is None:
         return 0, 0
-    expected = _expected(rows, instalments, amounts, settings.one_way_percent)
+    today = academics.today(ctx)
+    gone = not students.riders(ctx, [student_id], today)
+    # Nothing is expected of a student who has left, from today on.
+    expected = _expected(
+        rows,
+        [i for i in instalments if not gone or i.due_on < today],
+        amounts,
+        settings.one_way_percent,
+    )
     standing = fees.transport.charged(ctx, school_id, head, year_id, {student_id: campus_id})
     wrong = [
         standing[(student_id, i.id)].entry_id
@@ -190,9 +198,11 @@ def mismatches(ctx: Context, school_id: UUID) -> dict[str, Any]:
     places = {student: campus_of[rows[0].route_id] for student, rows in allocated.items()}
     standing = fees.transport.charged(ctx, school_id, head, year_id, places)
     names = students.names(ctx, places)
+    placed = students.riders(ctx, places, today)
     items = []
     for student_id, rows in allocated.items():
-        expected = _expected(rows, instalments, stop_amounts, settings.one_way_percent)
+        due = [i for i in instalments if student_id in placed or i.due_on < today]
+        expected = _expected(rows, due, stop_amounts, settings.one_way_percent)
         for instalment in instalments:
             charge = standing.get((student_id, instalment.id))
             charged = charge.amount if charge else None
