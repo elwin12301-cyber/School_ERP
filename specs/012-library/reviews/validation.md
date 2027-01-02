@@ -17,6 +17,11 @@ after it.
 
 - Choosing the fee head of one feature cleared another feature's choice. `fees/managed.py` now handles each on its own.
 - The library report counted overdue books by the server's date instead of the school's.
+- The principal, who approves waived staff fines, was refused the list of fines. Now covered by a test.
+- The library's lists used a style that did not exist and showed as cramped bullet lists.
+
+The last two were found from screenshots after the runs above. The 17 library tests and 3 contract tests passed
+after them; the browser tests were run again with the new theme.
 
 ## Not done or not measured
 

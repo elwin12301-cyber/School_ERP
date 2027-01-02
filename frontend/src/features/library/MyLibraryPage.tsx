@@ -21,7 +21,7 @@ export function MyLibraryPage() {
           <>
             <Section title={t("library.mine.books")}>
               {mine.loans.length ? (
-                <ul className="lines">
+                <ul className="plain">
                   {mine.loans.map((x) => (
                     <li key={x.id}>
                       <strong>{x.title}</strong>{" "}
@@ -44,7 +44,7 @@ export function MyLibraryPage() {
             </Section>
             {mine.digital.length > 0 && (
               <Section title={t("library.digital.title")}>
-                <ul className="lines">
+                <ul className="plain">
                   {mine.digital.map((x) => (
                     <li key={x.id}>
                       <a href={x.link ?? `/api/v1/me/library/digital/${x.id}/file`} target="_blank" rel="noreferrer">

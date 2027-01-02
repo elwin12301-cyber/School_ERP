@@ -138,7 +138,7 @@ function Digital({ schoolId }: { schoolId: string }) {
       <Loaded query={found}>
         {(list) =>
           list.items.length ? (
-            <ul className="lines">
+            <ul className="plain">
               {list.items.map((x) => (
                 <li key={x.id}>
                   <strong>{x.name}</strong> <span>{x.subject}</span> {x.staff && <span>{t("library.digital.staff")}</span>}{" "}

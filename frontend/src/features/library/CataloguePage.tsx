@@ -42,7 +42,7 @@ function Catalogue({ place }: { place: Place }) {
       <Loaded query={found}>
         {(list) =>
           list.items.length ? (
-            <ul className="lines">
+            <ul className="plain">
               {list.items.map((title) => (
                 <li key={title.id}>
                   <strong>{title.name}</strong> <span>{title.authors}</span> <span>{title.language}</span>{" "}
@@ -145,7 +145,7 @@ function One({ place, id, manage, onClose }: { place: Place; id: string; manage:
               <Section title={t("library.catalogue.copies")}>
                 {manage && <TextField label={t("library.catalogue.reason")} hint={t("library.catalogue.reasonHint")} value={reason} onChange={setReason} />}
                 {change.error && <Notice kind="error">{change.error.message}</Notice>}
-                <ul className="lines">
+                <ul className="plain">
                   {items.map((c) => {
                     const action = c.state === "lost" ? "found" : c.state === "withdrawn" || c.state === "damaged" ? "restore" : c.state === "available" ? "withdraw" : null;
                     return (
@@ -236,7 +236,7 @@ function Import({ place }: { place: Place }) {
                 ? t("library.import.faults", { count: result.faults.length })
                 : t("library.import.ready", { titles: result.titles, copies: result.copies })}
           </Notice>
-          <ul className="lines">
+          <ul className="plain">
             {result.faults.map((f) => (
               <li key={`${f.row}-${f.column}-${f.code}`}>{t("library.import.fault", { row: f.row, column: f.column, problem: t(`library.faults.${f.code}`) })}</li>
             ))}

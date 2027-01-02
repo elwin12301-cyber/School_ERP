@@ -17,6 +17,9 @@ Adds to the permission contracts of features 001 to 011, whose rules and refusal
 
 Custom roles do not change. Removing a student's charged fine uses `fee.approve` of feature 005.
 
+The list of fines asks for `library.view` at the door and then shows it only to someone who also holds
+`library.lend` or `library.approve` at the campus.
+
 ## Rules
 
 - All operations answer "not found" for a school that has not turned the library on.

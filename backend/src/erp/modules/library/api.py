@@ -226,7 +226,7 @@ def report_library_problem(ctx: Ctx, loan_id: UUID, body: s.LibraryProblem) -> o
 @router.get(
     "/library/campuses/{campus_id}/charges",
     operation_id="listLibraryCharges",
-    openapi_extra=allow("library.lend"),
+    openapi_extra=allow("library.view"),
     response_model=s.LibraryCharges,
 )
 def list_library_charges(ctx: Ctx, campus_id: UUID) -> object:

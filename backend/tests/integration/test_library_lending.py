@@ -88,6 +88,7 @@ def test_a_staff_fine_is_marked_paid_or_waived_by_another(world, time):
     decision = {"approve": True, "version": asked["version"]}
     assert admin.call("POST", url, decision, 409)["code"] == "own_request"
     other = admin.as_person(org.person("principal", 0))
+    assert other.get(f"{admin.desk}/charges")["items"]  # whoever approves sees what waits
     assert other.call("POST", url, decision)["state"] == "waived"
 
 

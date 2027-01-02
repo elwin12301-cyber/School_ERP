@@ -519,7 +519,7 @@ paths:
       summary: Fines and replacement charges
       tags:
       - Library
-      x-permission: library.lend
+      x-permission: library.view
       parameters:
       - name: campus_id
         in: path

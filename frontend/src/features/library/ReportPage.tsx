@@ -49,7 +49,7 @@ function Report({ place }: { place: Place }) {
             {(["popular", "subjects"] as const).map((k) => (
               <Section key={k} title={t(`library.report.${k}`)}>
                 {r[k].length ? (
-                  <ul className="lines">
+                  <ul className="plain">
                     {r[k].map((x) => (
                       <li key={x.name}>
                         <strong>{x.name}</strong> <span>{t("library.report.times", { count: x.count })}</span>

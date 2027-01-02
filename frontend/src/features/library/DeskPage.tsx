@@ -83,7 +83,7 @@ function Lending({ place }: { place: Place }) {
             <Loaded query={found}>
               {(list) =>
                 list.items.length ? (
-                  <ul className="lines">
+                  <ul className="plain">
                     {list.items.map((b) => (
                       <li key={b.student_id ?? b.staff_id}>
                         <strong>{b.name}</strong> <span>{b.detail}</span> <span>{t(b.student_id ? "library.student" : "library.staff")}</span>
@@ -133,7 +133,7 @@ function Borrower({ place, borrower, onClose }: { place: Place; borrower: Librar
         {(now) => (
           <>
             <p>{t("library.desk.has", { count: now.loans.length, limit: now.limit })}</p>
-            <ul className="lines">
+            <ul className="plain">
               {now.loans.map((loan) => (
                 <Loan key={loan.id} loan={loan} />
               ))}
@@ -231,7 +231,7 @@ function OutList({ place }: { place: Place }) {
       <Loaded query={found}>
         {(list) =>
           list.items.length ? (
-            <ul className="lines">
+            <ul className="plain">
               {list.items.map((loan) => (
                 <Loan key={loan.id} loan={loan} named />
               ))}
@@ -261,7 +261,7 @@ function Queue({ place }: { place: Place }) {
       <Loaded query={found}>
         {(list) =>
           list.items.length ? (
-            <ul className="lines">
+            <ul className="plain">
               {list.items.map((r) => (
                 <li key={r.id}>
                   <strong>{r.title}</strong> <span>{r.borrower.name}</span>{" "}
@@ -295,7 +295,7 @@ function Fines({ place }: { place: Place }) {
       <Loaded query={found}>
         {(list) =>
           list.items.length ? (
-            <ul className="lines">
+            <ul className="plain">
               {list.items.map((c) => (
                 <Fine key={`${c.id}-${c.version}`} charge={c} />
               ))}

@@ -90,7 +90,7 @@ function One({ check }: { check: LibraryStockCheck }) {
       {check.closed && (
         <>
           <p>{t("library.stock.result", { count: check.missing.length, expected: check.expected })}</p>
-          <ul className="lines">
+          <ul className="plain">
             {check.missing.map((c) => (
               <li key={c.id}>
                 <strong>{c.number}</strong> <span>{t(`library.copies.${c.state}`)}</span>
