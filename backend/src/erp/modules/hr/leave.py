@@ -6,6 +6,7 @@ worked out and shown.
 """
 
 from collections.abc import Iterable
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import cast
 from uuid import UUID, uuid7
@@ -20,7 +21,7 @@ from erp.modules.attendance import public as attendance
 from erp.modules.audit.public import Event
 from erp.modules.hr import reach
 from erp.modules.hr import schemas as s
-from erp.modules.hr.models import LeaveEntry, LeaveType, Staff, StaffLeave
+from erp.modules.hr.models import LeaveEntry, LeaveType, Staff, StaffLeave, StaffSettings
 from erp.modules.hr.records import record, today
 from erp.modules.hr.settings import check_version
 
@@ -36,18 +37,38 @@ def leave_year(start_month: int, on: date) -> int:
     return on.year if on.month >= start_month else on.year - 1
 
 
-def offs(ctx: Context, staff: Staff) -> set[int]:
+@dataclass
+class Memo:
+    """What many people of one school share, read once for a screen that lists them all."""
+
+    settings: StaffSettings | None = None
+    calendars: dict[tuple[UUID, date, date], tuple[set[date], set[date]]] = field(
+        default_factory=dict
+    )
+
+
+def offs(ctx: Context, staff: Staff, memo: Memo | None = None) -> set[int]:
     """The weekly days off of a person, Monday being 1."""
     if staff.weekly_offs is not None:
         return set(staff.weekly_offs)
-    settings = reach.settings(ctx, staff.school_id)
+    settings = (memo and memo.settings) or reach.settings(ctx, staff.school_id)
+    if memo:
+        memo.settings = settings
     return set(settings.teaching_offs if staff.teaching else settings.other_offs)
 
 
-def working_days(ctx: Context, staff: Staff, first: date, last: date) -> list[date]:
+def working_days(
+    ctx: Context, staff: Staff, first: date, last: date, memo: Memo | None = None
+) -> list[date]:
     """The days on which this person is expected at work."""
-    holidays, extra = attendance.staff_calendar(ctx, staff.school_id, staff.campus_id, first, last)
-    weekly = offs(ctx, staff)
+    memo = memo or Memo()
+    key = (staff.campus_id, first, last)
+    if key not in memo.calendars:
+        memo.calendars[key] = attendance.staff_calendar(
+            ctx, staff.school_id, staff.campus_id, first, last
+        )
+    holidays, extra = memo.calendars[key]
+    weekly = offs(ctx, staff, memo)
     every = (first + timedelta(days=i) for i in range((last - first).days + 1))
     return [d for d in every if d in extra or (d not in holidays and d.isoweekday() not in weekly)]
 
@@ -465,23 +486,39 @@ def withdraw(ctx: Context, leave_id: UUID, body: s.VersionOnly) -> s.Leave:
     return _out(ctx, [(row, staff)])[0]
 
 
+def approved_leave(
+    ctx: Context, staff_ids: list[UUID], first: date, last: date
+) -> dict[UUID, list[StaffLeave]]:
+    query = select(StaffLeave).where(
+        StaffLeave.staff_id.in_(staff_ids),
+        StaffLeave.status == "approved",
+        StaffLeave.first_day <= last,
+        StaffLeave.last_day >= first,
+    )
+    found: dict[UUID, list[StaffLeave]] = {}
+    for row in ctx.db.scalars(query):
+        found.setdefault(row.staff_id, []).append(row)
+    return found
+
+
 def days_of_leave(
-    ctx: Context, staff: Staff, first: date, last: date
+    ctx: Context,
+    staff: Staff,
+    first: date,
+    last: date,
+    rows: list[StaffLeave] | None = None,
+    memo: Memo | None = None,
 ) -> dict[date, tuple[int, int]]:
     """For each day of approved leave: how much is leave, and how much of that is without pay.
 
     The paid days of a request are the earlier ones.
     """
-    query = select(StaffLeave).where(
-        StaffLeave.staff_id == staff.id,
-        StaffLeave.status == "approved",
-        StaffLeave.first_day <= last,
-        StaffLeave.last_day >= first,
-    )
+    if rows is None:
+        rows = approved_leave(ctx, [staff.id], first, last).get(staff.id, [])
     result: dict[date, tuple[int, int]] = {}
-    for row in ctx.db.scalars(query):
+    for row in rows:
         each, unpaid = 50 if row.half else 100, row.unpaid_days
-        for day in reversed(working_days(ctx, staff, row.first_day, row.last_day)):
+        for day in reversed(working_days(ctx, staff, row.first_day, row.last_day, memo)):
             part = min(each, unpaid)
             unpaid -= part
             if first <= day <= last:

@@ -53,7 +53,7 @@ Paths are under `backend/src/erp`, `backend/tests` and `frontend/src`. **[P]**: 
 
 - [x] T023 Isolation and contract cases for every operation in backend/tests/factories.py and tests/isolation/ [FR-017]
 - [x] T024 [P] Browser journeys with accessibility checks in e2e/tests/hr.spec.ts [SC-001, SC-006]
-- [ ] T025 [P] Speed script in backend/tests/load/hr_timing.py [SC-002, SC-007]
+- [x] T025 [P] Speed script in backend/tests/load/hr_timing.py [SC-002, SC-007]
 - [ ] T026 README, demonstration data, reviews in specs/009-staff-hr/reviews/
 - [ ] T027 Run every check and the browser tests, and record them in reviews/validation.md
 

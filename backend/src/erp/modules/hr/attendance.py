@@ -15,7 +15,13 @@ from erp.core.request_context import Context
 from erp.modules.audit.public import Event
 from erp.modules.hr import leave, reach
 from erp.modules.hr import schemas as s
-from erp.modules.hr.models import AttendanceMonth, Staff, StaffDay, StaffDayChange
+from erp.modules.hr.models import (
+    AttendanceMonth,
+    Staff,
+    StaffDay,
+    StaffDayChange,
+    StaffLeave,
+)
 from erp.modules.hr.records import record, today
 
 CODE = "hr.attendance"
@@ -74,10 +80,12 @@ def day(ctx: Context, school_id: UUID, on: date, campus_id: UUID | None) -> s.Da
     campuses = _campuses(ctx, school_id, campus_id)
     people = employed(ctx, school_id, campuses, on, on)
     found = _records(ctx, people, on, on)
+    requests = leave.approved_leave(ctx, [p.id for p in people], on, on)
+    memo = leave.Memo()
     items = []
     for person in people:
         row = found.get((person.id, on))
-        away = leave.days_of_leave(ctx, person, on, on).get(on)
+        away = leave.days_of_leave(ctx, person, on, on, requests.get(person.id, []), memo).get(on)
         items.append(
             s.DayLine(
                 staff_id=person.id,
@@ -85,7 +93,7 @@ def day(ctx: Context, school_id: UUID, on: date, campus_id: UUID | None) -> s.Da
                 designation=person.designation,
                 status=cast(s.DayState, row.status) if row else None,
                 on_leave=away is not None and away[0] == 100,
-                day_off=not leave.working_days(ctx, person, on, on),
+                day_off=not leave.working_days(ctx, person, on, on, memo),
                 version=row.version if row else 0,
             )
         )
@@ -144,13 +152,32 @@ def save_day(
     return day(ctx, school_id, on, campus_id)
 
 
+def lines(ctx: Context, people: list[Staff], first: date, last: date) -> list[s.MonthLine]:
+    """The month of many people of one school, reading what they share only once."""
+    found = _records(ctx, people, first, last)
+    away = leave.approved_leave(ctx, [p.id for p in people], first, last)
+    memo = leave.Memo()
+    return [_line(ctx, p, first, last, found, away.get(p.id, []), memo) for p in people]
+
+
 def line(ctx: Context, person: Staff, first: date, last: date) -> s.MonthLine:
+    return lines(ctx, [person], first, last)[0]
+
+
+def _line(
+    ctx: Context,
+    person: Staff,
+    first: date,
+    last: date,
+    found: dict,  # type: ignore[type-arg]
+    requests: list[StaffLeave],
+    memo: leave.Memo,
+) -> s.MonthLine:
     """One person's month. A working day with no record counts as worked once the month closes."""
     first_day = max(first, person.joined_on)
     last_day = min(last, person.left_on or last)
-    found = _records(ctx, [person], first, last)
-    away = leave.days_of_leave(ctx, person, first, last)
-    working = set(leave.working_days(ctx, person, first_day, last_day))
+    away = leave.days_of_leave(ctx, person, first, last, requests, memo)
+    working = set(leave.working_days(ctx, person, first_day, last_day, memo))
     counts = {"present": 0, "absent": 0, "half": 0, "late": 0}
     on_leave = unpaid = missing = 0
     for on in sorted(working):
@@ -184,7 +211,7 @@ def month(ctx: Context, school_id: UUID, name: str, campus_id: UUID | None) -> s
     return s.Month(
         month=name,
         closed=bool(campuses) and set(campuses) <= closed,
-        items=[line(ctx, p, first, last) for p in people],
+        items=lines(ctx, people, first, last),
     )
 
 
@@ -201,7 +228,7 @@ def close(
     if not open_:
         raise conflict("month_closed")
     people = employed(ctx, school_id, open_, first, last)
-    if not body.confirm_missing and any(line(ctx, p, first, last).missing for p in people):
+    if not body.confirm_missing and any(x.missing for x in lines(ctx, people, first, last)):
         raise conflict("days_missing")
     for campus in open_:
         ctx.db.add(
