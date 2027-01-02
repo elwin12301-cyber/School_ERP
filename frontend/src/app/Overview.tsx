@@ -4,6 +4,7 @@ import { EmptyState, LinkButton, Page, Section } from "../components";
 import { MyAttendance } from "../features/attendance/MyAttendance";
 import { MyTeaching } from "../features/academics/MyTeaching";
 import { AssignmentList } from "../features/users/AssignmentList";
+import { Figures, Shortcuts } from "./Dashboard";
 import { usePermissions } from "./permissions";
 import { useMe } from "./session";
 
@@ -13,6 +14,8 @@ export function Overview() {
   const { can, canAnywhere } = usePermissions();
   return (
     <Page title={t("overview.title", { name: me.full_name })}>
+      <Figures />
+      <Shortcuts />
       <MyAttendance />
       <MyTeaching />
       <Section title={t("overview.roles")}>

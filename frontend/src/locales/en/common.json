@@ -215,6 +215,13 @@
     "librarySetup": "Library setup"
   },
   "overview": {
+    "present": "Present today",
+    "absent": "Absent today",
+    "marked": "{{done}} of {{total}} classes marked",
+    "collected": "Fees collected today",
+    "booksOut": "Books out",
+    "booksOverdue": "{{total}} overdue",
+    "open": "Open {{page}}",
     "title": "Hello, {{name}}",
     "roles": "Your roles",
     "noRoles": "You have no role yet, so there is nothing to open. Ask your administrator to give you one.",

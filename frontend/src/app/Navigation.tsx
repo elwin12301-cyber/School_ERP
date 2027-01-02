@@ -4,6 +4,7 @@ import { NavLink } from "react-router";
 
 import { api, send } from "../api/client";
 import { Button } from "../components";
+import { Icon, iconFor } from "../components/Icon";
 import { useFamily } from "../features/family/data";
 import { useMyStaffRecord } from "../features/hr/data";
 import { useMyLibrary } from "../features/library/MyLibraryPage";
@@ -110,6 +111,7 @@ export function Navigation({ children }: { children: ReactNode }) {
             {!(guardian && kids.length === 1) && (
               <li>
                 <NavLink to="/" end onClick={() => setOpen(false)}>
+                  <Icon name="home" />
                   {t("nav.overview")}
                 </NavLink>
               </li>
@@ -117,6 +119,7 @@ export function Navigation({ children }: { children: ReactNode }) {
             {links.map(([path, label]) => (
               <li key={path}>
                 <NavLink to={path} onClick={() => setOpen(false)}>
+                  <Icon name={iconFor(path)} />
                   {label}
                 </NavLink>
               </li>
