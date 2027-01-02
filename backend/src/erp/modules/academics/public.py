@@ -7,6 +7,7 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import or_, select
+from sqlalchemy.orm import Session
 
 from erp.core.errors import conflict, not_found
 from erp.core.request_context import Context
@@ -159,6 +160,14 @@ def find_year(ctx: Context, year_id: UUID) -> YearInfo:
 def years_of(ctx: Context, school_id: UUID) -> list[YearInfo]:
     query = select(AcademicYear).where(AcademicYear.school_id == school_id)
     return [_year(y) for y in ctx.db.scalars(query.order_by(AcademicYear.starts_on))]
+
+
+def years_ended(db: Session, school_id: UUID, before: date) -> set[UUID]:
+    """Academic years of a school that were over before a day."""
+    query = select(AcademicYear.id).where(
+        AcademicYear.school_id == school_id, AcademicYear.ends_on < before
+    )
+    return set(db.scalars(query))
 
 
 def _query() -> Any:

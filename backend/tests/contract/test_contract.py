@@ -15,10 +15,7 @@ METHODS = {"get", "post", "put", "patch", "delete"}
 # These widen what other operations show or allow. No operation asks for them by themselves.
 DETAIL_PERMISSIONS = {"student.view_all", "student.view_contacts", "attendance.correct"}
 # Operations in a contract that are not built yet. This list may only shrink.
-UNBUILT: set[str] = {
-    "downloadApplications",
-    "getAdmissionReport",
-}
+UNBUILT: set[str] = set()
 
 
 @pytest.fixture(scope="module")

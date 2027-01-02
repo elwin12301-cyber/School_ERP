@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { day, expect, go, readySchool, signIn, test } from "./support";
+import { checkScreen, day, expect, go, readySchool, signIn, test } from "./support";
 
 const shot = (page: Page, name: string) =>
   process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true }) : Promise.resolve();
@@ -255,4 +255,25 @@ test("an enquiry becomes an application", async ({ page, customer }) => {
   await page.getByLabel("Gender").selectOption("female");
   await press(page, "Save");
   await expect(page.getByRole("heading", { name: "Mina Das" })).toBeVisible();
+  const application = page.url();
+
+  await test.step("the overview matches the list, and the list can be downloaded", async () => {
+    await page.goto(new URL("/applications", office).href);
+    await page.getByRole("link", { name: "Admission figures" }).click();
+    const byClass = page.getByRole("table", { name: "Seats and applications by class" });
+    await expect(byClass).toBeVisible();
+    await shot(page, "admission-overview");
+    const downloaded = page.waitForEvent("download");
+    await press(page, "Download the list");
+    expect((await downloaded).suggestedFilename()).toBe("applications.xlsx");
+    await byClass.getByRole("row").nth(1).getByRole("link").first().click();
+    await expect(page.getByRole("row", { name: /Mina Das/ })).toBeVisible();
+  });
+  await test.step("every screen passes the accessibility checks", async () => {
+    const screens = ["", "/overview", "/enquiries", "/places", "/setup", "/new"].map((s) => `/applications${s}`);
+    for (const path of [...screens, application, "/applicant-fees", "/admissions"]) {
+      await page.goto(new URL(path, office).href);
+      await checkScreen(page, path);
+    }
+  });
 });

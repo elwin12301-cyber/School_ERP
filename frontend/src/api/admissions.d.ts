@@ -2091,6 +2091,8 @@ export interface operations {
                 missing?: boolean;
                 q?: string;
                 cursor?: string;
+                /** @description Leave out offers whose last day has passed */
+                holding?: boolean;
             };
             header?: never;
             path: {

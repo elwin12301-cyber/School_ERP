@@ -22,6 +22,7 @@ from erp.modules.admissions import routes_deciding as admission_deciding
 from erp.modules.admissions import routes_enquiries as admission_enquiries
 from erp.modules.admissions import routes_fees as admission_fees
 from erp.modules.admissions import routes_public as admission_public
+from erp.modules.admissions import routes_reports as admission_reports
 from erp.modules.admissions import routes_setup as admission_setup
 from erp.modules.admissions import routes_steps as admission_steps
 from erp.modules.attendance import registration as attendance_registration  # noqa: F401
@@ -103,6 +104,7 @@ ROUTERS = (
     admission_steps.router,
     admission_enquiries.router,
     admission_enquiries.public,
+    admission_reports.router,
     portal_access.router,
     portal_family.router,
 )

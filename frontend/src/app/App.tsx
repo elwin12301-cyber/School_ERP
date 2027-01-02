@@ -29,6 +29,7 @@ import { ApplicationPage } from "../features/admissions/ApplicationPage";
 import { Applications } from "../features/admissions/Applications";
 import { ClassPlaces, Places } from "../features/admissions/Places";
 import { Enquiries } from "../features/admissions/Enquiries";
+import { Overview as AdmissionOverview } from "../features/admissions/Overview";
 import { EnterApplication } from "../features/admissions/EnterApplication";
 import { ApplicantPaymentPage } from "../features/apply/ApplicantPayment";
 import { ApplyPage } from "../features/apply/ApplyPage";
@@ -231,6 +232,7 @@ function SignedIn() {
           <Route path="applicant-fees" element={<Allowed code="admission.fee" page={<ApplicantFees />} />} />
           <Route path="applications/setup" element={<Allowed code="admission.view" page={<AdmissionSetup />} />} />
           <Route path="applications/new" element={<Allowed code="admission.handle" page={<EnterApplication />} />} />
+          <Route path="applications/overview" element={<Allowed code="admission.view" page={<AdmissionOverview />} />} />
           <Route path="applications/enquiries" element={<Allowed code="admission.view" page={<Enquiries />} />} />
           <Route path="applications/places" element={<Allowed code="admission.view" page={<Places />} />} />
           <Route path="applications/classes/:id" element={<Allowed code="admission.view" page={<ClassPlaces />} />} />

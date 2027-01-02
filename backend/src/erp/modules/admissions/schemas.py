@@ -630,3 +630,15 @@ class EnquiryOut(Output):
 class EnquiryPage(Output):
     items: list[EnquiryOut]
     next_cursor: str | None
+
+
+class SourceFigures(Output):
+    source: EnquirySource
+    enquiries: int
+    applications: int
+    admitted: int
+
+
+class Report(Output):
+    classes: list[Seats]
+    sources: list[SourceFigures]

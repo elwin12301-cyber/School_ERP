@@ -187,7 +187,10 @@ def out(ctx: Context, row: Application) -> dict[str, Any]:
 
 
 def view(ctx: Context, application_id: UUID) -> dict[str, Any]:
-    return out(ctx, find(ctx, application_id))
+    row = find(ctx, application_id)
+    if row.scrubbed_at:  # only its number is left
+        raise not_found()
+    return out(ctx, row)
 
 
 def listing(
@@ -200,11 +203,10 @@ def listing(
     missing: bool | None,
     q: str | None,
     cursor: str | None,
+    holding: bool = False,
 ) -> dict[str, Any]:
     reach.view(ctx, school_id)
-    query = select(Application).where(
-        Application.school_id == school_id, Application.scrubbed_at.is_(None)
-    )
+    query = select(Application).where(Application.school_id == school_id)
     scopes = ctx.grants.scopes("admission.view")
     if access.ORGANIZATION not in scopes and access.school(school_id) not in scopes:
         query = query.where(Application.campus_id.in_([c.campus_id for c in scopes if c.campus_id]))
@@ -215,6 +217,13 @@ def listing(
         query = query.where(Application.round_class_id == round_class_id)
     if state:
         query = query.where(Application.status == state)
+    if holding:  # offers that still hold a seat, as the figures count them
+        query = query.where(
+            or_(
+                Application.status != "offered",
+                Application.offer_last_day >= forms.today(ctx),
+            )
+        )
     if missing is not None:
         query = query.where(MISSING if missing else text(f"NOT {MISSING.text}"))
     if q:
@@ -245,23 +254,25 @@ def lines(ctx: Context, school_id: UUID, rows: Sequence[Application]) -> list[di
     items = []
     for row in rows:
         wanted_by = asked[row.round_class_id]
-        found = checks.run(row, wanted_by, kinds[row.id], overrides[row.id])
+        gone = row.scrubbed_at is not None
+        found = [] if gone else checks.run(row, wanted_by, kinds[row.id], overrides[row.id])
         items.append(
             {
                 "id": row.id,
                 "number": row.number,
-                "full_name": row.full_name,
+                "full_name": row.full_name or "",
                 "class_name": names.get(wanted_by.class_id, ""),
                 "state": row.status,
-                "missing": len(checks.missing_documents(wanted_by, kinds[row.id])),
-                "checked": row.checked_at is not None,
+                "missing": 0 if gone else len(checks.missing_documents(wanted_by, kinds[row.id])),
+                "checked": gone or row.checked_at is not None,
                 "unmet": sum(
                     c["outcome"] == "not_met"
                     and c["check"] != "documents"
                     and not c["override_reason"]
                     for c in found
                 ),
-                "fee_due": wanted_by.application_fee_required
+                "fee_due": not gone
+                and wanted_by.application_fee_required
                 and not any(
                     m["kind"] == "application" and m["amount"] > m["refunded"]
                     for m in money[row.id]

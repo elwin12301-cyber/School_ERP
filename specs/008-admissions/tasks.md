@@ -79,12 +79,12 @@ suspended places where it changes something, and have a case in the two isolatio
 
 ## Phase 11: User Story 9 - Reports (P3)
 
-- [ ] T029 [P] [US9] Tests for figures, downloads and deletion in backend/tests/integration/test_admission_reports.py [9.1-9.3, SC-008]
-- [ ] T030 [US9] Implement admissions/reports.py and admissions/cleanup.py, and the overview screen [FR-034, FR-038, R9]
+- [X] T029 [P] [US9] Tests for figures, downloads and deletion in backend/tests/integration/test_admission_reports.py [9.1-9.3, SC-008]
+- [X] T030 [US9] Implement admissions/reports.py and admissions/cleanup.py, and the overview screen [FR-034, FR-038, R9]
 
 ## Phase 12: Polish
 
-- [ ] T031 [P] Browser journeys with accessibility checks in e2e/tests/admissions.spec.ts [SC-001, SC-009]
+- [X] T031 [P] Browser journeys with accessibility checks in e2e/tests/admissions.spec.ts [SC-001, SC-009]
 - [ ] T032 [P] Speed script in backend/tests/load/admission_timing.py [SC-010, R11]
 - [ ] T033 README, demonstration data, and reviews in specs/008-admissions/reviews/ [Principle III, V, IX]
 - [ ] T034 Run every check and the browser tests, and record the results in specs/008-admissions/reviews/validation.md

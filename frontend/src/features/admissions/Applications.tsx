@@ -28,6 +28,7 @@ export function Applications() {
       actions={
         <>
           <LinkButton to={`/applications/places?school=${school.id}`}>{t("admissions.places.link")}</LinkButton>
+          {enabled && <LinkButton to={`/applications/overview?school=${school.id}`}>{t("admissions.overview.title")}</LinkButton>}
           {enabled && <LinkButton to={`/applications/enquiries?school=${school.id}`}>{t("admissions.enquiries.title")}</LinkButton>}
           <LinkButton to={`/applications/setup?school=${school.id}`}>{t("admissions.setupLink")}</LinkButton>
           {enters && (
@@ -74,6 +75,9 @@ function List({ schoolId }: { schoolId: string }) {
     state: (value("state") || undefined) as (typeof STATES)[number] | undefined,
     missing: value("missing") ? value("missing") === "yes" : undefined,
     q: value("q") || undefined,
+    // Set by the links of the overview.
+    round_class_id: value("class") || undefined,
+    holding: value("holding") ? true : undefined,
   };
   const pages = usePages<ApplicationLine>([ADMISSIONS, "list", schoolId, query], (cursor) =>
     send(api.GET("/admissions/schools/{school_id}/applications", { params: { path: { school_id: schoolId }, query: { ...query, cursor } } })),
@@ -110,14 +114,20 @@ function List({ schoolId }: { schoolId: string }) {
         <TextField type="search" label={t("admissions.list.search")} value={text} onChange={setText} maxLength={200} />
         <Button type="submit">{t("admissions.list.find")}</Button>
       </form>
+      {(value("class") || value("holding")) && (
+        <div>
+          <Button onPress={() => setParams({ school: schoolId }, { replace: true })}>{t("admissions.list.showAll")}</Button>
+        </div>
+      )}
       <Table
         label={t("admissions.list.title")}
         pages={pages}
         rowKey={(r) => r.id}
         empty={t("admissions.list.none")}
         columns={[
-          { title: t("admissions.list.number"), cell: (r) => <Link to={`/applications/${r.id}`}>{r.number}</Link> },
-          { title: t("apply.child.full_name"), cell: (r) => r.full_name },
+          // Only the number is left of an application whose details were deleted.
+          { title: t("admissions.list.number"), cell: (r) => (r.full_name ? <Link to={`/applications/${r.id}`}>{r.number}</Link> : r.number) },
+          { title: t("apply.child.full_name"), cell: (r) => r.full_name || t("admissions.list.deleted") },
           { title: t("apply.class"), cell: (r) => r.class_name },
           { title: t("admissions.list.state"), cell: (r) => <Status value={r.state} /> },
           {

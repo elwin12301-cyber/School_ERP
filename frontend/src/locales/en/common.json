@@ -2834,7 +2834,8 @@
       "delete": "Delete round",
       "deleteNamed": "Delete {{name}}?",
       "deleteHint": "The round and its classes are removed. A round with applications cannot be deleted.",
-      "deleted": "Round deleted."
+      "deleted": "Round deleted.",
+      "editNamed": "Change name and dates of {{name}}"
     },
     "classes": {
       "none": "No class is in this round yet.",
@@ -2907,7 +2908,9 @@
       "source": "How it came in",
       "lateReason": "Reason for a late application",
       "lateReasonHint": "Needed after the last day of the round.",
-      "sendAnyway": "It is a different child. Save it anyway."
+      "sendAnyway": "It is a different child. Save it anyway.",
+      "deleted": "Details deleted",
+      "showAll": "Show all applications"
     },
     "sources": {
       "family": "Sent online by the family",
@@ -3104,6 +3107,24 @@
       "mine": "I will call them",
       "close": "Not interested: close it",
       "reopens": "Saving opens this enquiry again."
+    },
+    "overview": {
+      "title": "Admission figures",
+      "noRound": "There is no admission round yet.",
+      "byClass": "Seats and applications by class",
+      "bySource": "From enquiry to student, by source",
+      "sourceNote": "Enquiries that became an application of this round, and others received from six months before the round opened until it closed.",
+      "class": "Class",
+      "seats": "Seats",
+      "applications": "Applications",
+      "offered": "Offered",
+      "accepted": "Accepted",
+      "admitted": "Admitted",
+      "waiting": "Waiting",
+      "free": "Free seats",
+      "source": "Source",
+      "enquiries": "Enquiries",
+      "download": "Download the list"
     }
   },
   "apply": {

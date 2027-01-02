@@ -283,7 +283,7 @@ function Round({ school, round, changes }: { school: School; round: AdmissionRou
           <Button aria-label={t("admissions.classes.addTo", { name: round.name })} onPress={() => setDialog("add")}>
             {t("admissions.classes.add")}
           </Button>
-          <Button aria-label={t("academics.editNamed", { name: round.name })} onPress={() => setDialog("edit")}>
+          <Button aria-label={t("admissions.rounds.editNamed", { name: round.name })} onPress={() => setDialog("edit")}>
             {t("admissions.rounds.edit")}
           </Button>
           <Button

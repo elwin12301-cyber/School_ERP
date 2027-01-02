@@ -32,6 +32,7 @@ def list_applications(
     missing: bool | None = None,
     q: str | None = None,
     cursor: Cursor = None,
+    holding: bool = False,
 ) -> object:
     """Applications, newest first."""
     return applications.listing(
@@ -43,6 +44,7 @@ def list_applications(
         missing=missing,
         q=q,
         cursor=cursor,
+        holding=holding,
     )
 
 

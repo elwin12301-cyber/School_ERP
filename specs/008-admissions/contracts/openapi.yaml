@@ -599,6 +599,11 @@ paths:
         in: query
         schema:
           type: string
+      - name: holding
+        in: query
+        description: Leave out offers whose last day has passed
+        schema:
+          type: boolean
       responses:
         '200':
           description: Success
