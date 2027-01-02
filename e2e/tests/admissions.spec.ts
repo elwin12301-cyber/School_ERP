@@ -115,6 +115,21 @@ test("turning admissions on and opening a round", async ({ page, customer }) => 
     await expect(page.getByText("The waiting list is empty.")).toBeVisible();
     await shot(page, "class-places");
   });
+  await test.step("the office takes the admission fee", async () => {
+    await page.goto(new URL("/applicant-fees", office).href);
+    await press(page, "Fees and receipts of Meera Iyer");
+    await shot(page, "fees-take");
+    await page.getByRole("dialog").getByRole("button", { name: "Take ₹1,500.00" }).click();
+    await expect(page.getByRole("dialog").getByRole("heading", { name: /^Receipt / })).toBeVisible();
+    await shot(page, "fees-receipt");
+    await page.getByRole("dialog").getByRole("button", { name: "Close" }).last().click();
+    await page.getByRole("dialog").getByRole("button", { name: "Give money back" }).click();
+    await page.getByRole("dialog").getByLabel("Reason").fill("Paid by mistake");
+    await shot(page, "fees-give-back");
+    await press(page, "Cancel");
+    await finish(page, "Close");
+    await shot(page, "fees");
+  });
   await test.step("the child is admitted", async () => {
     await page.goto(new URL("/applications", office).href);
     await page.getByRole("link", { name: number }).click();

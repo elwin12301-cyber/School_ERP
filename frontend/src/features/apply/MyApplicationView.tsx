@@ -101,12 +101,15 @@ export function MyApplicationView({ now, onChange, onLeave }: Props) {
           <ul className="plain">
             {now.fees.map((f) => (
               <li key={f.kind}>
-                <span>{f.name}</span>
-                <span>{money(f.amount - f.paid)}</span>
+                <span>
+                  {f.name}
+                  {f.receipt_number && <span className="hint">{t("apply.mine.receipt", { number: f.receipt_number })}</span>}
+                </span>
+                <span>{f.paid >= f.amount ? t("apply.mine.paid") : money(f.amount - f.paid)}</span>
               </li>
             ))}
           </ul>
-          <p className="hint">{t("apply.mine.payAtOffice")}</p>
+          {now.fees.some((f) => f.paid < f.amount) && <p className="hint">{t("apply.mine.payAtOffice")}</p>}
         </Section>
       )}
       {ongoing && (

@@ -24,6 +24,7 @@ import { AuditPage } from "../features/audit/AuditPage";
 import { NotFound } from "../features/errors/NotFound";
 import { Suspended } from "../features/errors/Suspended";
 import { AdmissionSetup } from "../features/admissions/AdmissionSetup";
+import { ApplicantFees } from "../features/admissions/ApplicantFees";
 import { ApplicationPage } from "../features/admissions/ApplicationPage";
 import { Applications } from "../features/admissions/Applications";
 import { ClassPlaces, Places } from "../features/admissions/Places";
@@ -224,6 +225,7 @@ function SignedIn() {
           />
           <Route path="attendance/sections/:id/:on" element={<Allowed code="attendance.view" page={<RegisterPage />} />} />
           <Route path="applications" element={<Allowed code="admission.view" page={<Applications />} />} />
+          <Route path="applicant-fees" element={<Allowed code="admission.fee" page={<ApplicantFees />} />} />
           <Route path="applications/setup" element={<Allowed code="admission.view" page={<AdmissionSetup />} />} />
           <Route path="applications/new" element={<Allowed code="admission.handle" page={<EnterApplication />} />} />
           <Route path="applications/places" element={<Allowed code="admission.view" page={<Places />} />} />

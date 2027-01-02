@@ -189,7 +189,8 @@
     "fees": "Fees",
     "exams": "Exams",
     "admissions": "Admissions",
-    "applications": "Admissions"
+    "applications": "Admissions",
+    "applicant-fees": "Admission fees"
   },
   "overview": {
     "title": "Hello, {{name}}",
@@ -3001,6 +3002,41 @@
       "newStudent": "No, make a new record",
       "another": "It is a different child with the same name and date of birth",
       "sameGuardian": "{{typed}} is the same person as {{known}}, already a guardian here"
+    },
+    "fees": {
+      "title": "Admission fees",
+      "none": "No class asks for a fee, or nobody has applied.",
+      "paid": "Paid",
+      "action": "Fees",
+      "open": "Fees and receipts",
+      "openNamed": "Fees and receipts of {{name}}",
+      "dialog": "Fees of {{name}}",
+      "kinds": {
+        "application": "Application fee",
+        "admission": "Admission fee"
+      },
+      "methods": {
+        "cash": "Cash",
+        "cheque": "Cheque",
+        "upi": "UPI",
+        "card_machine": "Card machine",
+        "bank_transfer": "Bank transfer",
+        "online": "Online"
+      },
+      "method": "Paid by",
+      "reference": "Cheque or transaction number",
+      "take": "Take {{amount}}",
+      "notYet": "This fee cannot be taken in the present state of the application.",
+      "receipt": "Receipt",
+      "receiptTitle": "Receipt {{number}}",
+      "returned": "{{amount}} given back",
+      "giveBack": "Give money back",
+      "giveBackHint": "Asks to give back {{amount}}. A second person must approve it.",
+      "ask": "Ask for approval",
+      "asked": "Asked. A second person decides.",
+      "waiting": "Refunds waiting for a decision",
+      "approve": "Approve",
+      "refuse": "Refuse"
     }
   },
   "apply": {
@@ -3085,7 +3121,9 @@
       "accept": "Accept the place",
       "decline": "Decline the place",
       "acceptHint": "The school keeps the place for your child.",
-      "declineHint": "The place goes to another child. This cannot be undone."
+      "declineHint": "The place goes to another child. This cannot be undone.",
+      "paid": "Paid",
+      "receipt": "Receipt {{number}}"
     },
     "files": {
       "title": "Documents",
