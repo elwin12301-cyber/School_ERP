@@ -30,6 +30,12 @@
   "transport_papers.body": "Vehicle or crew papers that have ended or end soon: {count}. Sign in and open Transport to see them.",
   "auto.missed_bus.title": "Did not board the school transport",
   "auto.missed_bus.body": "{student} was not marked as boarding the school transport on {date}. Please contact the school.",
+  "auto.book_due.title": "A library book is due",
+  "auto.book_due.body": "A library book borrowed for {student} is due on {date}.",
+  "auto.book_overdue.title": "A library book is overdue",
+  "auto.book_overdue.body": "A library book borrowed for {student} was due on {date} and has not been returned.",
+  "auto.book_ready.title": "A reserved library book is ready",
+  "auto.book_ready.body": "A reserved library book for {student} is ready. Please collect it by {date}.",
   "auto.admission.title": "News of your application",
   "auto.admission.body": "There is news about the application for {student}. Sign in with your application number to see it."
 }

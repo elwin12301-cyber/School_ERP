@@ -6,7 +6,7 @@ Adds to the permission contracts of features 001 to 011, whose rules and refusal
 |---|---|---|---|---|
 | `library.view` | See the catalogue and reports without borrower names | Organization | Campus | No |
 | `library.lend` | Lend, return, reserve, see borrowers, record fines and payments | Organization | Campus | No |
-| `library.manage` | Settings, titles, copies, import, stock checks, digital items | Organization | School | Yes |
+| `library.manage` | Titles, copies, import, stock checks, digital items; settings with it for the whole school | Organization | Campus | Yes |
 | `library.approve` | Approve waiving a staff fine and writing off missing copies | Organization | School | Yes |
 
 | Role | Permissions |

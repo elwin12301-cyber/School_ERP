@@ -21,6 +21,8 @@ from tests.factories import (
     hr_bodies,
     hr_files,
     hr_ids,
+    library_bodies,
+    library_query,
     portal_bodies,
     student_bodies,
     student_files,
@@ -63,6 +65,7 @@ def test_every_operation_with_an_identifier(app, org):
         org.academics(0),
     )
     org.transport(record)
+    org.library(record)
     mine = org.admissions(org.portal(org.exams(org.fees(org.student(own, "Own Child")))))
     forms = student_files(mine) | admission_files() | hr_files() | comm_files() | transport_files()
     ids = {
@@ -90,6 +93,7 @@ def test_every_operation_with_an_identifier(app, org):
         **hr_bodies(mine),
         **comm_bodies(record),
         **transport_bodies(record),
+        **library_bodies(record),
         "createCampus": {"name": "New"},
         "updateCampus": {"name": "New"},
         "updateSchool": {"name": "New"},
@@ -116,6 +120,7 @@ def test_every_operation_with_an_identifier(app, org):
             sent = forms.get(operation) or {"json": bodies.get(operation)}
             wanted = attendance_query(operation, setup) or exam_query(operation, record.ids)
             wanted = wanted or transport_query(operation, setup.year_id)
+            wanted = wanted or library_query(operation, setup.first)
             answer = actor.browser.request(
                 method, path.format(**ids | hr_ids(path, record)) + wanted, headers=KEY, **sent
             )
