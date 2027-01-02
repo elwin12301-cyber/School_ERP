@@ -10,6 +10,7 @@ import pytest
 from erp.core.request_context import OPEN_ACCESS
 from erp.modules.admissions.models import TABLES as ADMISSION_TABLES
 from erp.modules.attendance.models import TABLES as ATTENDANCE_TABLES
+from erp.modules.communication.models import TABLES as COMM_TABLES
 from erp.modules.exams.models import TABLES as EXAM_TABLES
 from erp.modules.fees.models import TABLES as FEE_TABLES
 from erp.modules.hr.models import TABLES as HR_TABLES
@@ -26,6 +27,8 @@ from tests.factories import (
     admission_files,
     attendance_bodies,
     attendance_query,
+    comm_bodies,
+    comm_files,
     exam_bodies,
     exam_query,
     fee_bodies,
@@ -58,6 +61,12 @@ LISTS = {
     "listOwnMarkSheets",
     "getFamily",
     "listApplySchools",
+    "listMyCirculars",
+    "listFamilyCirculars",
+    "listMyThreads",
+    "listThreadContacts",
+    "getMyPreferences",
+    "getFamilyPreferences",
 }
 # Changes to the caller's own account or organization, with no way to name another one. Tokens and
 # codes from another customer are covered by test_foreign_tokens.
@@ -90,6 +99,8 @@ OWN_ONLY = {
     "createSchool",
     "createRole",
     "readPortalNotice",
+    "saveMyPreferences",
+    "saveFamilyPreferences",
     # A family's own application, which only its own session opens.
     "closeApplication",
     "getMyApplication",
@@ -158,9 +169,9 @@ def test_every_operation(app, world, pair):
     victim = b.person("teacher", 0, name="Private Victim")
     assignment = victim.browser.get("/me").json()["assignments"][0]["id"]
     theirs = b.academics()
-    record = b.hr(b.admissions(b.portal(b.exams(b.fees(b.attendance(b.student(theirs)))))))
+    record = b.comm(b.hr(b.admissions(b.portal(b.exams(b.fees(b.attendance(b.student(theirs))))))))
     mine = a.academics()
-    own = a.admissions(a.portal(a.exams(a.fees(a.student(mine, "Own Child")))))
+    own = a.comm(a.admissions(a.portal(a.exams(a.fees(a.student(mine, "Own Child"))))))
     foreign = {
         **academic_ids(theirs),
         **record.ids,
@@ -172,6 +183,8 @@ def test_every_operation(app, world, pair):
         "role_id": b.custom_role("school.view"),
         "assignment_id": assignment,
         "session_id": uuid7(),
+        "way": "sms",
+        "event": "absence",
     }
     missing = {name: uuid7() for name in foreign} | {"on": theirs.first, "month": "2027-01"}
     bodies = {
@@ -184,9 +197,10 @@ def test_every_operation(app, world, pair):
         **portal_bodies(own),
         **admission_bodies(own),
         **hr_bodies(own),
+        **comm_bodies(own),
         "assignRole": {"role_id": str(a.role("teacher")), "scope_type": "organization"},
     }
-    forms = student_files(own) | admission_files() | hr_files()
+    forms = student_files(own) | admission_files() | hr_files() | comm_files()
     before = state(b)
     report = {}
     for operation, method, path in all_operations(app):
@@ -207,6 +221,11 @@ def test_every_operation(app, world, pair):
             wanted = {**body["payments"][0], "student_id": str(record.student)}
             sent = {**body, "payments": [wanted]}
             answer = attacker.browser.post(path, json=sent, headers=KEY)
+            assert answer.status_code == 404, answer.text
+            report[operation] = "404, same as missing"
+            continue
+        if operation == "startTeacherThread":
+            answer = attacker.browser.post(path, json=comm_bodies(record)[operation])
             assert answer.status_code == 404, answer.text
             report[operation] = "404, same as missing"
             continue
@@ -279,7 +298,8 @@ def state(org):
 
     with tenant_transaction(org.id) as db:
         return {
-            table: [str(r) for r in db.execute(text(f"SELECT * FROM {table} ORDER BY 1, 2"))]
+            # Sorted here: the first two columns do not always fix an order.
+            table: sorted(str(r) for r in db.execute(text(f"SELECT * FROM {table}")))
             for table in (
                 "organizations",
                 "schools",
@@ -296,6 +316,7 @@ def state(org):
                 *PAYMENT_TABLES,
                 *ADMISSION_TABLES,
                 *HR_TABLES,
+                *COMM_TABLES,
             )
         }
 
@@ -303,9 +324,11 @@ def state(org):
 def test_a_guardian_reaches_only_what_is_made_for_guardians(app, world):
     """Everything of staff refuses a guardian, also about the guardian's own child (FR-005)."""
     org = world.org()
-    child = org.hr(
-        org.admissions(
-            org.portal(org.exams(org.fees(org.attendance(org.student(org.academics())))))
+    child = org.comm(
+        org.hr(
+            org.admissions(
+                org.portal(org.exams(org.fees(org.attendance(org.student(org.academics())))))
+            )
         )
     )
     family = org.guardian(child, link=True)
@@ -318,16 +341,18 @@ def test_a_guardian_reaches_only_what_is_made_for_guardians(app, world):
         "user_id": family.id,
         "role_id": org.role("teacher"),
         "session_id": uuid7(),
+        "way": "sms",
+        "event": "absence",
     }
     bodies = {**BODIES, **student_bodies(child), **fee_bodies(child), **portal_bodies(child)}
-    bodies |= admission_bodies(child) | hr_bodies(child)
+    bodies |= admission_bodies(child) | hr_bodies(child) | comm_bodies(child)
     before, checked = state(org), 0
     for path, item in app.openapi()["paths"].items():
         for method, op in item.items():
             if op["x-permission"] in OPEN_ACCESS:
                 continue
             url = path.removeprefix("/api/v1").format(**ids | hr_ids(path, child))
-            files = student_files(child) | admission_files() | hr_files()
+            files = student_files(child) | admission_files() | hr_files() | comm_files()
             sent = files.get(op["operationId"]) or {"json": bodies.get(op["operationId"])}
             answer = family.browser.request(method.upper(), url, headers=KEY, **sent)
             assert answer.status_code in (403, 404), (op["operationId"], answer.text)
@@ -341,11 +366,14 @@ def test_a_guardian_reaches_only_own_children(app, world):
     """Another child of the same class, and one of another customer, look like an invented one."""
     a, b = world.org(), world.org()
     setup = a.academics()
-    own, other = (a.exams(a.fees(a.student(setup, f"Private {n}"))) for n in ("Own", "Other"))
-    theirs = b.portal(b.exams(b.fees(b.student(b.academics()))))
+    own, other = (
+        a.comm(a.exams(a.fees(a.student(setup, f"Private {n}")))) for n in ("Own", "Other")
+    )
+    theirs = b.comm(b.portal(b.exams(b.fees(b.student(b.academics())))))
     a.portal(other)
     family, before = a.guardian(own), (state(a), state(b))
-    bodies, missing = portal_bodies(own), {name: uuid7() for name in theirs.ids}
+    bodies = portal_bodies(own) | comm_bodies(own)
+    missing = {name: uuid7() for name in theirs.ids}
     checked = 0
     for path, item in app.openapi()["paths"].items():
         for method, op in item.items():

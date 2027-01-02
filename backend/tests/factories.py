@@ -18,6 +18,7 @@ from erp.modules.access import public as access
 from erp.modules.access.models import Role, RolePermission
 from erp.modules.admissions import models as am
 from erp.modules.attendance import models as at
+from erp.modules.communication import models as cm
 from erp.modules.exams import models as ex
 from erp.modules.fees import models as fe
 from erp.modules.hr import models as hm
@@ -729,6 +730,44 @@ class Org:
         }
         return child
 
+    def comm(self, child: Records) -> Records:
+        """One of everything of communication about the child, saved without using the API."""
+        common = {"organization_id": self.id}
+        school, teacher = child.setup.school_id, child.setup.teacher.id
+        guardian, student = child.ids["guardian_id"], child.ids["student_id"]
+        with tenant_transaction(self.id) as db:
+            if db.get(cm.Settings, school) is None:
+                db.add(cm.Settings(**common, school_id=school, enabled=True))
+                db.add(cm.Rule(**common, school_id=school, event="result", on=False))
+                db.add(cm.Account(**common, school_id=school, way="sms", provider="invented",
+                                  key_id="k", secret=b"x", monthly_limit=1))  # fmt: skip
+                db.flush()
+            circular = cm.Circular(**common, school_id=school, campus_id=child.setup.campus_id,
+                                   kind="circular", audience={"to": "sections", "ids": []},
+                                   written_by=teacher, file_key="private")  # fmt: skip
+            db.add(circular)
+            db.flush()
+            db.add(cm.CircularText(**common, circular_id=circular.id, language="en",
+                                   title="Private notice", body="Private words"))  # fmt: skip
+            db.flush()
+            circular.status, circular.sent_at = "sent", clock.now()
+            recipient = cm.Recipient(**common, circular_id=circular.id, guardian_id=guardian,
+                                     student_ids=[str(student)], portal=True)  # fmt: skip
+            db.add(recipient)
+            db.flush()
+            db.add(cm.Delivery(**common, recipient_id=recipient.id, way="email", status="sent"))
+            db.add(cm.Preference(**common, guardian_id=guardian, way="sms", allowed=True,
+                                 agreed_at=clock.now(), set_by=teacher))  # fmt: skip
+            thread = cm.Thread(**common, school_id=school, campus_id=child.setup.campus_id,
+                               student_id=student, guardian_id=guardian, guardian_user_id=teacher,
+                               teacher_id=teacher)  # fmt: skip
+            db.add(thread)
+            db.flush()
+            db.add(cm.ThreadMessage(**common, thread_id=thread.id, by=teacher, body="Private"))
+            db.add(cm.ThreadOpening(**common, thread_id=thread.id, by=teacher, reason="Private"))
+            child.ids |= {"circular_id": circular.id, "thread_id": thread.id}
+        return child
+
     def hr(self, child: Records) -> Records:
         """Staff turned on, with a person who has a correction waiting and a document."""
         setup, by = child.setup, child.setup.teacher.id
@@ -1426,3 +1465,42 @@ __all__ = [
     "student_bodies",
     "student_files",
 ]
+
+
+def comm_bodies(child: Records) -> dict[str, Any]:
+    """A valid request for each operation of communication that takes one."""
+    version = {"version": 1}
+    preference = {"way": "email", "allowed": False}
+    texts = [{"language": "en", "title": "x", "body": "x"}]
+    way = {"version": 0, "provider": "invented", "key_id": "k", "secret": "s",
+           "monthly_limit": 1, "on": False}  # fmt: skip
+    return {
+        "saveMessagingSettings": {"version": 0, "enabled": True},
+        "saveMessagingWay": way,
+        "testMessagingWay": {"phone": "98765 11111"},
+        "saveNoticeRule": {"version": 0, "on": True},
+        "writeCircular": {"kind": "circular", "audience": {"to": "school"}, "texts": texts},
+        "countCircularAudience": {"to": "school"},
+        "changeCircular": version,
+        "sendCircular": version,
+        "approveCircular": version,
+        "withdrawCircular": {**version, "reason": "taking over"},
+        "answerMyCircular": {"answer": True},
+        "answerFamilyCircular": {"answer": True},
+        "saveMyPreferences": preference,
+        "saveFamilyPreferences": preference,
+        "saveGuardianPreferences": preference,
+        "startFamilyThread": {"teacher_id": str(child.setup.teacher.id), "body": "x"},
+        "writeFamilyMessage": {"body": "x"},
+        "writeTeacherMessage": {"body": "x"},
+        "startTeacherThread": {
+            "guardian_id": str(child.ids["guardian_id"]),
+            "student_id": str(child.ids["student_id"]),
+            "body": "x",
+        },
+        "openThread": {"reason": "taking over"},
+    }
+
+
+def comm_files() -> dict[str, Any]:
+    return {"attachCircularFile": {"files": {"file": ("a.pdf", b"%PDF-1.4 invented")}}}

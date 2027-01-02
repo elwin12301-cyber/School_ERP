@@ -98,10 +98,7 @@ ADMISSION_PERMISSIONS = tuple(c for c in CUSTOMER_PERMISSIONS if c.startswith("a
 HR_PERMISSIONS = tuple(c for c in CUSTOMER_PERMISSIONS if c.startswith("hr."))
 
 STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
-    ORGANIZATION_ADMINISTRATOR: (
-        "Organization administrator",
-        tuple(c for c in CUSTOMER_PERMISSIONS if c != "message.converse"),
-    ),
+    ORGANIZATION_ADMINISTRATOR: ("Organization administrator", CUSTOMER_PERMISSIONS),
     "school_administrator": (
         "School administrator",
         (
@@ -132,6 +129,7 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "circular.send",
             "circular.section",
             "circular.alert",
+            "message.converse",
         ),
     ),
     "principal": (

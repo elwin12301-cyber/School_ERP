@@ -18,7 +18,7 @@ def talking(world):
 
 
 def test_both_write_and_only_they_read(world, mailbox):
-    org, admin, family, teacher, kid, thread = talking(world)
+    org, admin, family, teacher, _kid, thread = talking(world)
     world.work()
     (mine,) = teacher.get("/me/threads")["items"]
     assert mine["unread"] == 1 and mine["student_name"] == KID
@@ -51,7 +51,7 @@ def test_a_leader_reads_only_with_a_reason(world):
 
 
 def test_a_teacher_writes_only_to_families_of_their_students(world):
-    org, admin, _family, teacher, kid, _thread = talking(world)
+    org, _admin, _family, teacher, kid, _thread = talking(world)
     (contact,) = teacher.get("/me/thread-contacts")["items"]
     assert contact["student_id"] == kid["id"]
     stranger = Comm(org, org.person("teacher", 0))

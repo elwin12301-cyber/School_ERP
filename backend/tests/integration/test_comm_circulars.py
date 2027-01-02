@@ -21,7 +21,7 @@ def test_nothing_is_there_until_the_school_turns_it_on(world):
 
 
 def test_a_section_circular_goes_at_once_to_those_families_only(world, mailbox):
-    org, admin = turned_on(world, "Kavya Kumar", sections=("A", "B"))
+    _org, admin = turned_on(world, "Kavya Kumar", sections=("A", "B"))
     other = admin.add("Ravi Iyer", section_id=admin.sections_[1]["id"])
     mine = admin.family(admin.kids["Kavya Kumar"])
     theirs = admin.family(other)
@@ -84,7 +84,7 @@ def test_a_changed_draft_is_approved_again_and_a_sent_one_never_changes(world):
 
 
 def test_withdrawing_takes_it_away(world):
-    org, admin = turned_on(world)
+    _org, admin = turned_on(world)
     family = admin.family(admin.kids["Kavya Kumar"])
     sent = admin.send(admin.a)
     found = admin.get(f"/comm/circulars/{sent['id']}")
@@ -107,7 +107,7 @@ def test_a_teacher_writes_only_to_their_own_section(world):
 
 
 def test_answers(world):
-    org, admin = turned_on(world)
+    _org, admin = turned_on(world)
     family = admin.family(admin.kids["Kavya Kumar"])
     sent = admin.send(admin.a, answer_wanted=True)
     url = f"/family/circulars/{sent['id']}/answer"
@@ -116,7 +116,7 @@ def test_answers(world):
 
 
 def test_access_that_was_withdrawn_ends_at_once(world):
-    org, admin = turned_on(world)
+    _org, admin = turned_on(world)
     kid = admin.kids["Kavya Kumar"]
     family = admin.family(kid)
     admin.send(admin.a)

@@ -13,11 +13,14 @@ Adds to the permission contracts of features 001 to 009, whose rules and refusal
 
 | Role | Permissions |
 |---|---|
-| Organization administrator | All except `message.converse` |
-| School administrator | `message.setup`, `circular.send`, `circular.section`, `circular.alert` |
+| Organization administrator | All |
+| School administrator | `message.setup`, `circular.send`, `circular.section`, `circular.alert`, `message.converse` |
 | Principal | `circular.send`, `circular.section`, `circular.alert`, `message.converse`, `message.oversee` |
 | Teacher | `circular.section`, `message.converse` |
 | Others | None. Custom roles do not change |
+
+`message.converse` reaches only the guardians of students the person teaches, so it does nothing for an administrator
+who teaches nobody. Administrators hold it so that they can give and manage the teacher role (feature 001).
 
 ## Own things
 

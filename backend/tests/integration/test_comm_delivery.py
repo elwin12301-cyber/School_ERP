@@ -52,10 +52,11 @@ def test_the_same_job_twice_sends_once(world, mailbox):
     org, admin = turned_on(world)
     sent = admin.send(admin.a)
     (row,) = admin.reached(sent)
+    from sqlalchemy import select
+
     from erp.core import jobs
     from erp.core.tenancy import tenant_transaction
     from erp.modules.communication.models import Delivery
-    from sqlalchemy import select
 
     with tenant_transaction(org.id) as db:
         found = db.scalars(select(Delivery.id)).one()
@@ -66,7 +67,7 @@ def test_the_same_job_twice_sends_once(world, mailbox):
 
 
 def test_stopping_email_keeps_the_portal_and_not_alerts(world, mailbox):
-    org, admin = turned_on(world)
+    _org, admin = turned_on(world)
     family = admin.family(admin.kids[KID])
     family.call("PUT", "/family/preferences", {"way": "email", "allowed": False})
     sent = admin.send(admin.a)
@@ -77,7 +78,7 @@ def test_stopping_email_keeps_the_portal_and_not_alerts(world, mailbox):
 
 
 def test_an_alert_needs_a_confirmation_and_lists_the_unreached(world):
-    org, admin = turned_on(world, email=None)
+    _org, admin = turned_on(world, email=None)
     row = admin.write(admin.a, kind="alert")
     sent = admin.act(row, "send")
     world.work()
@@ -112,7 +113,7 @@ def set_up_sms(admin, limit=100, phone="98765 11111"):
 
 
 def test_a_phone_way_needs_an_account_a_test_and_agreement(world):
-    org, admin = turned_on(world)
+    _org, admin = turned_on(world)
     assert set_up_sms(admin)["on"] is True
     invented.SENT.clear()
     sent = admin.send(admin.a)
@@ -127,7 +128,7 @@ def test_a_phone_way_needs_an_account_a_test_and_agreement(world):
 
 
 def test_the_monthly_limit_holds(world):
-    org, admin = turned_on(world)
+    _org, admin = turned_on(world)
     set_up_sms(admin, limit=0)
     family = admin.family(admin.kids[KID])
     family.call("PUT", "/family/preferences", {"way": "sms", "allowed": True})
@@ -135,7 +136,7 @@ def test_the_monthly_limit_holds(world):
 
 
 def test_a_failed_test_leaves_the_way_off(world):
-    org, admin = turned_on(world)
+    _org, admin = turned_on(world)
     found = set_up_sms(admin, phone="98765 00000")
     assert found["tested"] is False and found["on"] is False
 
@@ -146,7 +147,7 @@ def test_teachers_cannot_set_up(world):
 
 
 def test_an_alert_after_a_while_asks_who_you_are_again(world, time):
-    org, admin = turned_on(world)
+    _org, admin = turned_on(world)
     row = admin.write(admin.a, kind="alert")
     time.forward(minutes=11)
     assert admin.act(row, "send", 403)["code"] == "reauthentication_required"

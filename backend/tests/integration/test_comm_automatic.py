@@ -29,7 +29,7 @@ def marked_absent(world, **rule_options):
 
 
 def test_one_notice_for_an_absence_and_no_details_outside(world, mailbox):
-    org, admin, family, teacher = marked_absent(world)
+    _org, _admin, family, teacher = marked_absent(world)
     teacher.mark(Kavya="absent")
     world.work()
     (item,) = news(family)
@@ -44,7 +44,7 @@ def test_one_notice_for_an_absence_and_no_details_outside(world, mailbox):
 
 
 def test_nothing_while_the_kind_is_off(world, mailbox):
-    org, admin = turned_on(world)
+    _org, admin = turned_on(world)
     family = admin.family(admin.kids[KID])
     admin.class_teacher().mark(Kavya="absent")
     world.work()
@@ -52,7 +52,7 @@ def test_nothing_while_the_kind_is_off(world, mailbox):
 
 
 def test_a_mark_corrected_before_the_sending_time_sends_nothing(world, mailbox):
-    org, admin, family, teacher = marked_absent(world, send_at="23:59")
+    org, _admin, family, teacher = marked_absent(world, send_at="23:59")
     teacher.mark(Kavya="absent")
     world.work()
     teacher.mark(Kavya="present")

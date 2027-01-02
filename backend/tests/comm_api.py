@@ -5,7 +5,6 @@ from typing import Any
 from sqlalchemy import text
 
 from erp.core.tenancy import tenant_transaction
-
 from tests.attendance_api import Attendance
 from tests.portal_api import Family, Portal, guardian
 from tests.student_api import day

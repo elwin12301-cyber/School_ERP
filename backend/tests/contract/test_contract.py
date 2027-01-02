@@ -13,7 +13,15 @@ SPECS = Path(os.environ.get("ERP_SPECS", Path(__file__).parents[3] / "specs"))
 CONTRACTS = sorted(SPECS.glob("*/contracts/openapi.yaml"))
 METHODS = {"get", "post", "put", "patch", "delete"}
 # These widen what other operations show or allow. No operation asks for them by themselves.
-DETAIL_PERMISSIONS = {"student.view_all", "student.view_contacts", "attendance.correct"}
+DETAIL_PERMISSIONS = {
+    "student.view_all",
+    "student.view_contacts",
+    "attendance.correct",
+    # Checked inside operations that two kinds of writer share (feature 010).
+    "circular.section",
+    "circular.alert",
+    "message.converse",
+}
 # Operations in a contract that are not built yet. This list may only shrink.
 UNBUILT: set[str] = set()
 

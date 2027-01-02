@@ -20,12 +20,13 @@ PERMISSIONS = [
 ]
 EVERYTHING = [code for code, *_ in PERMISSIONS]
 ROLES = {
-    "organization_administrator": [c for c in EVERYTHING if c != "message.converse"],
+    "organization_administrator": EVERYTHING,
     "school_administrator": [
         "message.setup",
         "circular.send",
         "circular.section",
         "circular.alert",
+        "message.converse",
     ],
     "principal": [c for c in EVERYTHING if c != "message.setup"],
     "teacher": ["circular.section", "message.converse"],

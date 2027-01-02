@@ -200,3 +200,12 @@ class ThreadOpening(Identified, Tenant, Base):
     by: Mapped[UUID]
     reason: Mapped[str]
     at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+TABLES = tuple(
+    model.__tablename__
+    for model in (
+        Settings, Account, Rule, Circular, CircularText, Recipient, Delivery, Preference, Thread,
+        ThreadMessage, ThreadOpening,
+    )
+)  # fmt: skip

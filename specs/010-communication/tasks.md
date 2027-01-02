@@ -48,7 +48,7 @@ Paths are under `backend/src/erp`, `backend/tests` and `frontend/src`. **[P]**: 
 
 ## Phase 8: Finishing
 
-- [ ] T020 Contract and isolation tests for all 43 operations and the new tables
+- [x] T020 Contract and isolation tests for all 43 operations and the new tables
 - [ ] T021 [P] Browser journeys with accessibility checks in e2e/tests/communication.spec.ts
 - [ ] T022 [P] Speed with 2,000 guardians in backend/tests/load/comm_timing.py
 - [ ] T023 Reviews in specs/010-communication/reviews/, README and demonstration data
