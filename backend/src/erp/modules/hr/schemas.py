@@ -375,3 +375,214 @@ class DayChangeAsk(Input):
 class Approval(Input):
     approve: bool
     note: Note | None = None
+
+
+Money = Annotated[int, Field(ge=0, le=100_000_000_00)]
+PartKind = Literal["earning", "deduction"]
+RateKind = Literal["fund", "insurance", "professional_tax"]
+MonthName = Annotated[str, StringConstraints(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")]
+Method = Literal["bank_transfer", "cheque", "cash"]
+Number = Annotated[
+    str, StringConstraints(strip_whitespace=True, max_length=30, pattern=r"^[A-Za-z0-9 /\-]*$")
+]
+
+
+class Part(Output):
+    id: UUID
+    name: str
+    kind: PartKind
+    wage: bool
+    active: bool
+    version: int
+
+
+class Parts(Output):
+    items: list[Part]
+
+
+class PartSave(Input):
+    id: UUID | None = None
+    version: Version
+    name: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60, pattern=r"^[^@]")
+    ]
+    kind: PartKind
+    wage: bool
+    active: bool
+
+
+class Slab(Input):
+    from_amount: Money
+    amount: Money
+
+
+class RateValues(Input):
+    """Rates are in hundredths of a percent."""
+
+    employee_rate: Annotated[int, Field(ge=0, le=10_000)] | None = None
+    employer_rate: Annotated[int, Field(ge=0, le=10_000)] | None = None
+    limit: Money | None = None
+    rounding: Literal["nearest", "up"] = "nearest"
+    slabs: Annotated[list[Slab], Field(max_length=20)] | None = None
+
+
+class RateSet(Output):
+    id: UUID
+    kind: RateKind
+    from_day: date
+    values: RateValues
+    confirmed_by: str
+    at: datetime
+
+
+class RateSets(Output):
+    items: list[RateSet]
+
+
+class RateSave(Input):
+    kind: RateKind
+    from_day: date
+    values: RateValues
+
+
+class Amount(Input):
+    part_id: UUID
+    amount: Money
+
+
+class Salary(Output):
+    from_day: date
+    lines: list[Amount]
+    by: str
+    at: datetime
+
+
+class Salaries(Output):
+    items: list[Salary]
+
+
+class SalarySave(Input):
+    from_day: date
+    lines: Annotated[list[Amount], Field(min_length=1, max_length=30)]
+
+
+class Private(Output):
+    pan: str | None
+    bank_account: str | None
+    bank_code: str | None
+    fund_number: str | None
+    insurance_number: str | None
+    version: int
+
+
+class PrivateSave(Input):
+    version: Version
+    pan: Number | None = None
+    bank_account: Number | None = None
+    bank_code: Number | None = None
+    fund_number: Number | None = None
+    insurance_number: Number | None = None
+
+
+class Advance(Output):
+    id: UUID
+    amount: int
+    monthly: int
+    given_on: date
+    reason: str
+    recovered: int
+    closed: bool
+    version: int
+
+
+class Advances(Output):
+    items: list[Advance]
+
+
+class AdvanceSave(Input):
+    amount: Annotated[int, Field(ge=100, le=100_000_000_00)]
+    monthly: Annotated[int, Field(ge=100, le=100_000_000_00)]
+    given_on: date
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+
+
+class AdvanceUpdate(Input):
+    version: Version
+    monthly: Annotated[int, Field(ge=100, le=100_000_000_00)] | None = None
+    closed: bool | None = None
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+
+
+class PayMonth(Output):
+    id: UUID
+    month: str
+    status: Literal["draft", "approved", "paid"]
+    prepared_by: str
+    approved_by: str | None
+    paid_on: date | None
+    method: str | None
+    reference: str | None
+    gross: int
+    net: int
+    version: int
+
+
+class PayMonths(Output):
+    items: list[PayMonth]
+
+
+class SlipLine(Output):
+    name: str
+    kind: Literal["earning", "deduction", "employer"]
+    amount: int
+    basis: str | None
+
+
+class Slip(Output):
+    id: UUID
+    staff_id: UUID
+    full_name: str
+    employee_number: str
+    month: str
+    days_paid: int
+    days_unpaid: int
+    lines: list[SlipLine]
+    gross: int
+    deductions: int
+    net: int
+
+
+class PayMonthDetail(Output):
+    month: PayMonth
+    slips: list[Slip]
+    skipped: list[str]
+
+
+class Prepare(Input):
+    month: MonthName
+
+
+class InputSave(Input):
+    income_tax: Money | None = None
+    adjustment: Annotated[int, Field(ge=-100_000_000_00, le=100_000_000_00)] | None = None
+    adjustment_reason: Note | None = None
+    advance_amount: Money | None = None
+
+
+class Paid(Input):
+    version: Version
+    paid_on: date
+    method: Method
+    reference: Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] | None = (
+        None
+    )
+
+
+class SlipSummary(Output):
+    id: UUID
+    month: str
+    net: int
+
+
+class SlipList(Output):
+    items: list[SlipSummary]

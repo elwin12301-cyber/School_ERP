@@ -67,6 +67,7 @@ OWN_ONLY = {
     "getMyLeave",
     "askLeave",
     "getMyBalances",
+    "listMySlips",
     "countMyLeave",
     "listMyStaffDocuments",
     "signIn",

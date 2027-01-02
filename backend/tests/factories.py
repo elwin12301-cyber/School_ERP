@@ -776,7 +776,27 @@ class Org:
             )  # fmt: skip
             db.add(change)
             db.flush()
+        with tenant_transaction(self.id) as db:
+            theirs = {"organization_id": self.id, "staff_id": staff}
+            advance = hm.Advance(
+                **theirs, id=uuid7(), amount=1000, monthly=100, given_on=setup.first,
+                reason="Private advance",
+            )  # fmt: skip
+            month = hm.PayrollMonth(
+                **inside, id=uuid7(), month=setup.first.replace(day=1), prepared_by=by
+            )
+            db.add_all([advance, month])
+            db.flush()
+            slip = hm.Slip(
+                **theirs, id=uuid7(), month_id=month.id, days_paid=100, days_unpaid=0,
+                lines=[], gross=100, deductions=0, net=100, employer=0,
+            )  # fmt: skip
+            db.add(slip)
+            db.flush()
         child.ids |= {
+            "advance_id": advance.id,
+            "month_id": month.id,
+            "slip_id": slip.id,
             "staff_id": staff,
             "change_id": change.id,
             "correction_id": correction,
@@ -1212,6 +1232,27 @@ def hr_bodies(own: Records) -> dict[str, Any]:
         "closeStaffMonth": {"confirm_missing": True},
         "askDayChange": {"on": str(own.setup.first), "status": "absent", "reason": "taking over"},
         "decideDayChange": {"approve": True},
+        "saveSalaryPart": {
+            "version": 0,
+            "name": "Taken over",
+            "kind": "earning",
+            "wage": True,
+            "active": True,
+        },
+        "addRates": {"kind": "professional_tax", "from_day": "2027-04-01", "values": {"slabs": []}},
+        "setSalary": {"from_day": "2027-01-01", "lines": [{"part_id": str(uuid7()), "amount": 1}]},
+        "saveStaffIdentity": {"version": 0, "pan": "TAKEN0000A"},
+        "addAdvance": {
+            "amount": 1000,
+            "monthly": 100,
+            "given_on": "2027-01-01",
+            "reason": "taking over",
+        },
+        "updateAdvance": {"version": 1, "closed": True, "reason": "taking over"},
+        "preparePayroll": {"month": "2027-01"},
+        "savePayrollInput": {"income_tax": 1},
+        "approvePayroll": {"version": 1},
+        "markPayrollPaid": {"version": 1, "paid_on": "2027-01-01", "method": "cash"},
     }
 
 

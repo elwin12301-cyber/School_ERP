@@ -1013,7 +1013,7 @@ paths:
       summary: Months
       tags:
       - Staff
-      x-permission: payroll.prepare
+      x-permission: session
       parameters:
       - name: school_id
         in: path
@@ -1064,7 +1064,7 @@ paths:
       summary: One month with its slips
       tags:
       - Staff
-      x-permission: payroll.prepare
+      x-permission: session
       parameters:
       - name: month_id
         in: path

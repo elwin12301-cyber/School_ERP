@@ -100,5 +100,8 @@
   "rates_missing": "Confirm this year's rates before preparing salaries.",
   "days_missing": "Some working days have no record. Check them, or close the month anyway.",
   "month_not_over": "This month is not over yet.",
-  "month_open": "The month is not closed. Record the day directly."
+  "month_open": "The month is not closed. Record the day directly.",
+  "attendance_open": "Close this month's staff attendance first.",
+  "earlier_draft": "Approve the earlier month first.",
+  "pay_too_little": "The deductions are more than the pay."
 }

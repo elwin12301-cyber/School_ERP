@@ -35,6 +35,10 @@ session. Without a record the answer is "not found".
   minutes.
 - The activity history holds no amounts of salaries and no identity numbers.
 
+- The list of payroll months and one month are open to holders of `payroll.prepare` or `payroll.approve` of the school. The contract
+  marks them `session`, and the program checks the two permissions.
+- Nobody approves a month in which they are paid, or one that they prepared.
+
 ## New refusals
 
 | Code | Status | Meaning |

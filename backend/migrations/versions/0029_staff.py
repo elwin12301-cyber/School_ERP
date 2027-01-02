@@ -417,9 +417,9 @@ CREATE TABLE letters (
 # Slips and typed amounts change only while their month is a draft.
 LOCK_LINES = """
 CREATE FUNCTION refuse_locked_month() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE month uuid := CASE WHEN TG_OP = 'DELETE' THEN OLD.month_id ELSE NEW.month_id END;
+DECLARE of_month uuid := CASE WHEN TG_OP = 'DELETE' THEN OLD.month_id ELSE NEW.month_id END;
 BEGIN
-  IF (SELECT status FROM payroll_months WHERE id = month) <> 'draft' THEN
+  IF (SELECT status FROM payroll_months WHERE id = of_month) <> 'draft' THEN
     RAISE EXCEPTION 'an approved month cannot change';
   END IF;
   IF TG_OP = 'UPDATE' AND NEW.month_id <> OLD.month_id THEN

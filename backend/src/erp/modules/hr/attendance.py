@@ -40,7 +40,7 @@ def _campuses(ctx: Context, school_id: UUID, campus_id: UUID | None) -> list[UUI
     return [campus_id]
 
 
-def _employed(
+def employed(
     ctx: Context, school_id: UUID, campuses: list[UUID], first: date, last: date
 ) -> list[Staff]:
     query = (
@@ -72,7 +72,7 @@ def _records(ctx: Context, people: list[Staff], first: date, last: date) -> dict
 
 def day(ctx: Context, school_id: UUID, on: date, campus_id: UUID | None) -> s.DayList:
     campuses = _campuses(ctx, school_id, campus_id)
-    people = _employed(ctx, school_id, campuses, on, on)
+    people = employed(ctx, school_id, campuses, on, on)
     found = _records(ctx, people, on, on)
     items = []
     for person in people:
@@ -101,7 +101,7 @@ def save_day(
     reach.lock(ctx, school_id)
     if on > today(ctx):
         raise invalid("on", "invalid")
-    people = {p.id: p for p in _employed(ctx, school_id, campuses, on, on)}
+    people = {p.id: p for p in employed(ctx, school_id, campuses, on, on)}
     found = _records(ctx, list(people.values()), on, on)
     closed = closed_campuses(ctx, school_id, on)
     changes: list[str] = []
@@ -179,7 +179,7 @@ def line(ctx: Context, person: Staff, first: date, last: date) -> s.MonthLine:
 def month(ctx: Context, school_id: UUID, name: str, campus_id: UUID | None) -> s.Month:
     campuses = _campuses(ctx, school_id, campus_id)
     first, last = month_range(name)
-    people = _employed(ctx, school_id, campuses, first, last)
+    people = employed(ctx, school_id, campuses, first, last)
     closed = closed_campuses(ctx, school_id, first)
     return s.Month(
         month=name,
@@ -200,7 +200,7 @@ def close(
     open_ = [c for c in campuses if c not in closed_campuses(ctx, school_id, first)]
     if not open_:
         raise conflict("month_closed")
-    people = _employed(ctx, school_id, open_, first, last)
+    people = employed(ctx, school_id, open_, first, last)
     if not body.confirm_missing and any(line(ctx, p, first, last).missing for p in people):
         raise conflict("days_missing")
     for campus in open_:
