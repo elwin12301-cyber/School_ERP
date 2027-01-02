@@ -214,6 +214,7 @@ def _optional(
         .where(
             FeeHead.school_id == school_id,
             FeeHead.applies_to == "optional",
+            FeeHead.managed_by.is_(None),
             FeeHead.status == "active",
         )
         .order_by(FeeHead.name)

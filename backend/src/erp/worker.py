@@ -20,6 +20,7 @@ from erp.modules.hr import leaving  # noqa: F401  registers the job handlers
 from erp.modules.identity import cleanup, mail  # noqa: F401  registers the job handlers
 from erp.modules.payments import jobs as payment_jobs  # noqa: F401
 from erp.modules.students import import_jobs, registration  # noqa: F401
+from erp.modules.transport import fleet as transport_fleet_jobs  # noqa: F401
 
 log = std_logging.getLogger("erp.worker")
 ALIVE = Path(gettempdir()) / "worker-alive"

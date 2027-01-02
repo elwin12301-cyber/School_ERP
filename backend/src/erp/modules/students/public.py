@@ -22,6 +22,7 @@ from erp.modules.students.families import (
     Child,
     FamilyContact,
     GuardianInfo,
+    Rider,
     at_school,
     children_of,
     contact_notes,
@@ -29,9 +30,11 @@ from erp.modules.students.families import (
     guardian_names,
     guardians_of,
     in_section,
+    names,
     phone_ends,
     photograph,
     places_of,
+    riders,
 )
 from erp.modules.students.files import SPREADSHEET, download
 from erp.modules.students.models import (
@@ -52,6 +55,7 @@ __all__ = [
     "Paper",
     "Parent",
     "Person",
+    "Rider",
     "Seen",
     "Stay",
     "admit",
@@ -72,6 +76,7 @@ __all__ = [
     "main_contacts",
     "many",
     "named",
+    "names",
     "people_of",
     "phone_ends",
     "photograph",
@@ -80,6 +85,7 @@ __all__ = [
     "present_students",
     "proposal",
     "record",
+    "riders",
     "see",
     "stays",
 ]

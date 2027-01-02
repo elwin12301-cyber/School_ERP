@@ -26,6 +26,10 @@ import { MessagesPage } from "../features/communication/MessagesPage";
 import { MyNotices } from "../features/communication/MyNotices";
 import { CommSetupPage } from "../features/communication/SetupPage";
 import { NotFound } from "../features/errors/NotFound";
+import { FleetPage } from "../features/transport/FleetPage";
+import { RoutesPage } from "../features/transport/RoutesPage";
+import { TransportSetupPage } from "../features/transport/SetupPage";
+import { TripsPage } from "../features/transport/TripsPage";
 import { Suspended } from "../features/errors/Suspended";
 import { AdmissionSetup } from "../features/admissions/AdmissionSetup";
 import { ApplicantFees } from "../features/admissions/ApplicantFees";
@@ -239,6 +243,10 @@ function SignedIn() {
             element={<Allowed code="attendance.view" page={<MonthPage />} />}
           />
           <Route path="attendance/sections/:id/:on" element={<Allowed code="attendance.view" page={<RegisterPage />} />} />
+          <Route path="transport" element={<Allowed code="transport.view" page={<FleetPage />} />} />
+          <Route path="transport/routes" element={<Allowed code="transport.view" page={<RoutesPage />} />} />
+          <Route path="transport/trips" element={<Allowed code={["transport.view", "trip.mark"]} page={<TripsPage />} />} />
+          <Route path="transport/setup" element={<Allowed code={["transport.manage", "transport.fees"]} page={<TransportSetupPage />} />} />
           <Route path="applications" element={<Allowed code="admission.view" page={<Applications />} />} />
           <Route path="applicant-fees" element={<Allowed code="admission.fee" page={<ApplicantFees />} />} />
           <Route path="applications/setup" element={<Allowed code="admission.view" page={<AdmissionSetup />} />} />

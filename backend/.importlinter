@@ -20,6 +20,7 @@ source_modules =
     erp.modules.payments
     erp.modules.admissions
     erp.modules.hr
+    erp.modules.transport
 forbidden_modules =
     erp.modules.access.models
     erp.modules.access.service
@@ -45,6 +46,7 @@ source_modules =
     erp.modules.payments
     erp.modules.admissions
     erp.modules.hr
+    erp.modules.transport
 forbidden_modules =
     erp.modules.identity.models
     erp.modules.identity.accounts
@@ -74,6 +76,7 @@ source_modules =
     erp.modules.payments
     erp.modules.admissions
     erp.modules.hr
+    erp.modules.transport
 forbidden_modules =
     erp.modules.organizations.models
     erp.modules.organizations.service
@@ -98,6 +101,7 @@ source_modules =
     erp.modules.payments
     erp.modules.admissions
     erp.modules.hr
+    erp.modules.transport
 forbidden_modules =
     erp.modules.audit.models
     erp.modules.audit.service
@@ -142,6 +146,7 @@ source_modules =
     erp.modules.payments
     erp.modules.admissions
     erp.modules.hr
+    erp.modules.transport
 forbidden_modules =
     erp.modules.academics.catalogue
     erp.modules.academics.class_setup
@@ -182,6 +187,7 @@ source_modules =
     erp.modules.payments
     erp.modules.admissions
     erp.modules.hr
+    erp.modules.transport
 forbidden_modules =
     erp.modules.students.admissions
     erp.modules.students.choices
@@ -258,6 +264,7 @@ source_modules =
     erp.modules.payments
     erp.modules.admissions
     erp.modules.hr
+    erp.modules.transport
 forbidden_modules =
     erp.modules.attendance.leaves
     erp.modules.attendance.models
@@ -301,6 +308,7 @@ source_modules =
     erp.modules.payments
     erp.modules.admissions
     erp.modules.hr
+    erp.modules.transport
 forbidden_modules =
     erp.modules.fees.accounts
     erp.modules.fees.applicants
@@ -330,6 +338,7 @@ source_modules =
     erp.modules.payments
     erp.modules.admissions
     erp.modules.hr
+    erp.modules.transport
 forbidden_modules =
     erp.modules.exams.assessments
     erp.modules.exams.calculation
@@ -484,5 +493,73 @@ source_modules =
     erp.modules.payments
     erp.modules.admissions
     erp.modules.hr
+    erp.modules.transport
 forbidden_modules =
     erp.modules.communication
+
+[importlinter:contract:transport-reach]
+name = Only communication uses transport, and only its public part
+type = forbidden
+ignored_imports =
+    erp.core.models -> erp.modules.transport.models
+allow_indirect_imports = True
+source_modules =
+    erp.core
+    erp.modules.organizations
+    erp.modules.access
+    erp.modules.identity
+    erp.modules.audit
+    erp.modules.platform_admin
+    erp.modules.academics
+    erp.modules.students
+    erp.modules.attendance
+    erp.modules.fees
+    erp.modules.exams
+    erp.modules.portal
+    erp.modules.payments
+    erp.modules.admissions
+    erp.modules.hr
+forbidden_modules =
+    erp.modules.transport
+
+[importlinter:contract:transport-public]
+name = Communication uses only the public part of transport
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    erp.modules.communication
+forbidden_modules =
+    erp.modules.transport.models
+    erp.modules.transport.reach
+    erp.modules.transport.fleet
+    erp.modules.transport.planning
+    erp.modules.transport.charges
+    erp.modules.transport.trips
+    erp.modules.transport.tracking
+
+[importlinter:contract:transport-staff]
+name = Transport uses only the public part of staff and payroll
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    erp.modules.transport
+forbidden_modules =
+    erp.modules.hr.attendance
+    erp.modules.hr.calculation
+    erp.modules.hr.leave
+    erp.modules.hr.leaving
+    erp.modules.hr.models
+    erp.modules.hr.pay_setup
+    erp.modules.hr.payroll
+    erp.modules.hr.reach
+    erp.modules.hr.records
+    erp.modules.hr.reports
+    erp.modules.hr.routes_attendance
+    erp.modules.hr.routes_leave
+    erp.modules.hr.routes_leaving
+    erp.modules.hr.routes_payroll
+    erp.modules.hr.routes_records
+    erp.modules.hr.routes_reports
+    erp.modules.hr.routes_settings
+    erp.modules.hr.schemas
+    erp.modules.hr.settings

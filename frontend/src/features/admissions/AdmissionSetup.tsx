@@ -58,11 +58,11 @@ export function AdmissionSetup() {
   );
 }
 
-function SaveButtons({ pending, onClose }: { pending: boolean; onClose: () => void }) {
+function SaveButtons({ pending, onClose, waiting }: { pending: boolean; onClose: () => void; waiting?: boolean }) {
   const { t } = useTranslation();
   return (
     <div className="actions">
-      <Button type="submit" kind="primary" isPending={pending}>
+      <Button type="submit" kind="primary" isPending={pending} isDisabled={waiting}>
         {t("admissions.save")}
       </Button>
       <Button onPress={onClose}>{t("common.cancel")}</Button>
@@ -490,7 +490,7 @@ function ClassForm({ round, now, onClose }: { round: AdmissionRound; now: RoundC
         <MoneyField name="application_fee" label={t("admissions.classes.applicationFee")} defaultValue={inRupees(now?.application_fee)} />
         <CheckField label={t("admissions.classes.applicationFeeRequired")} isSelected={required} onChange={setRequired} />
         <MoneyField name="admission_fee" label={t("admissions.classes.admissionFee")} hint={t("admissions.classes.admissionFeeHint")} defaultValue={inRupees(now?.admission_fee)} />
-        <SaveButtons pending={save.pending} onClose={onClose} />
+        <SaveButtons pending={save.pending} onClose={onClose} waiting={!now && free.length === 0} />
       </Form>
     </Dialog>
   );

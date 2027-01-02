@@ -84,6 +84,11 @@ CUSTOMER_PERMISSIONS = (
     "circular.alert",
     "message.converse",
     "message.oversee",
+    "transport.view",
+    "transport.manage",
+    "transport.fees",
+    "trip.mark",
+    "transport.location",
 )
 
 STUDENT_PERMISSIONS = tuple(c for c in CUSTOMER_PERMISSIONS if c.startswith("student."))
@@ -130,6 +135,11 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "circular.section",
             "circular.alert",
             "message.converse",
+            "transport.view",
+            "transport.manage",
+            "transport.fees",
+            "trip.mark",
+            "transport.location",
         ),
     ),
     "principal": (
@@ -167,6 +177,8 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "circular.alert",
             "message.converse",
             "message.oversee",
+            "transport.view",
+            "transport.location",
         ),
     ),
     "teacher": (
@@ -184,6 +196,7 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "portal.view",
             "circular.section",
             "message.converse",
+            "trip.mark",
         ),
     ),
     "accountant": (
@@ -194,6 +207,8 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "student.view",
             "student.view_all",
             "student.view_contacts",
+            "transport.view",
+            "transport.fees",
             "fee.view",
             "fee.charge",
             "fee.collect",
@@ -206,5 +221,5 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
     ),
     "transport_staff": ("Transport staff", ("school.view", "academic.view")),
     "librarian": ("Librarian", ("school.view", "academic.view")),
-    "other_staff": ("Other staff", ("school.view", "academic.view")),
+    "other_staff": ("Other staff", ("school.view", "academic.view", "trip.mark")),
 }

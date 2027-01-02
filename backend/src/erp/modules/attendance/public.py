@@ -144,6 +144,21 @@ def absent(ctx: Context, student_id: UUID, on: date) -> bool:
     return ctx.db.scalars(query).first() is not None
 
 
+def away(ctx: Context, student_ids: Collection[UUID], on: date) -> set[UUID]:
+    """Those marked absent or on leave that day, or whose leave was accepted (feature 011)."""
+    marked = (
+        select(Mark.student_id)
+        .join(Register, Register.id == Mark.register_id)
+        .where(Mark.student_id.in_(student_ids), Register.on == on,
+               Mark.status.in_(("absent", "leave")))
+    )  # fmt: skip
+    asked = select(LeaveRequest.student_id).where(
+        LeaveRequest.student_id.in_(student_ids), LeaveRequest.status == "accepted",
+        LeaveRequest.first_day <= on, LeaveRequest.last_day >= on,
+    )  # fmt: skip
+    return set(ctx.db.scalars(marked)) | set(ctx.db.scalars(asked))
+
+
 def answered(ctx: Context, leave_request_id: UUID) -> tuple[UUID, UUID, date] | None:
     """School, student and first day of a request that was accepted or refused."""
     row = ctx.db.get(LeaveRequest, leave_request_id)

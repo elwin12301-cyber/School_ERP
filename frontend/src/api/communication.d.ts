@@ -655,7 +655,7 @@ export interface components {
         };
         Rule: {
             /** @enum {string} */
-            event: "absence" | "result" | "fee_due" | "fee_overdue" | "leave" | "admission";
+            event: "absence" | "result" | "fee_due" | "fee_overdue" | "leave" | "admission" | "missed_bus";
             on: boolean;
             send_at: string | null;
             text: string | null;
@@ -672,7 +672,7 @@ export interface components {
         };
         Audience: {
             /** @enum {string} */
-            to: "school" | "campus" | "classes" | "sections" | "students" | "staff";
+            to: "school" | "campus" | "classes" | "sections" | "students" | "staff" | "routes";
             ids?: string[];
             staff_too?: boolean;
         };

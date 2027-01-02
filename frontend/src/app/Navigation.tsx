@@ -6,6 +6,7 @@ import { api, send } from "../api/client";
 import { Button } from "../components";
 import { useFamily } from "../features/family/data";
 import { useMyStaffRecord } from "../features/hr/data";
+import { useMyTrips } from "../features/transport/TripsPage";
 import { useAction } from "./actions";
 import { usePermissions } from "./permissions";
 import { useMe, useOrganizationContext, useRestartSession } from "./session";
@@ -39,6 +40,19 @@ export function Navigation({ children }: { children: ReactNode }) {
   const guardian = me.kind === "guardian";
   const kids = useFamily(guardian).data?.children ?? [];
   const employed = useMyStaffRecord(!guardian).isSuccess;
+  // Crew see the link only on days they have a trip.
+  const office = canAnywhere("transport.view");
+  const crew = useMyTrips(!guardian && !office && canAnywhere("trip.mark")).data?.items.length;
+  const transport: [string, string][] = office
+    ? [
+        ["/transport", t("nav.transport")],
+        ["/transport/routes", t("nav.routes")],
+        ["/transport/trips", t("nav.trips")],
+      ]
+    : crew
+      ? [["/transport/trips", t("nav.trips")]]
+      : [];
+  if (canAnywhere("transport.manage") || canAnywhere("transport.fees")) transport.push(["/transport/setup", t("nav.transportSetup")]);
   const links: [string, string][] = guardian
     ? [...kids.map((c): [string, string] => [`/family/${c.student_id}`, c.full_name]), ["/news", t("nav.news")]]
     : [
@@ -56,6 +70,7 @@ export function Navigation({ children }: { children: ReactNode }) {
         ...(canAnywhere("payroll.prepare") || canAnywhere("payroll.approve")
           ? [["/payroll", t("nav.payroll")] as [string, string]]
           : []),
+        ...transport,
         ...LINKS.filter(([, code]) => canAnywhere(code)).map(([path]): [string, string] => [`/${path}`, t(`nav.${path}`)]),
       ];
 

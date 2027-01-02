@@ -10,7 +10,7 @@ async function finish(page: Page, button: string | RegExp) {
   await expect(page.getByRole("dialog")).toHaveCount(0);
 }
 const press = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: typeof name === "string" }).first().click();
-const row = (page: Page, text: string | RegExp) => page.getByRole("listitem").filter({ hasText: text });
+const row = (page: Page, text: string | RegExp) => page.getByRole("main").getByRole("listitem").filter({ hasText: text });
 
 test("setting up and charging a class", async ({ page, customer }) => {
   await signIn(page, customer.slug, customer.admin);

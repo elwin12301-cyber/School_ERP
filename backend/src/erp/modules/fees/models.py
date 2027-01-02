@@ -95,6 +95,7 @@ class FeeHead(Identified, Tenant, Versioned, Timestamps, Base):
     name: Mapped[str]
     applies_to: Mapped[str]
     status: Mapped[str] = mapped_column(default="active")
+    managed_by: Mapped[str | None]  # "transport": charged by that feature, not by the class plan
 
 
 class FeePlan(Tenant, Versioned, Timestamps, Base):

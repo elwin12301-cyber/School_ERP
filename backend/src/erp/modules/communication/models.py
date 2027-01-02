@@ -12,7 +12,7 @@ from erp.core.database import Base, Identified, Tenant, Timestamps, tenant_fk
 
 PHONE_WAYS = ("sms", "whatsapp")
 WAYS = ("email", *PHONE_WAYS)
-EVENTS = ("absence", "result", "fee_due", "fee_overdue", "leave", "admission")
+EVENTS = ("absence", "result", "fee_due", "fee_overdue", "leave", "admission", "missed_bus")
 
 
 class Versioned:

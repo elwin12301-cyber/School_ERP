@@ -186,6 +186,21 @@ export const ACTIONS = [
   "payment_problem.found",
   "payment_problem.closed",
   "payment_message.refused",
+  "transport_settings.updated",
+  "transport_vehicle.saved",
+  "transport_crew.saved",
+  "transport_licence.viewed",
+  "transport_paper.saved",
+  "transport_route.saved",
+  "transport_stops.saved",
+  "transport_amounts.saved",
+  "transport_allocation.saved",
+  "transport_charges.made",
+  "transport_trip.changed",
+  "transport_trip.closed",
+  "transport_event.recorded",
+  "transport_maintenance.recorded",
+  "transport_device.saved",
   "access.denied",
   "isolation.address_mismatch",
   "isolation.origin_mismatch",
@@ -193,5 +208,5 @@ export const ACTIONS = [
 ];
 
 export const PLATFORM_ACTIONS = ACTIONS.filter(
-  (a) => !/^(invitation|role|assignment|campus|google|isolation|academic_year|board|class|subject|class_subjects|combination|section|teaching|student|guardian|admission|enrolment|choices|promotion|document|consent|consent_purpose|student_settings|house|student_import|student_export|attendance|attendance_settings|absence|leave|school_days|calendar_day|fee|fee_settings|fee_head|fee_plan|fee_day|fee_list|concession_kind|exam_settings|grading_scale|co_scholastic_area|exam|assessment_plan|exam_timetable|marks|assessment|result|portal_access|portal_letter|portal_notice|report_card|receipt|leave_request|payment|payment_account|payment_settings|payment_problem|payment_message)\./.test(a),
+  (a) => !/^(invitation|role|assignment|campus|google|isolation|academic_year|board|class|subject|class_subjects|combination|section|teaching|student|guardian|admission|enrolment|choices|promotion|document|consent|consent_purpose|student_settings|house|student_import|student_export|attendance|attendance_settings|absence|leave|school_days|calendar_day|fee|fee_settings|fee_head|fee_plan|fee_day|fee_list|concession_kind|exam_settings|grading_scale|co_scholastic_area|exam|assessment_plan|exam_timetable|marks|assessment|result|portal_access|portal_letter|portal_notice|report_card|receipt|leave_request|payment|payment_account|payment_settings|payment_problem|payment_message|transport_[a-z]+)\./.test(a),
 );

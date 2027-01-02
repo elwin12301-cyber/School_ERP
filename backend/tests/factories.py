@@ -30,6 +30,7 @@ from erp.modules.payments import models as pa
 from erp.modules.portal import models as po
 from erp.modules.students import import_jobs
 from erp.modules.students import models as st
+from erp.modules.transport import models as tm
 
 INDIA = ZoneInfo("Asia/Kolkata")  # the date of the invented schools
 PASSWORD = "Correct-Horse-7-Battery"
@@ -768,6 +769,53 @@ class Org:
             child.ids |= {"circular_id": circular.id, "thread_id": thread.id}
         return child
 
+    def transport(self, child: Records) -> Records:
+        """Transport turned on, with one of everything, and the child on a route."""
+        setup, by = child.setup, child.setup.teacher.id
+        common = {"organization_id": self.id}
+        inside = {**common, "school_id": setup.school_id}
+        placed = {**inside, "campus_id": setup.campus_id}
+        with tenant_transaction(self.id) as db:
+
+            def add(row: Any) -> UUID:
+                db.add(row)
+                db.flush()
+                return getattr(row, "id", None)  # type: ignore[return-value]
+
+            if db.get(tm.Settings, setup.school_id) is None:
+                add(tm.Settings(**inside, enabled=True))
+            label = secrets.token_hex(4)
+            vehicle = add(tm.Vehicle(**placed, registration=f"Private {label}", seats=30))
+            crew = add(tm.Crew(**placed, kind="driver", name="Private Driver", user_id=by))
+            paper = add(tm.Paper(**inside, crew_id=crew, kind="Licence", ends_on=setup.first,
+                                 file_key="private.pdf", media_type="application/pdf"))  # fmt: skip
+            route = add(tm.Route(**placed, name=f"Private route {label}", vehicle_id=vehicle,
+                                 driver_id=crew))  # fmt: skip
+            stop = add(tm.Stop(**common, route_id=route, position=1, name="Private stop"))
+            add(tm.StopAmount(**common, stop_id=stop, year_id=setup.year_id, amount=100))
+            allocation = add(
+                tm.Allocation(**inside, student_id=child.student, route_id=route,
+                              board_stop_id=stop, starts_on=setup.first)
+            )  # fmt: skip
+            trip = add(tm.Trip(**common, route_id=route, on=setup.first, direction="morning",
+                               vehicle_id=vehicle, driver_id=crew))  # fmt: skip
+            add(tm.Mark(**common, trip_id=trip, student_id=child.student, mark="boarded", by=by))
+            add(tm.SafetyEvent(**placed, at=clock.now(), kind="other", what="Private",
+                               action="Private", told="Private", by=by))  # fmt: skip
+            add(tm.Maintenance(**common, vehicle_id=vehicle, on=setup.first, kind="service",
+                               what="Private", cost=1, by=by))  # fmt: skip
+            add(tm.Device(**common, vehicle_id=vehicle, device_id="Private"))
+        child.ids |= {
+            "vehicle_id": vehicle,
+            "crew_id": crew,
+            "paper_id": paper,
+            "route_id": route,
+            "stop_id": stop,
+            "allocation_id": allocation,
+            "trip_id": trip,
+        }
+        return child
+
     def hr(self, child: Records) -> Records:
         """Staff turned on, with a person who has a correction waiting and a document."""
         setup, by = child.setup, child.setup.teacher.id
@@ -1500,6 +1548,53 @@ def comm_bodies(child: Records) -> dict[str, Any]:
         },
         "openThread": {"reason": "taking over"},
     }
+
+
+def transport_bodies(child: Records) -> dict[str, Any]:
+    """A valid request for each operation of transport that takes one."""
+    campus, day = str(child.setup.campus_id), child.setup.first.isoformat()
+    route = str(child.ids.get("route_id", uuid7()))
+    stop = str(child.ids.get("stop_id", uuid7()))
+    student = str(child.student)
+    vehicle = {"campus_id": campus, "registration": "x", "seats": 10, "hired": False,
+               "contractor": None, "off_road": False, "checks": [], "version": 1}  # fmt: skip
+    crew = {"campus_id": campus, "kind": "driver", "staff_id": None, "full_name": "x",
+            "user_id": None, "licence_number": None, "status": "active", "version": 1}  # fmt: skip
+    bus = {"campus_id": campus, "name": "x", "vehicle_id": None, "driver_id": None,
+           "attendant_id": None, "status": "active", "version": 1}  # fmt: skip
+    return {
+        "saveTransportSettings": {"enabled": True, "one_way_percent": 100, "warning_days": 30,
+                                  "version": 0},
+        "addVehicle": vehicle,
+        "changeVehicle": vehicle,
+        "addCrew": crew,
+        "changeCrew": crew,
+        "addPaper": {"vehicle_id": str(uuid7()), "kind": "x", "ends_on": day},
+        "addTransportRoute": bus,
+        "changeTransportRoute": bus,
+        "saveStops": {"stops": [], "version": 1},
+        "allocate": {"student_id": student, "route_id": route, "board_stop_id": stop,
+                     "starts_on": day},
+        "endAllocation": {"ends_on": day, "version": 1},
+        "saveStopAmounts": {"items": [{"stop_id": stop, "amount": 1}]},
+        "chargeTransport": {"student_ids": [student]},
+        "openTrip": {"route_id": route, "on": day, "direction": "morning"},
+        "changeTrip": {"reason": "taking over", "version": 1},
+        "markTrip": {"student_id": student, "mark": "boarded"},
+        "closeTrip": {"version": 1},
+        "addSafetyEvent": {"at": f"{day}T08:00:00Z", "kind": "other", "what": "x",
+                           "action": "x", "told": "x"},
+        "addMaintenance": {"on": day, "kind": "service", "what": "x", "cost": 1},
+        "saveDevice": {"device_id": "x"},
+    }  # fmt: skip
+
+
+def transport_files() -> dict[str, Any]:
+    return {"attachPaperFile": {"files": {"file": ("a.pdf", b"%PDF-1.4 invented")}}}
+
+
+def transport_query(operation: str, year_id: Any) -> str:
+    return f"?year_id={year_id}" if operation == "getStopAmounts" else ""
 
 
 def comm_files() -> dict[str, Any]:

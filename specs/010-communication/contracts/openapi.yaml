@@ -1255,6 +1255,7 @@ components:
           - fee_overdue
           - leave
           - admission
+          - missed_bus
         'on':
           type: boolean
         send_at:
@@ -1312,6 +1313,7 @@ components:
           - sections
           - students
           - staff
+          - routes
         ids:
           type: array
           items:

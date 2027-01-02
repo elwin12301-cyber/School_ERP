@@ -224,5 +224,5 @@ def test_a_refused_role_names_what_is_missing(world):
     assert answer.json()["fields"] == {
         "missing_permissions": "academic.view, attendance.mark, attendance.view, "
         "circular.section, exam.view, mark.enter, message.converse, portal.view, "
-        "result.correct, result.view, student.view"
+        "result.correct, result.view, student.view, trip.mark"
     }

@@ -73,6 +73,9 @@ from erp.modules.students import (
     routes_places,
     routes_settings,
 )
+from erp.modules.transport import api_fleet as transport_fleet
+from erp.modules.transport import api_planning as transport_planning
+from erp.modules.transport import api_trips as transport_trips
 
 log = std_logging.getLogger("erp.api")
 
@@ -83,6 +86,10 @@ ROUTERS = (
     comm_news.family_router,
     comm_threads.router,
     comm_threads.family_router,
+    transport_fleet.router,
+    transport_planning.router,
+    transport_trips.router,
+    transport_trips.family_router,
     routes_login.router,
     routes_google.router,
     routes_account.router,

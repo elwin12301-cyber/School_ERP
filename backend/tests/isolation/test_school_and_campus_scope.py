@@ -24,6 +24,9 @@ from tests.factories import (
     portal_bodies,
     student_bodies,
     student_files,
+    transport_bodies,
+    transport_files,
+    transport_query,
 )
 from tests.isolation.test_all_operations import (
     ACADEMIC_TABLES,
@@ -33,6 +36,7 @@ from tests.isolation.test_all_operations import (
     PAYMENT_TABLES,
     PORTAL_TABLES,
     STUDENT_TABLES,
+    TRANSPORT_TABLES,
     all_operations,
     state,
 )
@@ -58,8 +62,9 @@ def test_every_operation_with_an_identifier(app, org):
         ),
         org.academics(0),
     )
+    org.transport(record)
     mine = org.admissions(org.portal(org.exams(org.fees(org.student(own, "Own Child")))))
-    forms = student_files(mine) | admission_files() | hr_files() | comm_files()
+    forms = student_files(mine) | admission_files() | hr_files() | comm_files() | transport_files()
     ids = {
         **academic_ids(setup),
         **record.ids,
@@ -84,6 +89,7 @@ def test_every_operation_with_an_identifier(app, org):
         **admission_bodies(mine),
         **hr_bodies(mine),
         **comm_bodies(record),
+        **transport_bodies(record),
         "createCampus": {"name": "New"},
         "updateCampus": {"name": "New"},
         "updateSchool": {"name": "New"},
@@ -109,6 +115,7 @@ def test_every_operation_with_an_identifier(app, org):
                 ids["document_id"] = record.ids["applicant_document_id"]
             sent = forms.get(operation) or {"json": bodies.get(operation)}
             wanted = attendance_query(operation, setup) or exam_query(operation, record.ids)
+            wanted = wanted or transport_query(operation, setup.year_id)
             answer = actor.browser.request(
                 method, path.format(**ids | hr_ids(path, record)) + wanted, headers=KEY, **sent
             )
@@ -118,7 +125,7 @@ def test_every_operation_with_an_identifier(app, org):
     kept = (
         *ACADEMIC_TABLES, *STUDENT_TABLES, *ATTENDANCE_TABLES, *FEE_TABLES, *EXAM_TABLES,
         *PORTAL_TABLES, *PAYMENT_TABLES, *ADMISSION_TABLES,
-        *HR_TABLES, *COMM_TABLES,
+        *HR_TABLES, *COMM_TABLES, *TRANSPORT_TABLES,
     )  # fmt: skip
     now = state(org)
     assert [t for t in kept if now[t] != before[t]] == []

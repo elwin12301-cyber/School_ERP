@@ -16,6 +16,7 @@ from erp.modules.organizations import models as organizations
 from erp.modules.payments import models as payments
 from erp.modules.portal import models as portal
 from erp.modules.students import models as students
+from erp.modules.transport import models as transport
 
 __all__ = [
     "academics",
@@ -34,6 +35,7 @@ __all__ = [
     "payments",
     "portal",
     "students",
+    "transport",
 ]
 
 metadata = Base.metadata

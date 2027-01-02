@@ -187,6 +187,41 @@ def guardian_names(
     return {i: (name, phone) for i, name, phone in rows}
 
 
+@dataclass(frozen=True)
+class Rider:
+    """A student with a place today, for transport (feature 011). The caller checks who may see."""
+
+    name: str
+    school_id: UUID
+    campus_id: UUID
+    section_id: UUID
+    class_id: UUID
+
+
+def riders(ctx: Context, student_ids: Collection[UUID], on: date) -> dict[UUID, Rider]:
+    """Those of the students who have a place on that day, or on a later one."""
+    query = (
+        select(Student.id, Student.full_name, Admission.school_id, Admission.campus_id,
+               Enrolment.section_id, Enrolment.starts_on)
+        .join(Admission, Admission.student_id == Student.id)
+        .join(Enrolment, Enrolment.admission_id == Admission.id)
+        .where(Student.id.in_(student_ids), Enrolment.ends_on >= on)
+        .order_by(Enrolment.starts_on.desc())
+    )  # fmt: skip
+    rows = ctx.db.execute(query).all()
+    sections = academics.sections(ctx, {r.section_id for r in rows})
+    return {
+        r.id: Rider(r.full_name, r.school_id, r.campus_id, r.section_id,
+                    sections[r.section_id].class_id)
+        for r in rows
+    }  # fmt: skip
+
+
+def names(ctx: Context, student_ids: Collection[UUID]) -> dict[UUID, str]:
+    query = select(Student.id, Student.full_name).where(Student.id.in_(student_ids))
+    return {i: name for i, name in ctx.db.execute(query)}
+
+
 def photograph(ctx: Context, child: Child) -> bytes:
     if not child.photo:
         raise not_found()
