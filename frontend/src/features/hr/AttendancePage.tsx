@@ -88,7 +88,7 @@ function Day({ schoolId, campusId }: { schoolId: string; campusId: string }) {
 function Register({ schoolId, campusId, list }: { schoolId: string; campusId: string; list: StaffDayList }) {
   const { t } = useTranslation();
   // People who are at work are assumed present until someone says otherwise.
-  const start = (line: StaffDayList["items"][number]): State | "" => line.status ?? (line.day_off || line.on_leave ? "" : "present");
+  const start = (line: StaffDayList["items"][number]): State | "" => (line.status as State | null) ?? (line.day_off || line.on_leave ? "" : "present");
   const [marks, setMarks] = useState<Record<string, State | "">>(() => Object.fromEntries(list.items.map((l) => [l.staff_id, start(l)])));
   const corrected = list.items.some((l) => l.status && marks[l.staff_id] !== l.status);
   const save = useAction(
