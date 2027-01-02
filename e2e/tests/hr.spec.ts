@@ -69,7 +69,7 @@ test("a person from joining to salary slip, and one who leaves", async ({ page, 
   await test.step("the month is closed", async () => {
     await at("/staff-records/attendance");
     await expect(page.getByRole("heading", { name: "One day" })).toBeVisible();
-    await page.getByLabel("Month", { exact: true }).fill(month);
+    await page.locator('input[type="month"]').fill(month);
     await press(page, "Close the month");
     await page.getByText("Close even so.").click();
     await press(page, "Close the month");
