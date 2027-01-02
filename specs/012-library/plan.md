@@ -31,7 +31,7 @@ through communication. Labels are drawn in the browser.
 **Constraints**: One copy on one loan; a family sees only its own child; no charge removed without a second person; off
 until a school turns it on; WCAG 2.2 AA; all text translatable
 
-**Scale/Scope**: 18 requirements, 10 new tables, 43 API operations, 4 permissions, about 8 screens
+**Scale/Scope**: 18 requirements, 10 new tables, 40 API operations, 4 permissions, about 8 screens
 
 There are no unresolved clarifications. Decisions and alternatives are in [research.md](research.md).
 
