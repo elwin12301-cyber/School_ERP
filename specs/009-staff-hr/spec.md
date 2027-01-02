@@ -199,7 +199,7 @@ the experience letter holds the right dates.
 | Approve leave | Yes | Yes | Yes | No | Ask and cancel own |
 | Set salaries and prepare a month | Yes | No | No | Yes | No |
 | Approve a month | Yes | No | Yes | No | No |
-| See salary slips | Yes | No | No | Yes | Own |
+| See salaries and slips | Yes | No | Yes, to approve them | Yes | Own |
 
 A school can make custom roles. A role given at one campus covers only the staff of that campus.
 

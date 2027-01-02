@@ -1,0 +1,3221 @@
+openapi: 3.1.0
+info:
+  title: 'School ERP API: staff and human resources'
+  version: 1.0.0
+  description: The rules of the feature 001 contract apply. Permissions are in permissions.md. Amounts
+    are whole paise. Days of leave are hundredths.
+servers:
+- url: https://{address}.platform.example.com/api/v1
+  variables:
+    address:
+      default: example-trust
+security:
+- session: []
+paths:
+  /hr/schools/{school_id}/settings:
+    get:
+      operationId: getStaffSettings
+      summary: Settings of the school
+      tags:
+      - Staff
+      x-permission: hr.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: saveStaffSettings
+      summary: Turn the feature on, and its settings
+      tags:
+      - Staff
+      x-permission: hr.setup
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SettingsSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/schools/{school_id}/staff:
+    get:
+      operationId: listStaff
+      summary: Staff of a school
+      tags:
+      - Staff
+      x-permission: hr.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: left
+        in: query
+        schema:
+          type: boolean
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffPage'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addStaff
+      summary: Add a staff record
+      tags:
+      - Staff
+      x-permission: hr.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffCreate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Staff'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/schools/{school_id}/accounts:
+    get:
+      operationId: listAccountsWithoutRecord
+      summary: Accounts that can be linked
+      tags:
+      - Staff
+      x-permission: hr.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: q
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accounts'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/staff/{staff_id}:
+    get:
+      operationId: getStaff
+      summary: One record
+      tags:
+      - Staff
+      x-permission: hr.view
+      parameters:
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Staff'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateStaff
+      summary: Change a record
+      tags:
+      - Staff
+      x-permission: hr.manage
+      parameters:
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Staff'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/schools/{school_id}/corrections:
+    get:
+      operationId: listCorrections
+      summary: Corrections that wait
+      tags:
+      - Staff
+      x-permission: hr.manage
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Corrections'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/corrections/{correction_id}:
+    post:
+      operationId: answerCorrection
+      summary: Accept or refuse
+      tags:
+      - Staff
+      x-permission: hr.manage
+      parameters:
+      - name: correction_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorrectionAnswer'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Correction'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/staff/{staff_id}/documents:
+    get:
+      operationId: listStaffDocuments
+      summary: Documents of a person
+      tags:
+      - Staff
+      x-permission: hr.document
+      parameters:
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Documents'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addStaffDocument
+      summary: Add a document
+      tags:
+      - Staff
+      x-permission: hr.document
+      parameters:
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentUpload'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/documents/{document_id}:
+    get:
+      operationId: downloadStaffDocument
+      summary: Open a document
+      tags:
+      - Staff
+      x-permission: hr.document
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/schools/{school_id}/leave-types:
+    get:
+      operationId: listLeaveTypes
+      summary: Leave types
+      tags:
+      - Staff
+      x-permission: hr.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveTypes'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveLeaveType
+      summary: Add or change a type
+      tags:
+      - Staff
+      x-permission: hr.setup
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveTypeSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveType'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/staff/{staff_id}/balances:
+    get:
+      operationId: getBalances
+      summary: Balances of a person
+      tags:
+      - Staff
+      x-permission: hr.leave
+      parameters:
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Balances'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: adjustBalance
+      summary: Adjust with a reason
+      tags:
+      - Staff
+      x-permission: hr.leave
+      parameters:
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BalanceAdjust'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Balances'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/schools/{school_id}/leaves:
+    get:
+      operationId: listLeaves
+      summary: Requests, or who is away
+      tags:
+      - Staff
+      x-permission: hr.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        schema:
+          type: string
+      - name: 'on'
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeavePage'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/leaves/{leave_id}:
+    post:
+      operationId: decideLeave
+      summary: Approve, refuse or cancel
+      tags:
+      - Staff
+      x-permission: hr.leave
+      parameters:
+      - name: leave_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveDecide'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Leave'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/schools/{school_id}/days/{on}:
+    get:
+      operationId: getStaffDay
+      summary: Attendance of a day
+      tags:
+      - Staff
+      x-permission: hr.attendance
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: 'on'
+        in: path
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: campus_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayList'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveStaffDay
+      summary: Record or correct a day
+      tags:
+      - Staff
+      x-permission: hr.attendance
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: 'on'
+        in: path
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: campus_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DaySave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayList'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/schools/{school_id}/months/{month}:
+    get:
+      operationId: getStaffMonth
+      summary: A month
+      tags:
+      - Staff
+      x-permission: hr.attendance
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: month
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: campus_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Month'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: closeStaffMonth
+      summary: Close a month
+      tags:
+      - Staff
+      x-permission: hr.attendance
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: month
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: campus_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MonthClose'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Month'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/schools/{school_id}/day-changes:
+    get:
+      operationId: listDayChanges
+      summary: Changes that wait
+      tags:
+      - Staff
+      x-permission: hr.attendance
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayChanges'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/staff/{staff_id}/day-changes:
+    post:
+      operationId: askDayChange
+      summary: Ask to change a closed day
+      tags:
+      - Staff
+      x-permission: hr.attendance
+      parameters:
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DayChangeAsk'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayChange'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/day-changes/{change_id}:
+    post:
+      operationId: decideDayChange
+      summary: Approve or refuse a change
+      tags:
+      - Staff
+      x-permission: hr.attendance
+      parameters:
+      - name: change_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Approval'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayChange'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/schools/{school_id}/salary-parts:
+    get:
+      operationId: listSalaryParts
+      summary: Parts of a salary
+      tags:
+      - Staff
+      x-permission: payroll.prepare
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parts'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveSalaryPart
+      summary: Add or change a part
+      tags:
+      - Staff
+      x-permission: payroll.prepare
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Part'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/schools/{school_id}/rates:
+    get:
+      operationId: listRates
+      summary: Rates with their dates
+      tags:
+      - Staff
+      x-permission: payroll.prepare
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateSets'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addRates
+      summary: Confirm new rates
+      tags:
+      - Staff
+      x-permission: payroll.prepare
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RateSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateSet'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/staff/{staff_id}/salaries:
+    get:
+      operationId: listSalaries
+      summary: Salary history
+      tags:
+      - Staff
+      x-permission: payroll.prepare
+      parameters:
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Salaries'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: setSalary
+      summary: Salary from a date
+      tags:
+      - Staff
+      x-permission: payroll.prepare
+      parameters:
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalarySave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Salary'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/staff/{staff_id}/identity:
+    get:
+      operationId: getStaffIdentity
+      summary: Tax, bank and fund numbers
+      tags:
+      - Staff
+      x-permission: payroll.prepare
+      parameters:
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Private'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveStaffIdentity
+      summary: Change the numbers
+      tags:
+      - Staff
+      x-permission: payroll.prepare
+      parameters:
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrivateSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Private'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/staff/{staff_id}/advances:
+    get:
+      operationId: listAdvances
+      summary: Advances of a person
+      tags:
+      - Staff
+      x-permission: payroll.prepare
+      parameters:
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Advances'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addAdvance
+      summary: Record an advance
+      tags:
+      - Staff
+      x-permission: payroll.prepare
+      parameters:
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdvanceSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Advance'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/advances/{advance_id}:
+    patch:
+      operationId: updateAdvance
+      summary: Change or close
+      tags:
+      - Staff
+      x-permission: payroll.prepare
+      parameters:
+      - name: advance_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdvanceUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Advance'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/schools/{school_id}/payroll:
+    get:
+      operationId: listPayrollMonths
+      summary: Months
+      tags:
+      - Staff
+      x-permission: payroll.prepare
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayMonths'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: preparePayroll
+      summary: Prepare or prepare again
+      tags:
+      - Staff
+      x-permission: payroll.prepare
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Prepare'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayMonthDetail'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/payroll/{month_id}:
+    get:
+      operationId: getPayrollMonth
+      summary: One month with its slips
+      tags:
+      - Staff
+      x-permission: payroll.prepare
+      parameters:
+      - name: month_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayMonthDetail'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/payroll/{month_id}/staff/{staff_id}:
+    put:
+      operationId: savePayrollInput
+      summary: Income tax and adjustments
+      tags:
+      - Staff
+      x-permission: payroll.prepare
+      parameters:
+      - name: month_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Slip'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/payroll/{month_id}/approve:
+    post:
+      operationId: approvePayroll
+      summary: Approve and lock
+      tags:
+      - Staff
+      x-permission: payroll.approve
+      parameters:
+      - name: month_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Version'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayMonth'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/payroll/{month_id}/paid:
+    post:
+      operationId: markPayrollPaid
+      summary: Record payment
+      tags:
+      - Staff
+      x-permission: payroll.prepare
+      parameters:
+      - name: month_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Paid'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayMonth'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/payroll/{month_id}/bank-file:
+    get:
+      operationId: downloadBankFile
+      summary: File for the bank
+      tags:
+      - Staff
+      x-permission: payroll.prepare
+      parameters:
+      - name: month_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/staff/{staff_id}/leaving:
+    get:
+      operationId: getLeaving
+      summary: What is open before a person leaves
+      tags:
+      - Staff
+      x-permission: hr.manage
+      parameters:
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Leaving'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveLeaving
+      summary: Last working day
+      tags:
+      - Staff
+      x-permission: hr.manage
+      parameters:
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeavingSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Staff'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/staff/{staff_id}/letters:
+    get:
+      operationId: listLetters
+      summary: Letters made
+      tags:
+      - Staff
+      x-permission: hr.manage
+      parameters:
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Letters'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: makeLetter
+      summary: Make a letter
+      tags:
+      - Staff
+      x-permission: hr.manage
+      parameters:
+      - name: staff_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LetterMake'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Letter'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/letters/{letter_id}/file:
+    get:
+      operationId: downloadLetter
+      summary: The letter as PDF
+      tags:
+      - Staff
+      x-permission: hr.manage
+      parameters:
+      - name: letter_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/schools/{school_id}/report:
+    get:
+      operationId: getStaffReport
+      summary: Staff by type and expiring documents
+      tags:
+      - Staff
+      x-permission: hr.view
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        default:
+          $ref: '#/components/responses/Error'
+  /hr/schools/{school_id}/export:
+    get:
+      operationId: downloadStaffList
+      summary: Staff list as a spreadsheet
+      tags:
+      - Staff
+      x-permission: hr.export
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /me/staff:
+    get:
+      operationId: getMyStaffRecord
+      summary: My record
+      tags:
+      - My record
+      x-permission: session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyRecord'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/staff/corrections:
+    post:
+      operationId: askCorrection
+      summary: Ask for a correction
+      tags:
+      - My record
+      x-permission: session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorrectionAsk'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Correction'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/staff/leave:
+    get:
+      operationId: getMyLeave
+      summary: My requests
+      tags:
+      - My record
+      x-permission: session
+      parameters:
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeavePage'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: askLeave
+      summary: Ask for leave
+      tags:
+      - My record
+      x-permission: session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveAsk'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Leave'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/staff/balances:
+    get:
+      operationId: getMyBalances
+      summary: My balances
+      tags:
+      - My record
+      x-permission: session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Balances'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/staff/leave/count:
+    post:
+      operationId: countMyLeave
+      summary: How many days it would be
+      tags:
+      - My record
+      x-permission: session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveAsk'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveCount'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/staff/leave/{leave_id}/withdraw:
+    post:
+      operationId: withdrawLeave
+      summary: Withdraw my request
+      tags:
+      - My record
+      x-permission: session
+      parameters:
+      - name: leave_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Version'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Leave'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/staff/months/{month}:
+    get:
+      operationId: getMyMonth
+      summary: My attendance
+      tags:
+      - My record
+      x-permission: session
+      parameters:
+      - name: month
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Month'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/staff/slips:
+    get:
+      operationId: listMySlips
+      summary: My slips
+      tags:
+      - My record
+      x-permission: session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlipList'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/staff/slips/{slip_id}:
+    get:
+      operationId: getMySlip
+      summary: One slip
+      tags:
+      - My record
+      x-permission: session
+      parameters:
+      - name: slip_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Slip'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/staff/slips/{slip_id}/file:
+    get:
+      operationId: downloadMySlip
+      summary: Slip as PDF
+      tags:
+      - My record
+      x-permission: session
+      parameters:
+      - name: slip_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: session
+  responses:
+    Error:
+      description: A refusal, as in feature 001
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code:
+                type: string
+              message:
+                type: string
+              request_id:
+                type: string
+            required:
+            - code
+            - message
+            - request_id
+  schemas:
+    Settings:
+      type: object
+      properties:
+        school_id:
+          type: string
+          format: uuid
+        enabled:
+          type: boolean
+        leave_year_month:
+          type: integer
+        number_prefix:
+          type: string
+        next_number:
+          type: integer
+        teaching_offs:
+          type: array
+          items:
+            type: integer
+        other_offs:
+          type: array
+          items:
+            type: integer
+        day_basis:
+          type: string
+          enum:
+          - month
+          - thirty
+          - twenty_six
+        version:
+          type: integer
+      required:
+      - school_id
+      - enabled
+      - leave_year_month
+      - number_prefix
+      - next_number
+      - teaching_offs
+      - other_offs
+      - day_basis
+      - version
+    SettingsSave:
+      type: object
+      properties:
+        version:
+          type: integer
+        enabled:
+          type: boolean
+        leave_year_month:
+          type: integer
+        number_prefix:
+          type: string
+        next_number:
+          type: integer
+        teaching_offs:
+          type: array
+          items:
+            type: integer
+        other_offs:
+          type: array
+          items:
+            type: integer
+        day_basis:
+          type: string
+          enum:
+          - month
+          - thirty
+          - twenty_six
+      required:
+      - version
+    Staff:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        school_id:
+          type: string
+          format: uuid
+        campus_id:
+          type: string
+          format: uuid
+        user_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        employee_number:
+          type: string
+        full_name:
+          type: string
+        born_on:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum:
+          - female
+          - male
+          - other
+          - not_stated
+        phone:
+          type: string
+        email:
+          anyOf:
+          - type: string
+          - type: 'null'
+        address:
+          anyOf:
+          - type: string
+          - type: 'null'
+        emergency_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+        emergency_phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+        teaching:
+          type: boolean
+        designation:
+          type: string
+        department:
+          anyOf:
+          - type: string
+          - type: 'null'
+        employment_type:
+          type: string
+          enum:
+          - permanent
+          - probation
+          - contract
+          - part_time
+        joined_on:
+          type: string
+          format: date
+        qualifications:
+          anyOf:
+          - type: string
+          - type: 'null'
+        earlier_work:
+          anyOf:
+          - type: string
+          - type: 'null'
+        weekly_offs:
+          anyOf:
+          - $ref: '#/components/schemas/OffDays'
+          - type: 'null'
+        left_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        leaving_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+        version:
+          type: integer
+      required:
+      - id
+      - school_id
+      - campus_id
+      - user_id
+      - employee_number
+      - full_name
+      - born_on
+      - gender
+      - phone
+      - email
+      - address
+      - emergency_name
+      - emergency_phone
+      - teaching
+      - designation
+      - department
+      - employment_type
+      - joined_on
+      - qualifications
+      - earlier_work
+      - weekly_offs
+      - left_on
+      - leaving_reason
+      - version
+    OffDays:
+      type: object
+      properties:
+        days:
+          type: array
+          items:
+            type: integer
+      required:
+      - days
+    StaffCreate:
+      type: object
+      properties:
+        campus_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        born_on:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum:
+          - female
+          - male
+          - other
+          - not_stated
+        phone:
+          type: string
+        email:
+          type: string
+        address:
+          type: string
+        emergency_name:
+          type: string
+        emergency_phone:
+          type: string
+        teaching:
+          type: boolean
+        designation:
+          type: string
+        department:
+          type: string
+        employment_type:
+          type: string
+          enum:
+          - permanent
+          - probation
+          - contract
+          - part_time
+        joined_on:
+          type: string
+          format: date
+        qualifications:
+          type: string
+        earlier_work:
+          type: string
+        confirm_duplicate:
+          type: boolean
+      required:
+      - campus_id
+      - born_on
+      - gender
+      - phone
+      - teaching
+      - designation
+      - employment_type
+      - joined_on
+    StaffUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+        campus_id:
+          type: string
+          format: uuid
+        user_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        full_name:
+          type: string
+        born_on:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum:
+          - female
+          - male
+          - other
+          - not_stated
+        phone:
+          type: string
+        email:
+          anyOf:
+          - type: string
+          - type: 'null'
+        address:
+          anyOf:
+          - type: string
+          - type: 'null'
+        emergency_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+        emergency_phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+        teaching:
+          type: boolean
+        designation:
+          type: string
+        department:
+          anyOf:
+          - type: string
+          - type: 'null'
+        employment_type:
+          type: string
+          enum:
+          - permanent
+          - probation
+          - contract
+          - part_time
+        joined_on:
+          type: string
+          format: date
+        qualifications:
+          anyOf:
+          - type: string
+          - type: 'null'
+        earlier_work:
+          anyOf:
+          - type: string
+          - type: 'null'
+        weekly_offs:
+          anyOf:
+          - $ref: '#/components/schemas/OffDays'
+          - type: 'null'
+      required:
+      - version
+    StaffPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Staff'
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+    Account:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        username:
+          type: string
+      required:
+      - user_id
+      - full_name
+      - username
+    Accounts:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
+      required:
+      - items
+    Correction:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        staff_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        text:
+          type: string
+        asked_at:
+          type: string
+          format: date-time
+        accepted:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - id
+      - staff_id
+      - full_name
+      - text
+      - asked_at
+      - accepted
+      - note
+    Corrections:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Correction'
+      required:
+      - items
+    CorrectionAsk:
+      type: object
+      properties:
+        text:
+          type: string
+      required:
+      - text
+    CorrectionAnswer:
+      type: object
+      properties:
+        accept:
+          type: boolean
+        note:
+          type: string
+      required:
+      - accept
+    Document:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        media_type:
+          type: string
+        size:
+          type: integer
+        expires_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        added_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - kind
+      - media_type
+      - size
+      - expires_on
+      - added_at
+    Documents:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Document'
+      required:
+      - items
+    DocumentUpload:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+        kind:
+          type: string
+        expires_on:
+          type: string
+          format: date
+      required:
+      - file
+      - kind
+    LeaveType:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        days_per_year:
+          type: integer
+        carry_over:
+          type: integer
+        half_days:
+          type: boolean
+        paid:
+          type: boolean
+        active:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - id
+      - name
+      - days_per_year
+      - carry_over
+      - half_days
+      - paid
+      - active
+      - version
+    LeaveTypes:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveType'
+      required:
+      - items
+    LeaveTypeSave:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+        name:
+          type: string
+        days_per_year:
+          type: integer
+        carry_over:
+          type: integer
+        half_days:
+          type: boolean
+        paid:
+          type: boolean
+        active:
+          type: boolean
+      required:
+      - version
+      - name
+      - days_per_year
+      - carry_over
+      - half_days
+      - paid
+      - active
+    Balance:
+      type: object
+      properties:
+        type_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        leave_year:
+          type: integer
+        granted:
+          type: integer
+        taken:
+          type: integer
+        remaining:
+          type: integer
+      required:
+      - type_id
+      - name
+      - leave_year
+      - granted
+      - taken
+      - remaining
+    Balances:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Balance'
+      required:
+      - items
+    BalanceAdjust:
+      type: object
+      properties:
+        type_id:
+          type: string
+          format: uuid
+        days:
+          type: integer
+        reason:
+          type: string
+      required:
+      - type_id
+      - days
+      - reason
+    Leave:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        staff_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        type_id:
+          type: string
+          format: uuid
+        type_name:
+          type: string
+        first_day:
+          type: string
+          format: date
+        last_day:
+          type: string
+          format: date
+        half:
+          type: boolean
+        days:
+          type: integer
+        unpaid_days:
+          type: integer
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+        status:
+          type: string
+          enum:
+          - waiting
+          - approved
+          - refused
+          - withdrawn
+          - cancelled
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+        classes:
+          type: array
+          items:
+            type: string
+        version:
+          type: integer
+      required:
+      - id
+      - staff_id
+      - full_name
+      - type_id
+      - type_name
+      - first_day
+      - last_day
+      - half
+      - days
+      - unpaid_days
+      - reason
+      - status
+      - note
+      - classes
+      - version
+    LeavePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Leave'
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+    LeaveAsk:
+      type: object
+      properties:
+        type_id:
+          type: string
+          format: uuid
+        first_day:
+          type: string
+          format: date
+        last_day:
+          type: string
+          format: date
+        half:
+          type: boolean
+        reason:
+          type: string
+      required:
+      - type_id
+      - first_day
+      - last_day
+    LeaveCount:
+      type: object
+      properties:
+        days:
+          type: integer
+        unpaid_days:
+          type: integer
+        remaining:
+          type: integer
+      required:
+      - days
+      - unpaid_days
+      - remaining
+    LeaveDecide:
+      type: object
+      properties:
+        version:
+          type: integer
+        decision:
+          type: string
+          enum:
+          - approve
+          - refuse
+          - cancel
+        note:
+          type: string
+      required:
+      - version
+      - decision
+    DayLine:
+      type: object
+      properties:
+        staff_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        designation:
+          type: string
+        status:
+          anyOf:
+          - type: string
+          - type: 'null'
+        on_leave:
+          type: boolean
+        day_off:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - staff_id
+      - full_name
+      - designation
+      - status
+      - on_leave
+      - day_off
+      - version
+    DayList:
+      type: object
+      properties:
+        'on':
+          type: string
+          format: date
+        closed:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayLine'
+      required:
+      - 'on'
+      - closed
+      - items
+    DayEntry:
+      type: object
+      properties:
+        staff_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - present
+          - absent
+          - half
+          - late
+        version:
+          type: integer
+      required:
+      - staff_id
+      - status
+      - version
+    DaySave:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayEntry'
+        reason:
+          type: string
+      required:
+      - entries
+    MonthLine:
+      type: object
+      properties:
+        staff_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        present:
+          type: integer
+        absent:
+          type: integer
+        half:
+          type: integer
+        late:
+          type: integer
+        leave:
+          type: integer
+        unpaid:
+          type: integer
+        missing:
+          type: integer
+      required:
+      - staff_id
+      - full_name
+      - present
+      - absent
+      - half
+      - late
+      - leave
+      - unpaid
+      - missing
+    Month:
+      type: object
+      properties:
+        month:
+          type: string
+        closed:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MonthLine'
+      required:
+      - month
+      - closed
+      - items
+    MonthClose:
+      type: object
+      properties:
+        confirm_missing:
+          type: boolean
+    DayChangeAsk:
+      type: object
+      properties:
+        'on':
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - present
+          - absent
+          - half
+          - late
+        reason:
+          type: string
+      required:
+      - 'on'
+      - status
+      - reason
+    DayChange:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        staff_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        'on':
+          type: string
+          format: date
+        old:
+          anyOf:
+          - type: string
+          - type: 'null'
+        new:
+          type: string
+        reason:
+          type: string
+        approved:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+      required:
+      - id
+      - staff_id
+      - full_name
+      - 'on'
+      - old
+      - new
+      - reason
+      - approved
+    DayChanges:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayChange'
+      required:
+      - items
+    Approval:
+      type: object
+      properties:
+        approve:
+          type: boolean
+        note:
+          type: string
+      required:
+      - approve
+    Part:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kind:
+          type: string
+          enum:
+          - earning
+          - deduction
+        wage:
+          type: boolean
+        active:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - id
+      - name
+      - kind
+      - wage
+      - active
+      - version
+    Parts:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Part'
+      required:
+      - items
+    PartSave:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+        name:
+          type: string
+        kind:
+          type: string
+          enum:
+          - earning
+          - deduction
+        wage:
+          type: boolean
+        active:
+          type: boolean
+      required:
+      - version
+      - name
+      - kind
+      - wage
+      - active
+    Slab:
+      type: object
+      properties:
+        from_amount:
+          type: integer
+          description: Paise
+        amount:
+          type: integer
+          description: Paise
+      required:
+      - from_amount
+      - amount
+    RateValues:
+      type: object
+      properties:
+        employee_rate:
+          type: integer
+        employer_rate:
+          type: integer
+        limit:
+          type: integer
+          description: Paise
+        rounding:
+          type: string
+          enum:
+          - nearest
+          - up
+        slabs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Slab'
+    RateSet:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - fund
+          - insurance
+          - professional_tax
+        from_day:
+          type: string
+          format: date
+        values:
+          $ref: '#/components/schemas/RateValues'
+        confirmed_by:
+          type: string
+        at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - kind
+      - from_day
+      - values
+      - confirmed_by
+      - at
+    RateSets:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RateSet'
+      required:
+      - items
+    RateSave:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - fund
+          - insurance
+          - professional_tax
+        from_day:
+          type: string
+          format: date
+        values:
+          $ref: '#/components/schemas/RateValues'
+      required:
+      - kind
+      - from_day
+      - values
+    Amount:
+      type: object
+      properties:
+        part_id:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          description: Paise
+      required:
+      - part_id
+      - amount
+    Salary:
+      type: object
+      properties:
+        from_day:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Amount'
+        by:
+          type: string
+        at:
+          type: string
+          format: date-time
+      required:
+      - from_day
+      - lines
+      - by
+      - at
+    Salaries:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Salary'
+      required:
+      - items
+    SalarySave:
+      type: object
+      properties:
+        from_day:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Amount'
+      required:
+      - from_day
+      - lines
+    Private:
+      type: object
+      properties:
+        pan:
+          anyOf:
+          - type: string
+          - type: 'null'
+        bank_account:
+          anyOf:
+          - type: string
+          - type: 'null'
+        bank_code:
+          anyOf:
+          - type: string
+          - type: 'null'
+        fund_number:
+          anyOf:
+          - type: string
+          - type: 'null'
+        insurance_number:
+          anyOf:
+          - type: string
+          - type: 'null'
+        version:
+          type: integer
+      required:
+      - pan
+      - bank_account
+      - bank_code
+      - fund_number
+      - insurance_number
+      - version
+    PrivateSave:
+      type: object
+      properties:
+        version:
+          type: integer
+        pan:
+          anyOf:
+          - type: string
+          - type: 'null'
+        bank_account:
+          anyOf:
+          - type: string
+          - type: 'null'
+        bank_code:
+          anyOf:
+          - type: string
+          - type: 'null'
+        fund_number:
+          anyOf:
+          - type: string
+          - type: 'null'
+        insurance_number:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - version
+    Advance:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          description: Paise
+        monthly:
+          type: integer
+          description: Paise
+        given_on:
+          type: string
+          format: date
+        reason:
+          type: string
+        recovered:
+          type: integer
+          description: Paise
+        closed:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - id
+      - amount
+      - monthly
+      - given_on
+      - reason
+      - recovered
+      - closed
+      - version
+    Advances:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Advance'
+      required:
+      - items
+    AdvanceSave:
+      type: object
+      properties:
+        amount:
+          type: integer
+          description: Paise
+        monthly:
+          type: integer
+          description: Paise
+        given_on:
+          type: string
+          format: date
+        reason:
+          type: string
+      required:
+      - amount
+      - monthly
+      - given_on
+      - reason
+    AdvanceUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+        monthly:
+          type: integer
+          description: Paise
+        closed:
+          type: boolean
+        reason:
+          type: string
+      required:
+      - version
+      - reason
+    SlipLine:
+      type: object
+      properties:
+        name:
+          type: string
+        kind:
+          type: string
+          enum:
+          - earning
+          - deduction
+          - employer
+        amount:
+          type: integer
+          description: Paise
+        basis:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - name
+      - kind
+      - amount
+      - basis
+    Slip:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        staff_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        employee_number:
+          type: string
+        month:
+          type: string
+        days_paid:
+          type: integer
+        days_unpaid:
+          type: integer
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/SlipLine'
+        gross:
+          type: integer
+          description: Paise
+        deductions:
+          type: integer
+          description: Paise
+        net:
+          type: integer
+          description: Paise
+      required:
+      - id
+      - staff_id
+      - full_name
+      - employee_number
+      - month
+      - days_paid
+      - days_unpaid
+      - lines
+      - gross
+      - deductions
+      - net
+    PayMonth:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        month:
+          type: string
+        status:
+          type: string
+          enum:
+          - draft
+          - approved
+          - paid
+        prepared_by:
+          type: string
+        approved_by:
+          anyOf:
+          - type: string
+          - type: 'null'
+        paid_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        method:
+          anyOf:
+          - type: string
+          - type: 'null'
+        reference:
+          anyOf:
+          - type: string
+          - type: 'null'
+        gross:
+          type: integer
+          description: Paise
+        net:
+          type: integer
+          description: Paise
+        version:
+          type: integer
+      required:
+      - id
+      - month
+      - status
+      - prepared_by
+      - approved_by
+      - paid_on
+      - method
+      - reference
+      - gross
+      - net
+      - version
+    PayMonths:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayMonth'
+      required:
+      - items
+    Prepare:
+      type: object
+      properties:
+        month:
+          type: string
+      required:
+      - month
+    PayMonthDetail:
+      type: object
+      properties:
+        month:
+          $ref: '#/components/schemas/PayMonth'
+        slips:
+          type: array
+          items:
+            $ref: '#/components/schemas/Slip'
+        skipped:
+          type: array
+          items:
+            type: string
+      required:
+      - month
+      - slips
+      - skipped
+    InputSave:
+      type: object
+      properties:
+        income_tax:
+          type: integer
+          description: Paise
+        adjustment:
+          type: integer
+          description: Paise
+        adjustment_reason:
+          type: string
+        advance_amount:
+          type: integer
+          description: Paise
+    Version:
+      type: object
+      properties:
+        version:
+          type: integer
+      required:
+      - version
+    Paid:
+      type: object
+      properties:
+        version:
+          type: integer
+        paid_on:
+          type: string
+          format: date
+        method:
+          type: string
+          enum:
+          - bank_transfer
+          - cheque
+          - cash
+        reference:
+          type: string
+      required:
+      - version
+      - paid_on
+      - method
+    SlipSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        month:
+          type: string
+        net:
+          type: integer
+          description: Paise
+      required:
+      - id
+      - month
+      - net
+    SlipList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SlipSummary'
+      required:
+      - items
+    Leaving:
+      type: object
+      properties:
+        classes:
+          type: array
+          items:
+            type: string
+        leave_remaining:
+          type: integer
+        advance_owed:
+          type: integer
+          description: Paise
+      required:
+      - classes
+      - leave_remaining
+      - advance_owed
+    LeavingSave:
+      type: object
+      properties:
+        version:
+          type: integer
+        left_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        reason:
+          type: string
+      required:
+      - version
+    Letter:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - experience
+          - relieving
+        number:
+          type: string
+        at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - kind
+      - number
+      - at
+    Letters:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Letter'
+      required:
+      - items
+    LetterMake:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - experience
+          - relieving
+      required:
+      - kind
+    Report:
+      type: object
+      properties:
+        by_type:
+          type: array
+          items:
+            $ref: '#/components/schemas/Count'
+        expiring:
+          type: array
+          items:
+            $ref: '#/components/schemas/Expiring'
+      required:
+      - by_type
+      - expiring
+    Count:
+      type: object
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+      required:
+      - name
+      - count
+    Expiring:
+      type: object
+      properties:
+        staff_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        kind:
+          type: string
+        expires_on:
+          type: string
+          format: date
+      required:
+      - staff_id
+      - full_name
+      - kind
+      - expires_on
+    MyRecord:
+      type: object
+      properties:
+        staff:
+          $ref: '#/components/schemas/Staff'
+        corrections:
+          type: array
+          items:
+            $ref: '#/components/schemas/Correction'
+      required:
+      - staff
+      - corrections
