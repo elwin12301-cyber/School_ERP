@@ -2,7 +2,7 @@
 
 **Branch**: `feature/library` | **Date**: 2027-01-02 | **Spec**: [spec.md](spec.md)
 
-**Status**: Waiting for approval by the project owner
+**Status**: Approved by the project owner
 
 **Input**: Feature specification from `/specs/012-library/spec.md`
 
