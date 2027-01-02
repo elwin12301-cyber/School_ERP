@@ -1,6 +1,7 @@
 """Times a notice and an alert to 2,000 guardians (SC-002).
 
-The provider here accepts at once, so the times are those of the system's own work with one worker.
+The emails go to the local mail server, which accepts at once, so these times are the system's own,
+with one worker.
 
 Run: docker compose exec api python -m tests.load.comm_timing
 Uses the test database, never the development one.
@@ -61,8 +62,7 @@ def families(org, admin) -> None:
 
 def main() -> None:
     cli.migrate()
-    mail = Mailbox()
-    world = World(create_app(), mail)
+    world = World(create_app(), Mailbox())
     world.work()
     org, admin = turned_on(world)
     families(org, admin)
@@ -74,14 +74,19 @@ def main() -> None:
         print(f"{name:32} {time.perf_counter() - begin:8.2f} s")
         return answer
 
+    def left() -> int:
+        with tenant_transaction(org.id) as db:
+            query = text("SELECT count(*) FROM comm_deliveries WHERE status = 'sent'")
+            return db.scalar(query)
+
     for kind, limit in (("circular", 600), ("alert", 120)):
-        before = len(mail)
+        before = left()
         row = timed(f"{kind}: write", lambda k=kind: admin.write(admin.a, kind=k))
         timed(f"{kind}: send (the screen waits)", lambda r=row: admin.act(r, "send"))
         begin = time.perf_counter()
         world.work()
         took = time.perf_counter() - begin
-        sent = len(mail) - before
+        sent = left() - before
         print(f"{kind}: {sent} emails left in {took:.1f} s, the limit is {limit} s")
         assert sent >= GUARDIANS and took < limit
         timed(f"{kind}: who was told", lambda r=row: admin.reached(r))

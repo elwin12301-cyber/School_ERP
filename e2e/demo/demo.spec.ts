@@ -236,5 +236,20 @@ test("create a demonstration school", async ({ platform, page }) => {
   const family = await openLetter(page, slug, school.id, child!);
   const { username } = await must(family, "GET", "/me");
   await must(family, "POST", `/family/children/${child}/leave-requests`, { first_day: day(3), last_day: day(4), kind: "family", note: "A wedding in the family" }, { "Idempotency-Key": crypto.randomUUID() });
+  // Communication: news from a teacher and from the school, and a conversation with the teacher.
+  const comm = `/comm/schools/${school.id}`;
+  await must(page, "PATCH", `${comm}/settings`, { version: 0, enabled: true });
+  const notice = (audience: object, title: string, body: string, answer_wanted = false) =>
+    ({ kind: "circular", audience, texts: [{ language: "en", title, body }], answer_wanted });
+  const own = await must(teacher.page, "POST", `${comm}/circulars`,
+    notice({ to: "sections", ids: [sections[5].id] }, "Bring a geometry box", "We start constructions on Monday."));
+  await must(teacher.page, "POST", `/comm/circulars/${own.id}/send`, { version: own.version });
+  const all = await must(page, "POST", `${comm}/circulars`,
+    notice({ to: "school" }, "Annual day", "Annual day is on Friday evening. Will you come?", true));
+  const asked = await must(page, "POST", `/comm/circulars/${all.id}/send`, { version: all.version });
+  await must(principal.page, "POST", `/comm/circulars/${all.id}/approve`, { version: asked.version });
+  const { thread } = await must(family, "POST", `/family/children/${child}/threads`,
+    { teacher_id: teacher.id, body: "Could we talk about the practice sheets?" });
+  await must(teacher.page, "POST", `/me/threads/${thread.id}/messages`, { body: "Yes. Come on Friday after school." });
   console.log(`\nDEMO ${site(slug)}\nADMIN demo.admin\nTEACHER demo.teacher\nACCOUNTANT demo.accountant (authenticator key ${secret})\nPRINCIPAL demo.principal (authenticator key ${principalKey})\nPARENT ${username}\nPASSWORD ${PASSWORD}\n`);
 });

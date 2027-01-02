@@ -224,6 +224,24 @@ they have one. Set the kinds of leave, then record attendance and close each mon
 
 - `erp migrate` gives the new permissions to the standard roles. Custom roles do not change.
 
+## Communication
+
+Open "Circulars", then "Communication settings", and turn communication on for the school.
+
+- Teachers write to their own sections. **A notice to the whole school, a campus or all staff needs a second person's
+  approval.** Emergency alerts need their own permission and go at once.
+- Families see "School news" in the portal and write with their child's teachers under "Messages". Neither side sees a
+  phone number or email address. A leader may open a conversation only with a reason, which is recorded.
+- Automatic notices (absence, results, fees, leave, admission) are off until the school turns each one on. Outside the
+  portal they only say that there is news.
+- Email goes through the server's own mail settings. **No real SMS or WhatsApp provider is connected.** The invented
+  one is for testing and is not offered in production. In India the sender and each SMS text must be registered first.
+- The worker must be running, or nothing is sent.
+
+### When updating a system that already has customers
+
+- `erp migrate` gives the new permissions to the standard roles. Custom roles do not change.
+
 ## Platform administrator accounts
 
 These commands need access to the server. Each requires the operator's name and a reason, which are

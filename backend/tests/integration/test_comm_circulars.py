@@ -144,3 +144,23 @@ def test_send_later(world):
     assert family.get("/family/circulars")["items"] == []
     due(org)
     assert len(family.get("/family/circulars")["items"]) == 1
+
+
+def test_an_attached_file_reaches_only_those_who_were_told(world):
+    _org, admin = turned_on(world, "Kavya Kumar", sections=("A", "B"))
+    mine = admin.family(admin.kids["Kavya Kumar"])
+    theirs = admin.family(admin.add("Ravi Iyer", section_id=admin.sections_[1]["id"]))
+    row = admin.write(admin.a)
+    url = f"/comm/circulars/{row['id']}/file"
+
+    refused = admin.browser.put(url, files={"file": ("a.exe", b"MZ not a document")})
+    assert refused.status_code == 422, refused.text
+    attached = admin.browser.put(url, files={"file": ("a.pdf", b"%PDF-1.4 invented")})
+    assert attached.status_code == 200, attached.text
+    admin.act(attached.json(), "send")
+    admin.org.world.work()
+
+    path = f"/family/circulars/{row['id']}/file"
+    assert mine.browser.get(path).content == b"%PDF-1.4 invented"
+    assert theirs.browser.get(path).status_code == 404
+    assert admin.browser.put(url, files={"file": ("b.pdf", b"%PDF-1.4 other")}).status_code >= 400
