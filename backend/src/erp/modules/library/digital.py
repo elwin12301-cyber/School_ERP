@@ -10,6 +10,7 @@ from erp.adapters import malware, pictures, storage
 from erp.core import clock
 from erp.core.errors import invalid, not_found
 from erp.core.request_context import Context
+from erp.modules.academics import public as academics
 from erp.modules.library import reach
 from erp.modules.library import schemas as s
 from erp.modules.library.catalogue import _decoded
@@ -124,7 +125,7 @@ def report(ctx: Context, campus_id: UUID, first: date, last: date) -> dict[str, 
     charged = select(func.coalesce(func.sum(Charge.amount), 0)).where(
         Charge.campus_id == campus_id, Charge.on.between(first, last), Charge.state != "waived"
     )
-    today = clock.now().date()
+    today = academics.today(ctx)
     return {
         "lent": count(within),
         "returned": count(Loan.returned_on.between(first, last), Loan.ended_as == "returned"),

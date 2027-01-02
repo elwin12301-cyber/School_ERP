@@ -43,7 +43,7 @@ Input: [plan.md](plan.md), [spec.md](spec.md), [data-model.md](data-model.md), [
 
 ## Phase 8: Finish
 
-- [ ] T019 Browser journey with accessibility checks in e2e/tests/library.spec.ts
+- [X] T019 Browser journey with accessibility checks in e2e/tests/library.spec.ts
 - [ ] T020 README and demonstration data
 - [ ] T021 Full check, all browser tests, reviews/validation.md
 
