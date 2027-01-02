@@ -1,0 +1,1874 @@
+openapi: 3.1.0
+info:
+  title: 'School ERP API: communication'
+  version: 1.0.0
+  description: The rules of the feature 001 contract apply. Permissions are in permissions.md. Times of day are HH:MM.
+servers:
+- url: https://{address}.platform.example.com/api/v1
+  variables:
+    address:
+      default: example-trust
+security:
+- session: []
+paths:
+  /comm/schools/{school_id}/settings:
+    get:
+      operationId: getMessagingSettings
+      summary: Settings
+      tags:
+      - Communication
+      x-permission: message.setup
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessagingSettings'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: saveMessagingSettings
+      summary: Turn on, email, quiet hours
+      tags:
+      - Communication
+      x-permission: message.setup
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessagingSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessagingSettings'
+        default:
+          $ref: '#/components/responses/Error'
+  /comm/schools/{school_id}/ways:
+    get:
+      operationId: listMessagingWays
+      summary: Phone ways
+      tags:
+      - Communication
+      x-permission: message.setup
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ways'
+        default:
+          $ref: '#/components/responses/Error'
+  /comm/schools/{school_id}/ways/{way}:
+    put:
+      operationId: saveMessagingWay
+      summary: Provider account
+      tags:
+      - Communication
+      x-permission: message.setup
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: way
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WaySave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Way'
+        default:
+          $ref: '#/components/responses/Error'
+  /comm/schools/{school_id}/ways/{way}/test:
+    post:
+      operationId: testMessagingWay
+      summary: Send a test message
+      tags:
+      - Communication
+      x-permission: message.setup
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: way
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WayTest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Way'
+        default:
+          $ref: '#/components/responses/Error'
+  /comm/schools/{school_id}/rules:
+    get:
+      operationId: listNoticeRules
+      summary: Automatic notices
+      tags:
+      - Communication
+      x-permission: message.setup
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rules'
+        default:
+          $ref: '#/components/responses/Error'
+  /comm/schools/{school_id}/rules/{event}:
+    put:
+      operationId: saveNoticeRule
+      summary: One automatic notice
+      tags:
+      - Communication
+      x-permission: message.setup
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: event
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RuleSave'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rule'
+        default:
+          $ref: '#/components/responses/Error'
+  /comm/schools/{school_id}/circulars:
+    get:
+      operationId: listCirculars
+      summary: Circulars the person may see
+      tags:
+      - Circulars
+      x-permission: session
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CircularPage'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: writeCircular
+      summary: Write a draft
+      tags:
+      - Circulars
+      x-permission: session
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CircularWrite'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Circular'
+        default:
+          $ref: '#/components/responses/Error'
+  /comm/schools/{school_id}/circular-count:
+    post:
+      operationId: countCircularAudience
+      summary: Who would be reached
+      tags:
+      - Circulars
+      x-permission: session
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Audience'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Count'
+        default:
+          $ref: '#/components/responses/Error'
+  /comm/circulars/{circular_id}:
+    get:
+      operationId: getCircular
+      summary: One circular
+      tags:
+      - Circulars
+      x-permission: session
+      parameters:
+      - name: circular_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Circular'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: changeCircular
+      summary: Change a draft
+      tags:
+      - Circulars
+      x-permission: session
+      parameters:
+      - name: circular_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CircularChange'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Circular'
+        default:
+          $ref: '#/components/responses/Error'
+  /comm/circulars/{circular_id}/file:
+    put:
+      operationId: attachCircularFile
+      summary: Attach a file
+      tags:
+      - Circulars
+      x-permission: session
+      parameters:
+      - name: circular_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Circular'
+        default:
+          $ref: '#/components/responses/Error'
+    get:
+      operationId: downloadCircularFile
+      summary: The file
+      tags:
+      - Circulars
+      x-permission: session
+      parameters:
+      - name: circular_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /comm/circulars/{circular_id}/send:
+    post:
+      operationId: sendCircular
+      summary: Send, or ask for approval
+      tags:
+      - Circulars
+      x-permission: session
+      parameters:
+      - name: circular_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Version'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Circular'
+        default:
+          $ref: '#/components/responses/Error'
+  /comm/circulars/{circular_id}/approve:
+    post:
+      operationId: approveCircular
+      summary: Approve and send
+      tags:
+      - Circulars
+      x-permission: circular.send
+      parameters:
+      - name: circular_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Version'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Circular'
+        default:
+          $ref: '#/components/responses/Error'
+  /comm/circulars/{circular_id}/withdraw:
+    post:
+      operationId: withdrawCircular
+      summary: Withdraw
+      tags:
+      - Circulars
+      x-permission: session
+      parameters:
+      - name: circular_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Withdraw'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Circular'
+        default:
+          $ref: '#/components/responses/Error'
+  /comm/circulars/{circular_id}/reached:
+    get:
+      operationId: listCircularReached
+      summary: Who was reached
+      tags:
+      - Circulars
+      x-permission: session
+      parameters:
+      - name: circular_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: unreached
+        in: query
+        required: false
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReachedPage'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/circulars:
+    get:
+      operationId: listMyCirculars
+      summary: News for me
+      tags:
+      - My notices
+      x-permission: session
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewsPage'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/circulars/{circular_id}/seen:
+    post:
+      operationId: seeMyCircular
+      summary: Mark as seen
+      tags:
+      - My notices
+      x-permission: session
+      parameters:
+      - name: circular_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/News'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/circulars/{circular_id}/answer:
+    post:
+      operationId: answerMyCircular
+      summary: Answer yes or no
+      tags:
+      - My notices
+      x-permission: session
+      parameters:
+      - name: circular_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Answer'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/News'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/circulars/{circular_id}/file:
+    get:
+      operationId: downloadMyCircularFile
+      summary: The file
+      tags:
+      - My notices
+      x-permission: session
+      parameters:
+      - name: circular_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /me/preferences:
+    get:
+      operationId: getMyPreferences
+      summary: What I receive
+      tags:
+      - My notices
+      x-permission: session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveMyPreferences
+      summary: Change it
+      tags:
+      - My notices
+      x-permission: session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Preference'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/circulars:
+    get:
+      operationId: listFamilyCirculars
+      summary: News for me
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewsPage'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/circulars/{circular_id}/seen:
+    post:
+      operationId: seeFamilyCircular
+      summary: Mark as seen
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: circular_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/News'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/circulars/{circular_id}/answer:
+    post:
+      operationId: answerFamilyCircular
+      summary: Answer yes or no
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: circular_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Answer'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/News'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/circulars/{circular_id}/file:
+    get:
+      operationId: downloadFamilyCircularFile
+      summary: The file
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: circular_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /family/preferences:
+    get:
+      operationId: getFamilyPreferences
+      summary: What I receive
+      tags:
+      - Family
+      x-permission: guardian
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveFamilyPreferences
+      summary: Change it
+      tags:
+      - Family
+      x-permission: guardian
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Preference'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+        default:
+          $ref: '#/components/responses/Error'
+  /comm/guardians/{guardian_id}/preferences:
+    put:
+      operationId: saveGuardianPreferences
+      summary: For a guardian who asks the office
+      tags:
+      - Communication
+      x-permission: message.setup
+      parameters:
+      - name: guardian_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Preference'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/teachers:
+    get:
+      operationId: listChildTeachers
+      summary: Teachers of my child
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teachers'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/children/{student_id}/threads:
+    get:
+      operationId: listChildThreads
+      summary: My conversations
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Threads'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: startFamilyThread
+      summary: Write to a teacher
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyStart'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/threads/{thread_id}:
+    get:
+      operationId: getFamilyThread
+      summary: One conversation
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: thread_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        default:
+          $ref: '#/components/responses/Error'
+  /family/threads/{thread_id}/messages:
+    post:
+      operationId: writeFamilyMessage
+      summary: Reply
+      tags:
+      - Family
+      x-permission: guardian
+      parameters:
+      - name: thread_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageWrite'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/threads:
+    get:
+      operationId: listMyThreads
+      summary: My conversations with guardians
+      tags:
+      - Conversations
+      x-permission: session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Threads'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: startTeacherThread
+      summary: Write to a guardian
+      tags:
+      - Conversations
+      x-permission: session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffStart'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/thread-contacts:
+    get:
+      operationId: listThreadContacts
+      summary: Guardians of my students
+      tags:
+      - Conversations
+      x-permission: session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contacts'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/threads/{thread_id}:
+    get:
+      operationId: getMyThread
+      summary: One conversation
+      tags:
+      - Conversations
+      x-permission: session
+      parameters:
+      - name: thread_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        default:
+          $ref: '#/components/responses/Error'
+  /me/threads/{thread_id}/messages:
+    post:
+      operationId: writeTeacherMessage
+      summary: Reply
+      tags:
+      - Conversations
+      x-permission: session
+      parameters:
+      - name: thread_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageWrite'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        default:
+          $ref: '#/components/responses/Error'
+  /comm/schools/{school_id}/threads:
+    get:
+      operationId: listSchoolThreads
+      summary: Who talks with whom
+      tags:
+      - Conversations
+      x-permission: message.oversee
+      parameters:
+      - name: school_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OverseenPage'
+        default:
+          $ref: '#/components/responses/Error'
+  /comm/threads/{thread_id}/open:
+    post:
+      operationId: openThread
+      summary: Read with a reason
+      tags:
+      - Conversations
+      x-permission: message.oversee
+      parameters:
+      - name: thread_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Open'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: session
+  schemas:
+    MessagingSettings:
+      type: object
+      properties:
+        school_id:
+          type: string
+          format: uuid
+        enabled:
+          type: boolean
+        email_on:
+          type: boolean
+        quiet_from:
+          anyOf:
+          - type: string
+          - type: 'null'
+        quiet_to:
+          anyOf:
+          - type: string
+          - type: 'null'
+        version:
+          type: integer
+      required:
+      - school_id
+      - enabled
+      - email_on
+      - quiet_from
+      - quiet_to
+      - version
+    MessagingSave:
+      type: object
+      properties:
+        version:
+          type: integer
+        enabled:
+          type: boolean
+        email_on:
+          type: boolean
+        quiet_from:
+          anyOf:
+          - type: string
+          - type: 'null'
+        quiet_to:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - version
+    Way:
+      type: object
+      properties:
+        way:
+          type: string
+          enum:
+          - sms
+          - whatsapp
+        provider:
+          anyOf:
+          - type: string
+          - type: 'null'
+        key_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+        monthly_limit:
+          anyOf:
+          - type: integer
+          - type: 'null'
+        sent_this_month:
+          type: integer
+        tested:
+          type: boolean
+        'on':
+          type: boolean
+        version:
+          type: integer
+      required:
+      - way
+      - provider
+      - key_id
+      - monthly_limit
+      - sent_this_month
+      - tested
+      - 'on'
+      - version
+    Ways:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Way'
+        providers:
+          type: array
+          items:
+            type: string
+      required:
+      - items
+      - providers
+    WaySave:
+      type: object
+      properties:
+        version:
+          type: integer
+        provider:
+          type: string
+        key_id:
+          type: string
+        secret:
+          type: string
+        monthly_limit:
+          type: integer
+        'on':
+          type: boolean
+      required:
+      - version
+      - provider
+      - key_id
+      - monthly_limit
+      - 'on'
+    WayTest:
+      type: object
+      properties:
+        phone:
+          type: string
+      required:
+      - phone
+    Rule:
+      type: object
+      properties:
+        event:
+          type: string
+          enum:
+          - absence
+          - result
+          - fee_due
+          - fee_overdue
+          - leave
+          - admission
+        'on':
+          type: boolean
+        send_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+        text:
+          anyOf:
+          - type: string
+          - type: 'null'
+        version:
+          type: integer
+      required:
+      - event
+      - 'on'
+      - send_at
+      - text
+      - version
+    Rules:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rule'
+      required:
+      - items
+    RuleSave:
+      type: object
+      properties:
+        version:
+          type: integer
+        'on':
+          type: boolean
+        send_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+        text:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - version
+      - 'on'
+    Audience:
+      type: object
+      properties:
+        to:
+          type: string
+          enum:
+          - school
+          - campus
+          - classes
+          - sections
+          - students
+          - staff
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        staff_too:
+          type: boolean
+      required:
+      - to
+    Text:
+      type: object
+      properties:
+        language:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+      required:
+      - language
+      - title
+      - body
+    CircularWrite:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - circular
+          - alert
+        audience:
+          $ref: '#/components/schemas/Audience'
+        texts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Text'
+        answer_wanted:
+          type: boolean
+        send_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+      required:
+      - kind
+      - audience
+      - texts
+    CircularChange:
+      type: object
+      properties:
+        version:
+          type: integer
+        audience:
+          $ref: '#/components/schemas/Audience'
+        texts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Text'
+        answer_wanted:
+          type: boolean
+        send_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+      required:
+      - version
+    Circular:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - circular
+          - alert
+          - automatic
+        audience:
+          $ref: '#/components/schemas/Audience'
+        texts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Text'
+        answer_wanted:
+          type: boolean
+        has_file:
+          type: boolean
+        send_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        status:
+          type: string
+          enum:
+          - draft
+          - waiting
+          - sending
+          - sent
+          - withdrawn
+        needs_approval:
+          type: boolean
+        written_by:
+          type: string
+        approved_by:
+          anyOf:
+          - type: string
+          - type: 'null'
+        sent_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+        version:
+          type: integer
+      required:
+      - id
+      - kind
+      - audience
+      - texts
+      - answer_wanted
+      - has_file
+      - send_at
+      - status
+      - needs_approval
+      - written_by
+      - approved_by
+      - sent_at
+      - reason
+      - version
+    CircularPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Circular'
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+    Count:
+      type: object
+      properties:
+        people:
+          type: integer
+        portal:
+          type: integer
+        email:
+          type: integer
+        unreached:
+          type: integer
+      required:
+      - people
+      - portal
+      - email
+      - unreached
+    Version:
+      type: object
+      properties:
+        version:
+          type: integer
+      required:
+      - version
+    Withdraw:
+      type: object
+      properties:
+        version:
+          type: integer
+        reason:
+          type: string
+      required:
+      - version
+      - reason
+    Delivery:
+      type: object
+      properties:
+        way:
+          type: string
+          enum:
+          - email
+          - sms
+          - whatsapp
+        status:
+          type: string
+          enum:
+          - waiting
+          - sending
+          - sent
+          - delivered
+          - failed
+          - unknown
+          - not_possible
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - way
+      - status
+      - reason
+    Reached:
+      type: object
+      properties:
+        recipient_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+        seen:
+          type: boolean
+        answer:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+        unreached:
+          type: boolean
+        deliveries:
+          type: array
+          items:
+            $ref: '#/components/schemas/Delivery'
+      required:
+      - recipient_id
+      - name
+      - phone
+      - seen
+      - answer
+      - unreached
+      - deliveries
+    ReachedPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reached'
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+    News:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - circular
+          - alert
+          - automatic
+        title:
+          type: string
+        body:
+          type: string
+        at:
+          type: string
+          format: date-time
+        from_school:
+          type: string
+        has_file:
+          type: boolean
+        answer_wanted:
+          type: boolean
+        answer:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+        seen:
+          type: boolean
+      required:
+      - id
+      - kind
+      - title
+      - body
+      - at
+      - from_school
+      - has_file
+      - answer_wanted
+      - answer
+      - seen
+    NewsPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/News'
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+    Answer:
+      type: object
+      properties:
+        answer:
+          type: boolean
+      required:
+      - answer
+    Preference:
+      type: object
+      properties:
+        way:
+          type: string
+          enum:
+          - email
+          - sms
+          - whatsapp
+        allowed:
+          type: boolean
+      required:
+      - way
+      - allowed
+    Preferences:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Preference'
+      required:
+      - items
+    Teacher:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        teaches:
+          type: string
+      required:
+      - user_id
+      - name
+      - teaches
+    Teachers:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Teacher'
+      required:
+      - items
+    Contact:
+      type: object
+      properties:
+        guardian_id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        guardian_name:
+          type: string
+        student_name:
+          type: string
+        relationship:
+          type: string
+      required:
+      - guardian_id
+      - student_id
+      - guardian_name
+      - student_name
+      - relationship
+    Contacts:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Contact'
+      required:
+      - items
+    Thread:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        with_name:
+          type: string
+        last_at:
+          type: string
+          format: date-time
+        unread:
+          type: integer
+      required:
+      - id
+      - student_name
+      - with_name
+      - last_at
+      - unread
+    Threads:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Thread'
+      required:
+      - items
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        mine:
+          type: boolean
+        from_name:
+          type: string
+        body:
+          type: string
+        at:
+          type: string
+          format: date-time
+        seen:
+          type: boolean
+      required:
+      - id
+      - mine
+      - from_name
+      - body
+      - at
+      - seen
+    Conversation:
+      type: object
+      properties:
+        thread:
+          $ref: '#/components/schemas/Thread'
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+        may_write:
+          type: boolean
+      required:
+      - thread
+      - messages
+      - may_write
+    MessageWrite:
+      type: object
+      properties:
+        body:
+          type: string
+      required:
+      - body
+    FamilyStart:
+      type: object
+      properties:
+        teacher_id:
+          type: string
+          format: uuid
+        body:
+          type: string
+      required:
+      - teacher_id
+      - body
+    StaffStart:
+      type: object
+      properties:
+        guardian_id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        body:
+          type: string
+      required:
+      - guardian_id
+      - student_id
+      - body
+    Overseen:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+        guardian_name:
+          type: string
+        teacher_name:
+          type: string
+        last_at:
+          type: string
+          format: date-time
+        messages:
+          type: integer
+      required:
+      - id
+      - student_name
+      - guardian_name
+      - teacher_name
+      - last_at
+      - messages
+    OverseenPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Overseen'
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+    Open:
+      type: object
+      properties:
+        reason:
+          type: string
+      required:
+      - reason
+  responses:
+    Error:
+      description: A refusal, as in feature 001
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code:
+                type: string
+              message:
+                type: string
+              request_id:
+                type: string
+            required:
+            - code
+            - message
+            - request_id

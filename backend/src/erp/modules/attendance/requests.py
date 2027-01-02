@@ -10,7 +10,7 @@ from uuid import UUID, uuid7
 
 from sqlalchemy import func, select
 
-from erp.core import clock, idempotency, paging
+from erp.core import clock, events, idempotency, paging
 from erp.core.errors import AppError, conflict, invalid, not_found
 from erp.core.request_context import Context
 from erp.modules.academics import public as academics
@@ -232,4 +232,5 @@ def decide(ctx: Context, leave_request_id: UUID, body: s.LeaveDecision) -> Any:
     row.version += 1
     ctx.db.flush()
     students.record(ctx, seen, f"leave_request.{row.status}", new=_values(row))
+    events.report(ctx.db, "leave", leave_request_id=row.id)
     return _described(ctx, [row])[0]

@@ -196,7 +196,11 @@
     "applicant-fees": "Admission fees",
     "staff-records": "Staff records",
     "my-record": "My record",
-    "payroll": "Payroll"
+    "payroll": "Payroll",
+    "notices": "My notices",
+    "circulars": "Circulars",
+    "messages": "Messages",
+    "news": "School news"
   },
   "overview": {
     "title": "Hello, {{name}}",
@@ -2636,6 +2640,9 @@
       "failedHint": "Your dues have not changed. If your bank took the money all the same, it is entered as soon as the provider confirms it.",
       "notPaid": "The payment of {{amount}} is not finished yet.",
       "continue": "Go on to pay"
+    },
+    "messages": {
+      "title": "Messages"
     }
   },
   "portalAccess": {
@@ -3644,6 +3651,180 @@
       "expiring": "Documents running out in 60 days, or already out",
       "nothing": "Nothing is running out.",
       "download": "Download the staff list"
+    }
+  },
+  "comm": {
+    "kinds": {
+      "circular": "Circular",
+      "alert": "Emergency alert",
+      "automatic": "Automatic notice"
+    },
+    "states": {
+      "draft": "Draft",
+      "waiting": "Waiting for approval",
+      "sending": "Being sent",
+      "sent": "Sent",
+      "withdrawn": "Withdrawn"
+    },
+    "audiences": {
+      "school": "Whole school",
+      "campus": "Campuses",
+      "classes": "Classes",
+      "sections": "Sections",
+      "students": "Chosen students",
+      "staff": "All staff"
+    },
+    "ways": {
+      "email": "Email",
+      "sms": "SMS",
+      "whatsapp": "WhatsApp"
+    },
+    "delivery": {
+      "waiting": "waiting",
+      "sending": "being sent",
+      "sent": "sent",
+      "delivered": "delivered",
+      "failed": "failed",
+      "unknown": "not known",
+      "not_possible": "not sent"
+    },
+    "reasons": {
+      "no_address": "no address",
+      "not_agreed": "has not agreed",
+      "stopped": "turned off by the person",
+      "no_longer_so": "no longer true",
+      "withdrawn": "withdrawn",
+      "not_set_up": "not set up",
+      "limit": "monthly limit reached",
+      "refused": "refused",
+      "no_answer": "no answer from the provider"
+    },
+    "events": {
+      "absence": "Student marked absent",
+      "result": "Results published",
+      "fee_due": "Fee due soon",
+      "fee_overdue": "Fee overdue",
+      "leave": "Leave request answered",
+      "admission": "Admission news"
+    },
+    "circulars": {
+      "title": "Circulars",
+      "write": "Write a circular",
+      "off": "Communication is not turned on for this school.",
+      "none": "Nothing has been written yet.",
+      "subject": "Title",
+      "kind": "Kind",
+      "status": "Status",
+      "action": "Action",
+      "open": "Open",
+      "openOf": "Open {{title}}",
+      "to": "Send to",
+      "staffToo": "Send to the staff as well",
+      "text": "Text",
+      "file": "Attach a file (PDF or picture)",
+      "answer": "Ask for a yes or no answer",
+      "counted": "{{people}} people will be told: {{portal}} in the portal, {{email}} by email. {{unreached}} cannot be reached.",
+      "saveDraft": "Save draft",
+      "saved": "Saved as a draft.",
+      "ask": "Ask for approval",
+      "send": "Send",
+      "approve": "Approve and send",
+      "approved": "Approved and sent.",
+      "withdraw": "Withdraw",
+      "withdrawReason": "Why it is withdrawn",
+      "withdrawn": "Withdrawn."
+    },
+    "reached": {
+      "title": "Who was told",
+      "only": "Show only people who could not be reached",
+      "none": "Nobody to show.",
+      "name": "Name",
+      "phone": "Phone",
+      "result": "How it went",
+      "seen": "In the portal",
+      "unreached": "Could not be reached",
+      "portal": "Portal only",
+      "opened": "Opened",
+      "notOpened": "Not opened",
+      "yes": "Answered yes",
+      "no": "Answered no"
+    },
+    "setup": {
+      "title": "Communication settings",
+      "general": "General",
+      "enabled": "Turn communication on for this school",
+      "email": "Send by email",
+      "quietFrom": "Quiet hours start",
+      "quietTo": "Quiet hours end",
+      "saved": "Saved.",
+      "rules": "Automatic notices",
+      "rulesHint": "Sent on their own when something is recorded.",
+      "ruleOn": "Send: {{name}}",
+      "sendAt": "Time to send: {{name}}",
+      "wording": "Your wording: {{name}}",
+      "wordingHint": "Leave empty to use the standard wording.",
+      "saveRule": "Save {{name}}",
+      "ways": "SMS and WhatsApp",
+      "noProvider": "No SMS or WhatsApp provider is connected yet.",
+      "tested": "Tested",
+      "notTested": "Not tested",
+      "sentThisMonth": "{{count}} sent this month",
+      "provider": "{{name}} provider",
+      "account": "{{name}} account",
+      "secret": "{{name}} secret (leave empty to keep it)",
+      "limit": "{{name}} monthly limit",
+      "useWay": "Use {{name}}",
+      "saveWay": "Save {{name}}",
+      "test": "Send a {{name}} test",
+      "testPhone": "Phone for the {{name}} test"
+    },
+    "news": {
+      "title": "School news",
+      "none": "There is no news yet.",
+      "alert": "Alert: {{title}}",
+      "new": "New",
+      "file": "Download the file of {{title}}",
+      "yes": "Yes to {{title}}",
+      "no": "No to {{title}}",
+      "seen": "Mark {{title}} as read",
+      "answered": "Saved."
+    },
+    "receiving": {
+      "title": "How you hear from the school",
+      "hint": "Emergency alerts are sent by email even if you turn email off.",
+      "saved": "Saved."
+    },
+    "mine": {
+      "title": "My notices"
+    },
+    "talk": {
+      "title": "Messages",
+      "none": "There are no conversations yet.",
+      "with": "{{name}}, about {{child}}",
+      "unread_one": "{{count}} unread",
+      "unread_other": "{{count}} unread",
+      "open": "Open",
+      "openWith": "Open the conversation with {{name}} about {{child}}",
+      "messages": "Messages",
+      "you": "You",
+      "seen": "Seen",
+      "sent": "Sent",
+      "send": "Send",
+      "back": "Back to all conversations",
+      "reply": "Your reply",
+      "new": "Start a conversation",
+      "teacher": "Teacher",
+      "teaches": "{{name}} ({{what}})",
+      "message": "Message",
+      "guardian": "Guardian",
+      "oversight": "Read other people's conversations",
+      "oversightHint": "Opening a conversation is recorded with your reason.",
+      "child": "Student",
+      "between": "Between",
+      "last": "Last message",
+      "action": "Action",
+      "whyOpen": "Why are you opening it?",
+      "whyNotice": "Your name and reason are recorded."
     }
   }
 }

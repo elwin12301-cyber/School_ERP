@@ -7,7 +7,7 @@ from uuid import UUID, uuid7
 
 from sqlalchemy import select
 
-from erp.core import clock
+from erp.core import clock, events
 from erp.core.errors import AppError, conflict, invalid, not_found
 from erp.core.request_context import Context
 from erp.modules.academics import public as academics
@@ -180,6 +180,16 @@ def save(ctx: Context, section_id: UUID, on: date, body: s.RegisterSave) -> Any:
         set_mark(ctx, register, before, student_id, status, time, body.reason if late else None,
                  keep=not first or late)  # fmt: skip
     ctx.db.flush()
+    if (now - on).days <= 1:  # older marks are corrections, not news
+        for student_id, (status, _) in changed:
+            if status == "absent":
+                events.report(
+                    ctx.db,
+                    "absence",
+                    school_id=section.school_id,
+                    student_id=student_id,
+                    on=on.isoformat(),
+                )
     _record(ctx, section, register, first, body.reason if late else None, [
         f"{people[i].name}: {stored[i][0] if i in stored else 'none'} → {value[0]}"
         for i, value in changed

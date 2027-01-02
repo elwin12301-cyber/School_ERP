@@ -40,9 +40,19 @@ export function Navigation({ children }: { children: ReactNode }) {
   const kids = useFamily(guardian).data?.children ?? [];
   const employed = useMyStaffRecord(!guardian).isSuccess;
   const links: [string, string][] = guardian
-    ? kids.map((c) => [`/family/${c.student_id}`, c.full_name])
+    ? [...kids.map((c): [string, string] => [`/family/${c.student_id}`, c.full_name]), ["/news", t("nav.news")]]
     : [
         ...(employed ? [["/my-record", t("nav.my-record")] as [string, string]] : []),
+        // The operator of the platform belongs to no school, so no school writes to them.
+        ...(canAnywhere("platform.organizations") || canAnywhere("platform.audit")
+          ? []
+          : [["/notices", t("nav.notices")] as [string, string]]),
+        ...(canAnywhere("circular.send") || canAnywhere("circular.section")
+          ? [["/circulars", t("nav.circulars")] as [string, string]]
+          : []),
+        ...(canAnywhere("message.converse") || canAnywhere("message.oversee")
+          ? [["/messages", t("nav.messages")] as [string, string]]
+          : []),
         ...(canAnywhere("payroll.prepare") || canAnywhere("payroll.approve")
           ? [["/payroll", t("nav.payroll")] as [string, string]]
           : []),

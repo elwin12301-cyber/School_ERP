@@ -1,6 +1,7 @@
 """What families see of exams (feature 007, FR-008 to FR-010). Only the portal makes a `Child`."""
 
 from collections.abc import Collection
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -18,7 +19,19 @@ from erp.modules.exams.models import Exam, ExamPaper, Publication, ReportCard, R
 from erp.modules.students import public as students
 from erp.modules.students.public import Child
 
-__all__ = ["card", "card_as_file", "cards", "papers"]
+__all__ = ["card", "card_as_file", "cards", "papers", "published"]
+
+
+def published(
+    ctx: Context, publication_id: UUID
+) -> tuple[UUID, list[UUID], datetime | None] | None:
+    """School, students and release time of a publication, for notices (feature 010)."""
+    row = ctx.db.get(Publication, publication_id)
+    if row is None:
+        return None
+    query = select(ReportCard.student_id).where(ReportCard.publication_id == row.id)
+    release = select(ResultRelease.release_at).where(ResultRelease.publication_id == row.id)
+    return row.school_id, list(ctx.db.scalars(query.distinct())), ctx.db.scalar(release)
 
 
 def _visible(ctx: Context, child: Child) -> list[tuple[ReportCard, Publication]]:

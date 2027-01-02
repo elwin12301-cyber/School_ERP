@@ -3,6 +3,7 @@
 import pytest
 
 from erp.modules.admissions.models import TABLES as ADMISSION_TABLES
+from erp.modules.communication.models import TABLES as COMM_TABLES
 from erp.modules.hr.models import TABLES as HR_TABLES
 from tests.factories import (
     KEY,
@@ -12,6 +13,8 @@ from tests.factories import (
     admission_files,
     attendance_bodies,
     attendance_query,
+    comm_bodies,
+    comm_files,
     exam_bodies,
     exam_query,
     fee_bodies,
@@ -48,11 +51,15 @@ def test_every_operation_with_an_identifier(app, org):
     other = org.schools[1]
     setup = org.academics(1)
     record, own = (
-        org.hr(org.admissions(org.portal(org.exams(org.fees(org.attendance(org.student(setup))))))),
+        org.comm(
+            org.hr(
+                org.admissions(org.portal(org.exams(org.fees(org.attendance(org.student(setup))))))
+            )
+        ),
         org.academics(0),
     )
     mine = org.admissions(org.portal(org.exams(org.fees(org.student(own, "Own Child")))))
-    forms = student_files(mine) | admission_files() | hr_files()
+    forms = student_files(mine) | admission_files() | hr_files() | comm_files()
     ids = {
         **academic_ids(setup),
         **record.ids,
@@ -64,6 +71,8 @@ def test_every_operation_with_an_identifier(app, org):
         "role_id": org.custom_role("school.view"),
         "session_id": target.id,
         "organization_id": org.id,
+        "way": "sms",
+        "event": "absence",
     }
     bodies = {
         **academic_bodies(own, actor),
@@ -74,6 +83,7 @@ def test_every_operation_with_an_identifier(app, org):
         **portal_bodies(mine),
         **admission_bodies(mine),
         **hr_bodies(mine),
+        **comm_bodies(record),
         "createCampus": {"name": "New"},
         "updateCampus": {"name": "New"},
         "updateSchool": {"name": "New"},
@@ -108,9 +118,10 @@ def test_every_operation_with_an_identifier(app, org):
     kept = (
         *ACADEMIC_TABLES, *STUDENT_TABLES, *ATTENDANCE_TABLES, *FEE_TABLES, *EXAM_TABLES,
         *PORTAL_TABLES, *PAYMENT_TABLES, *ADMISSION_TABLES,
-        *HR_TABLES,
+        *HR_TABLES, *COMM_TABLES,
     )  # fmt: skip
-    assert {t: state(org)[t] for t in kept} == {t: before[t] for t in kept}
+    now = state(org)
+    assert [t for t in kept if now[t] != before[t]] == []
     assert target.browser.get("/me").status_code == 200
 
 

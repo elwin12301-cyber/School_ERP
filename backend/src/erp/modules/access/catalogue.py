@@ -78,6 +78,12 @@ CUSTOMER_PERMISSIONS = (
     "hr.export",
     "payroll.prepare",
     "payroll.approve",
+    "message.setup",
+    "circular.send",
+    "circular.section",
+    "circular.alert",
+    "message.converse",
+    "message.oversee",
 )
 
 STUDENT_PERMISSIONS = tuple(c for c in CUSTOMER_PERMISSIONS if c.startswith("student."))
@@ -119,6 +125,11 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "payment.view",
             *(c for c in ADMISSION_PERMISSIONS if c not in ("admission.decide", "admission.fee")),
             *HR_PERMISSIONS,
+            "message.setup",
+            "circular.send",
+            "circular.section",
+            "circular.alert",
+            "message.converse",
         ),
     ),
     "principal": (
@@ -151,6 +162,11 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "hr.attendance",
             "hr.leave",
             "payroll.approve",
+            "circular.send",
+            "circular.section",
+            "circular.alert",
+            "message.converse",
+            "message.oversee",
         ),
     ),
     "teacher": (
@@ -166,6 +182,8 @@ STANDARD_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
             "result.view",
             "result.correct",
             "portal.view",
+            "circular.section",
+            "message.converse",
         ),
     ),
     "accountant": (

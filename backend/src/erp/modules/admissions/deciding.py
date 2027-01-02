@@ -12,7 +12,7 @@ from uuid import UUID, uuid7
 
 from sqlalchemy import func, select
 
-from erp.core import clock
+from erp.core import clock, events
 from erp.core.errors import conflict, invalid, not_found
 from erp.core.request_context import Context
 from erp.modules.academics import public as academics
@@ -158,6 +158,7 @@ def decide(ctx: Context, school_id: UUID, body: s.Decide) -> list[dict[str, Any]
             reason=body.reason,
             last_day=str(last_day) if last_day else None,
         )
+        events.report(ctx.db, "admission", application_id=row.id)
     return [applications.out(ctx, row) for row in rows]
 
 

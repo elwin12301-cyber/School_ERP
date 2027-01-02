@@ -6,6 +6,7 @@ name = Other modules use only the public parts of access
 type = forbidden
 allow_indirect_imports = True
 source_modules =
+    erp.modules.communication
     erp.modules.organizations
     erp.modules.identity
     erp.modules.audit
@@ -30,6 +31,7 @@ name = Other modules use only the public parts of identity
 type = forbidden
 allow_indirect_imports = True
 source_modules =
+    erp.modules.communication
     erp.modules.organizations
     erp.modules.access
     erp.modules.audit
@@ -58,6 +60,7 @@ name = Other modules use only the public parts of organizations
 type = forbidden
 allow_indirect_imports = True
 source_modules =
+    erp.modules.communication
     erp.modules.access
     erp.modules.identity
     erp.modules.audit
@@ -81,6 +84,7 @@ name = Other modules use only the public parts of audit
 type = forbidden
 allow_indirect_imports = True
 source_modules =
+    erp.modules.communication
     erp.modules.organizations
     erp.modules.access
     erp.modules.identity
@@ -129,6 +133,7 @@ name = Other modules use only the public part of academics
 type = forbidden
 allow_indirect_imports = True
 source_modules =
+    erp.modules.communication
     erp.modules.students
     erp.modules.attendance
     erp.modules.fees
@@ -169,6 +174,7 @@ name = Other modules use only the public part of student records
 type = forbidden
 allow_indirect_imports = True
 source_modules =
+    erp.modules.communication
     erp.modules.attendance
     erp.modules.fees
     erp.modules.exams
@@ -246,6 +252,7 @@ name = Other modules use only the public part of attendance
 type = forbidden
 allow_indirect_imports = True
 source_modules =
+    erp.modules.communication
     erp.modules.exams
     erp.modules.portal
     erp.modules.payments
@@ -289,6 +296,7 @@ name = Other modules use only the public part of fees
 type = forbidden
 allow_indirect_imports = True
 source_modules =
+    erp.modules.communication
     erp.modules.portal
     erp.modules.payments
     erp.modules.admissions
@@ -317,6 +325,7 @@ name = Other modules use only the public part of exams
 type = forbidden
 allow_indirect_imports = True
 source_modules =
+    erp.modules.communication
     erp.modules.portal
     erp.modules.payments
     erp.modules.admissions
@@ -451,3 +460,29 @@ forbidden_modules =
     erp.modules.portal
     erp.modules.payments
     erp.modules.admissions
+
+[importlinter:contract:communication-reach]
+name = No other module uses communication
+type = forbidden
+# The one list of all tables, for migrations and the model check.
+ignored_imports =
+    erp.core.models -> erp.modules.communication.models
+allow_indirect_imports = True
+source_modules =
+    erp.core
+    erp.modules.organizations
+    erp.modules.access
+    erp.modules.identity
+    erp.modules.audit
+    erp.modules.platform_admin
+    erp.modules.academics
+    erp.modules.students
+    erp.modules.attendance
+    erp.modules.fees
+    erp.modules.exams
+    erp.modules.portal
+    erp.modules.payments
+    erp.modules.admissions
+    erp.modules.hr
+forbidden_modules =
+    erp.modules.communication

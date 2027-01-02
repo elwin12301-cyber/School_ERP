@@ -155,6 +155,8 @@ test("a test for a higher class", async ({ page, customer }) => {
   await page.getByLabel("Last day for applications").fill(day(30));
   await finish(page, "Save");
   await press(page, "Add a class to Admissions 2027");
+  // Saving before the list of classes has arrived sends no class.
+  await expect(page.getByRole("dialog").getByLabel("Class", { exact: true })).toContainText("Class 8");
   await page.getByLabel("Seats").fill("10");
   await page.getByLabel("Is this one of classes 1 to 8?").selectOption("no");
   await page.getByText("Hold a test or interview").click();

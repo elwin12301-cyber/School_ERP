@@ -13,6 +13,7 @@ from erp.core import jobs, logging
 from erp.core.settings import get_settings
 from erp.modules.admissions import cleanup as admission_cleanup  # noqa: F401
 from erp.modules.attendance import registration as attendance_registration  # noqa: F401
+from erp.modules.communication import automatic, threads  # noqa: F401
 from erp.modules.exams import registration as exam_registration  # noqa: F401
 from erp.modules.fees import registration as fee_registration  # noqa: F401
 from erp.modules.hr import leaving  # noqa: F401  registers the job handlers

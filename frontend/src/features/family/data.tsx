@@ -34,7 +34,7 @@ export function WithChild({ children }: { children: (child: FamilyChild) => Reac
   );
 }
 
-const PAGES = ["attendance", "results", "exams", "fees", "leave"] as const;
+const PAGES = ["attendance", "results", "exams", "fees", "leave", "messages"] as const;
 
 type Props = { child: FamilyChild; title: string; actions?: ReactNode; children: ReactNode };
 

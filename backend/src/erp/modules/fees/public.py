@@ -4,6 +4,7 @@ Families see what is due, what was paid and the receipts. They do not see who pa
 a cheque or transfer, because parents may live apart. They do not see notes of staff either.
 """
 
+from datetime import date
 from typing import Any
 from uuid import UUID
 
@@ -12,7 +13,7 @@ from sqlalchemy import select
 from erp.core.errors import not_found
 from erp.core.request_context import Context
 from erp.modules.academics import public as academics
-from erp.modules.fees import accounts, applicants, collecting, receipt_file
+from erp.modules.fees import accounts, applicants, collecting, ledger, receipt_file
 from erp.modules.fees.ledger import PROVIDER
 from erp.modules.fees.models import Receipt
 from erp.modules.fees.online import (
@@ -32,6 +33,7 @@ __all__ = [
     "Online",
     "account_of",
     "applicants",
+    "due_students",
     "enter",
     "open_dues",
     "receipt",
@@ -121,3 +123,14 @@ def receipt_as_file(ctx: Context, child: Child, receipt_id: UUID) -> bytes:
     new = {"receipt": found["number"]}
     students.record(ctx, child.seen, "receipt.downloaded", new=new)
     return data
+
+
+def due_students(ctx: Context, school_id: UUID, on: date) -> set[UUID]:
+    """Students with something that fell or falls due on that day and is not settled."""
+    owing = set(ledger.balances(ctx, school_id))
+    seen = students.at_school(ctx, owing, school_id)
+    return {
+        student
+        for student, account in accounts.load(ctx, list(seen.values())).items()
+        if any((d.entry.due_on or d.entry.on) == on and d.left > 0 for d in account.dues)
+    }

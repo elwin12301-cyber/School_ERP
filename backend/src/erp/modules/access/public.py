@@ -115,6 +115,15 @@ def administrative_permissions(db: Session) -> frozenset[str]:
     return _administrative
 
 
+def members(db: Session, school_id: UUID, campus_ids: Collection[UUID] | None) -> set[UUID]:
+    """Users with a role at a school, or only at some of its campuses. For notices to staff."""
+    row = RoleAssignment
+    query = select(row.user_id).where(row.school_id == school_id)
+    if campus_ids is not None:
+        query = query.where(row.campus_id.in_(campus_ids))
+    return set(db.scalars(query))
+
+
 def load_grants(db: Session, user_id: UUID) -> Grants:
     """Effective permissions of an active user, read fresh so that removals apply at once."""
     given = assignments(db, [user_id])[user_id]
